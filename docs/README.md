@@ -27,10 +27,9 @@ The docs don't repeat either. They describe the implementation and record every 
 |---|---|
 | Core rules (rotation, listening, autoplay, retention) | Done, tested |
 | Database (schema 4, data layer) | Done, tested |
-| Playback | Shared controller done and tested; Android (Media3, background service, mini-player, controls) working on the emulator; desktop plays through FFmpeg (media keys, loopback proxy and packaging to come); iOS not started; downloads, Android Auto and "stop after this episode" to come |
+| Playback | Shared controller done and tested; Android (Media3, background service, mini-player, controls) working on the emulator; desktop plays through FFmpeg (media keys, loopback proxy and packaging to come); iOS not started; Android Auto built (tabs, rows, artwork, buttons; not yet tried in the Desktop Head Unit; voice to come); downloads and "stop after this episode" to come |
 | OPML import, feed fetch / parse / refresh | Done, tested; a real 78-feed Pocket Casts export imports cleanly (2 feeds are dead upstream) |
 | Presentation and screens | Import, Home, Genres, genre queue, Played, Settings done and tested; Discover searches Apple's directory and subscribes through the genre sheet; Now Playing waits on playback; phone, rail and two-pane layouts done (see Architecture › Window sizes) |
-| Playback (Android Media3, desktop FFmpeg), Android Auto | Not started |
 | Downloads, background refresh scheduling | Not started |
 | `podcast_guid` aliasing | Specified; not started |
 | 18+ age gate, "Hide explicit" | Specified ([spec › Compliance](spec.md#compliance)); not started |

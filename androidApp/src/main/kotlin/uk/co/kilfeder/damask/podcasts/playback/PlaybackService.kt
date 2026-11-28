@@ -11,23 +11,32 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.session.CommandButton
+import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import uk.co.kilfeder.damask.podcasts.DamaskApplication
+import uk.co.kilfeder.damask.podcasts.car.CarCommands
+import uk.co.kilfeder.damask.podcasts.car.CarSessionCallback
 import uk.co.kilfeder.damask.podcasts.MainActivity
-import uk.co.kilfeder.damask.podcasts.R
 
 
 /**
- * Background playback: ExoPlayer in a media session, so playback carries on with the app closed and
- * the notification, lock screen, headphones and Bluetooth can control it. The system media
- * controls show back 10 s / play-pause / forward 30 s. Speech audio
- * attributes; pauses on another app's audio or when headphones are unplugged. Speed changes keep
- * the pitch. The app's [Media3Engine] drives it through a MediaController.
+ * Background playback: ExoPlayer in a media library session, so playback carries on with the app
+ * closed and the notification, lock screen, headphones, Bluetooth and Android Auto can control
+ * it. The controls show back 10 s / play-pause / forward 30 s, then Speed and Mark played (the
+ * car shows those too). Speech audio attributes; pauses on another app's audio or when
+ * headphones are unplugged. Speed changes keep the pitch. The app's [Media3Engine] drives it
+ * through a MediaController; the car browses and plays through [CarSessionCallback].
  */
 @OptIn(UnstableApi::class)
-class PlaybackService : MediaSessionService() {
-    private var session: MediaSession? = null
+class PlaybackService : MediaLibraryService() {
+    private var session: MediaLibrarySession? = null
+    private val scope = MainScope()
 
     override fun onCreate() {
         super.onCreate()
@@ -49,27 +58,21 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, SkipsForNextAndPrevious(player))
+        val graph = (application as DamaskApplication).graph
+        val callback = CarSessionCallback(this, graph.carLibrary, graph.carControls, graph.playback, scope)
+        val built = MediaLibrarySession.Builder(this, SkipsForNextAndPrevious(player), callback)
             .setSessionActivity(openApp)
-            .setMediaButtonPreferences(skipButtons())
+            .setMediaButtonPreferences(CarCommands.buttons(this, speed = 1f))
+            .setCommandButtonsForMediaItems(listOf(CarCommands.markPlayedButton(this)))
             .build()
+        session = built
+        // The Speed button shows the current speed, however it was changed (phone or car).
+        graph.playback.state.map { it?.speed ?: 1f }.distinctUntilChanged()
+            .onEach { built.setMediaButtonPreferences(CarCommands.buttons(this, it)) }
+            .launchIn(scope)
     }
 
-    /** Back 10 s and forward 30 s either side of play/pause in the system media controls. */
-    private fun skipButtons(): List<CommandButton> = listOf(
-        CommandButton.Builder(CommandButton.ICON_SKIP_BACK_10)
-            .setPlayerCommand(Player.COMMAND_SEEK_BACK)
-            .setDisplayName(getString(R.string.playback_skip_back))
-            .setSlots(CommandButton.SLOT_BACK)
-            .build(),
-        CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD_30)
-            .setPlayerCommand(Player.COMMAND_SEEK_FORWARD)
-            .setDisplayName(getString(R.string.playback_skip_forward))
-            .setSlots(CommandButton.SLOT_FORWARD)
-            .build(),
-    )
-
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
     /** Swiping the app away stops the service unless something is playing. */
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -78,6 +81,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        scope.cancel()
         session?.run {
             player.release()
             release()

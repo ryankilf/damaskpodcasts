@@ -11,7 +11,9 @@ How an episode gets from a tap to your ears, and how listening is recorded. The 
 | `PlaybackCore` | `presentation/playback` | The rules: resume, save, finish, autoplay. Handles engine events whoever caused them (the app, the notification, headphones, the car). |
 | `ListeningSession` | `presentation/playback` | The episode being played: saves its position and adds listening time on the write triggers. |
 | `PlaybackPlan` | `presentation/playback` | Works out what to load: the audio's address (a download wins over the feed URL), the start position, the context, the category. |
-| `Media3Engine` + `PlaybackService` | `androidApp/playback` | Android: ExoPlayer in a `MediaSessionService`, driven through a `MediaController`. |
+| `Media3Engine` + `PlaybackService` | `androidApp/playback` | Android: ExoPlayer in a `MediaLibraryService`, driven through a `MediaController`. |
+| `CarLibrary`, `CarControls`, `CarArtworkSource` | `presentation/car` | Android Auto: what the car lists, what its buttons do, its pictures. |
+| `CarSessionCallback`, `ArtworkProvider` | `androidApp/car` | Android Auto: the session as the car sees it; covers scaled for the car. |
 | `FfmpegEngine` + `FfmpegDecoder` + `PcmSink` | `desktopApp/playback` | Desktop: FFmpeg through JavaCV, PCM out through `javax.sound`. |
 
 iOS has no engine yet (`NoAudioEngine`), so its controls show disabled.
@@ -41,6 +43,17 @@ iOS has no engine yet (`NoAudioEngine`), so its controls show disabled.
 - **Plain `http://` enclosures are asked for over HTTPS.** Android blocks cleartext traffic and most hosts serve both. An episode only offered over HTTP fails with a plain-English message; allowing cleartext for audio is an open question.
 - **System media controls** (the player in Quick Settings, the lock screen) show back 10 s, play/pause and forward 30 s, with the artwork and a seek bar. Headphones, cars and Bluetooth "next" and "previous" skip forward 30 s and back 10 s (`SkipsForNextAndPrevious`), since there's no next track within an episode.
 - Errors reach the UI in plain English (`androidApp` string resources).
+
+## Android Auto
+
+Design: "Damask for Android Auto" (a doc beside the design canvas). The car draws every screen; we decide what's listed, the words and the buttons. Browse and play only.
+
+- **Four tabs:** Up Next and In progress play directly; Genres (least recently played first) and Shows (in the order chosen on the phone) open one more list. Played episodes never appear. Every list is a list, not a grid. At most 50 rows.
+- **Rows:** a title and one subtitle in the phone's summarised words ("History · Ledger & Ink", "Ledger & Ink · 32 min left", "Last played 3 days ago", "Yesterday · 47 min"); started episodes carry the progress extras so the car can draw a bar. Artwork is the show's cover from `ArtworkProvider` (`content://…artwork`), fetched once and scaled to the size the car asks for (256 px if it doesn't say, never above 1024), or the phone's initials tile drawn to a bitmap. Tabs have Material icons.
+- **Playing a row** goes through the app's rules: the session hands the car's media ID (which carries its list: Up Next, In progress, a genre or a show) to `PlaybackController.play`, which loads it through the app's own controller with the resume point, saving and autoplay; the car's request itself is declined, which Media3 ignores for Android Auto.
+- **Buttons:** back 10 s and forward 30 s first (on a narrow screen the car shows only as many as fit), then Speed (1×, 1.2×, 1.5×, round again; its icon follows the current speed however it was changed) and Mark played (also on every episode row). Mark played on the playing episode moves on to the next in its context first, so the car doesn't fall silent; there's no undo in the car (Played on the phone has it).
+- **Next** in the car plays the next episode in the context, as autoplay would; the current one stays In progress. Headphones and Bluetooth keep "next = forward 30 s" (`CarSessionCallback.onPlayerCommandRequest`, car controllers only).
+- **Not yet:** voice ("Hey Google, play … on Damask") waits until the rest works; resuming from the car's play button with nothing loaded; Android Automotive OS (v2). Test with Google's Desktop Head Unit (SDK Manager › SDK Tools › Android Auto Desktop Head Unit Emulator).
 
 ## Desktop
 

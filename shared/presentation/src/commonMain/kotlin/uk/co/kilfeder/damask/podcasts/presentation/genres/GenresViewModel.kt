@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.genres
 
+import uk.co.kilfeder.damask.podcasts.core.model.Category
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
 import kotlinx.coroutines.flow.map
@@ -31,6 +32,9 @@ data class CoverUi(val url: String?, val fallback: ArtworkFallback)
 internal fun Rotation.covers(id: CategoryId): List<CoverUi> =
     coverShows(id, COVER_COUNT).map { CoverUi(it.imageUrl, ArtworkFallback.of(it.title, library.hueOf(it))) }
 
+/** The genres Genres lists (and the car): least recently played first, empty ones hidden. */
+internal fun Rotation.genresWithShows(): List<Category> = genres().filter { library.showsIn(it.id).isNotEmpty() }
+
 /** How many covers a genre row stacks. */
 const val COVER_COUNT = 3
 
@@ -44,13 +48,11 @@ class GenresViewModel internal constructor(graph: AppGraph) : ViewModel() {
     val uiState: StateFlow<GenresUiState> = graph.rotation.map { rotation ->
         val library = rotation.library
         val now = graph.wallClockMs()
-        val rows = rotation.genres().mapNotNull { category ->
-            val shows = library.showsIn(category.id)
-            if (shows.isEmpty()) return@mapNotNull null
+        val rows = rotation.genresWithShows().map { category ->
             GenreRowUi(
                 categoryId = category.id.value,
                 name = category.name,
-                showCount = shows.size,
+                showCount = library.showsIn(category.id).size,
                 lastListened = rotation.lastPlayed(category.id, now),
                 covers = rotation.covers(category.id),
                 hue = category.colour.toHue(),

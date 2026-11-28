@@ -39,7 +39,9 @@ internal class PlaybackCore(
     val state: StateFlow<NowPlaying?> = _state.asStateFlow()
 
     private val mutex = Mutex()
-    private var session: ListeningSession? = null
+    /** The episode being played; read inside [locked]. */
+    var session: ListeningSession? = null
+        private set
     private val ticker = Ticker(scope, TICK_MS) { locked { tick() } }
     private var speed = 1f
 

@@ -6,4 +6,14 @@
     <string name="playback_error_other">This episode couldn’t be played.</string>
     <string name="playback_skip_back">Back 10 seconds</string>
     <string name="playback_skip_forward">Forward 30 seconds</string>
+    <!-- Android Auto (design: Damask for Android Auto) -->
+    <string name="car_tab_up_next">Up Next</string>
+    <string name="car_tab_in_progress">In progress</string>
+    <string name="car_tab_genres">Genres</string>
+    <string name="car_tab_shows">Shows</string>
+    <string name="car_meta">%1$s · %2$s</string>
+    <string name="car_last_played">Last played %1$s</string>
+    <string name="car_not_played">Not played yet</string>
+    <string name="car_mark_played">Mark played</string>
+    <string name="car_speed">Speed %1$s×</string>
 </resources>

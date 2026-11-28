@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
+import uk.co.kilfeder.damask.podcasts.presentation.app.freshRotation
+import uk.co.kilfeder.damask.podcasts.core.playback.Autoplay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -29,7 +31,7 @@ data class NowPlaying(
  * [PlaybackCore]; this only hands intents to it on the main thread.
  */
 class PlaybackController internal constructor(
-    graph: AppGraph,
+    private val graph: AppGraph,
     private val engine: AudioEngine,
     private val scope: CoroutineScope,
 ) {
@@ -76,6 +78,20 @@ class PlaybackController internal constructor(
     }
 
     fun setSpeed(value: Float) = core.setSpeed(value)
+
+    /**
+     * The car's Next: the next episode in this context, as autoplay would choose it. The current
+     * one isn't finished: it keeps its position and stays In Progress.
+     */
+    fun skipToNext() {
+        scope.launch {
+            core.locked {
+                val current = session ?: return@locked
+                val next = Autoplay.next(graph.freshRotation(), current.context, current.key) ?: return@locked
+                start(next.key, current.context)
+            }
+        }
+    }
 
     /** Marking the playing episode played stops it without saving a position over the mark. */
     fun onMarkedPlayed(id: EpisodeId) {

@@ -40,6 +40,9 @@ import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeViewModel
 import uk.co.kilfeder.damask.podcasts.core.directory.AppleDirectory
+import uk.co.kilfeder.damask.podcasts.presentation.car.CarArtworkSource
+import uk.co.kilfeder.damask.podcasts.presentation.car.CarControls
+import uk.co.kilfeder.damask.podcasts.presentation.car.CarLibrary
 import uk.co.kilfeder.damask.podcasts.presentation.discover.AddFeedViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.discover.DiscoverViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.discover.ShowPreviews
@@ -166,6 +169,11 @@ class AppGraph internal constructor(
     fun discoverViewModel() = DiscoverViewModel(this)
 
     fun addFeedViewModel() = AddFeedViewModel(this)
+
+    /** Android Auto: what the car lists, what it can do, and its pictures. */
+    val carLibrary: CarLibrary by lazy { CarLibrary(this) }
+    val carControls: CarControls by lazy { CarControls(this) }
+    val carArtwork: CarArtworkSource by lazy { CarArtworkSource(this) }
 
     /** Each platform adds its own `create` (it knows how to open the database). */
     companion object
