@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.playback
 
+import uk.co.kilfeder.damask.podcasts.car.ArtworkProvider
 import android.content.ComponentName
 import android.content.Context
 import androidx.core.content.ContextCompat
@@ -24,6 +25,9 @@ import uk.co.kilfeder.damask.podcasts.presentation.playback.MediaRequest
  * mid-episode isn't a stop, so it doesn't trigger saves or the finish rule. Every load reports
  * the play state, because the engine contract says so and Media3 only reports changes.
  */
+/** The playing episode's cover, in pixels: big enough for a car's or lock screen's player. */
+private const val NOW_PLAYING_ART = 512
+
 class Media3Engine(private val context: Context) : AudioEngine {
     override val available = true
 
@@ -61,7 +65,9 @@ class Media3Engine(private val context: Context) : AudioEngine {
         val metadata = MediaMetadata.Builder()
             .setTitle(request.title)
             .setArtist(request.showTitle)
-            .setArtworkUri(request.artworkUrl?.let(AudioCache::uriOf))
+            // The show's cover through the app's provider: a car can't fetch it from the web, and the
+            // lock screen and notification read it the same way.
+            .setArtworkUri(ArtworkProvider.uriOf(context, showArt(request.mediaId), NOW_PLAYING_ART))
             .build()
         val item = MediaItem.Builder()
             .setMediaId(request.mediaId)
@@ -78,6 +84,9 @@ class Media3Engine(private val context: Context) : AudioEngine {
             emit(EngineEvent.PlayingChanged(playWhenReady))
         }
     }
+
+    /** The provider's path for the cover of the show a media ID ("showId/guid") belongs to. */
+    private fun showArt(mediaId: String) = "show/${mediaId.substringBefore('/')}"
 
     override fun play() = withController { it.play() }
 
