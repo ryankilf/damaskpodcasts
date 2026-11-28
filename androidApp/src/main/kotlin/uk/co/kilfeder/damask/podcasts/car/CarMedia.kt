@@ -101,7 +101,8 @@ private val CarTab.icon: Int
         CarTab.SHOWS -> R.drawable.ic_car_shows
     }
 
-private fun Context.drawableUri(id: Int): Uri = Uri.Builder()
+/** A drawable as an address the car can read (tab icons, row action icons). */
+internal fun Context.drawableUri(id: Int): Uri = Uri.Builder()
     .scheme("android.resource")
     .authority(packageName)
     .appendPath(resources.getResourceTypeName(id))

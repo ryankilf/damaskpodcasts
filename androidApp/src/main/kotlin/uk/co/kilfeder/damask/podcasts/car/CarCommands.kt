@@ -41,9 +41,14 @@ internal object CarCommands {
         markPlayedButton(context, CommandButton.SLOT_OVERFLOW),
     )
 
-    /** Mark played, on the playback screen and on episode rows. */
+    /**
+     * Mark played, on the playback screen and on episode rows. Its icon is also given as an
+     * address: a car reads a row action's icon only that way (without it, the car's media
+     * player crashed reading Damask's row actions).
+     */
     fun markPlayedButton(context: Context, slot: Int = CommandButton.SLOT_OVERFLOW): CommandButton =
         CommandButton.Builder(CommandButton.ICON_CHECK_CIRCLE_UNFILLED)
+            .setIconUri(context.drawableUri(R.drawable.ic_car_mark_played))
             .setSessionCommand(markPlayed)
             .setDisplayName(context.getString(R.string.car_mark_played))
             .setSlots(slot)
