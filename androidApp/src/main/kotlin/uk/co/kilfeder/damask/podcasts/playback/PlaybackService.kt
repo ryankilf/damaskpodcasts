@@ -63,7 +63,6 @@ class PlaybackService : MediaLibraryService() {
         val built = MediaLibrarySession.Builder(this, SkipsForNextAndPrevious(player), callback)
             .setSessionActivity(openApp)
             .setMediaButtonPreferences(CarCommands.buttons(this, speed = 1f))
-            .setCommandButtonsForMediaItems(listOf(CarCommands.markPlayedButton(this)))
             .build()
         session = built
         // The Speed button shows the current speed, however it was changed (phone or car).

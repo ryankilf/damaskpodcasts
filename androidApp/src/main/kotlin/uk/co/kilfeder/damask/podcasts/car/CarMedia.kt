@@ -37,7 +37,7 @@ internal fun carRoot(): MediaItem = MediaItem.Builder()
 /**
  * A [CarItem] as Media3 sends it to the car: its title and one subtitle line (worded here, from
  * string resources), artwork from [ArtworkProvider] at [artSize] (a tab gets its icon), the
- * progress extras on a started episode, and Mark played on episode rows.
+ * progress extras on a started episode.
  */
 @OptIn(UnstableApi::class)
 internal fun CarItem.toMediaItem(context: Context, artSize: Int): MediaItem {
@@ -51,10 +51,7 @@ internal fun CarItem.toMediaItem(context: Context, artSize: Int): MediaItem {
             tab?.let { context.drawableUri(it.icon) }
                 ?: artworkPath?.let { ArtworkProvider.uriOf(context, it, artSize) },
         )
-        .apply {
-            progress?.let { setExtras(progressExtras(it)) }
-            if (!browsable) setSupportedCommands(listOf(CarCommands.MARK_PLAYED))
-        }
+        .apply { progress?.let { setExtras(progressExtras(it)) } }
         .build()
     return MediaItem.Builder().setMediaId(mediaId).setMediaMetadata(metadata).build()
 }
@@ -101,8 +98,8 @@ private val CarTab.icon: Int
         CarTab.SHOWS -> R.drawable.ic_car_shows
     }
 
-/** A drawable as an address the car can read (tab icons, row action icons). */
-internal fun Context.drawableUri(id: Int): Uri = Uri.Builder()
+/** A drawable as an address the car can read (the tab icons). */
+private fun Context.drawableUri(id: Int): Uri = Uri.Builder()
     .scheme("android.resource")
     .authority(packageName)
     .appendPath(resources.getResourceTypeName(id))

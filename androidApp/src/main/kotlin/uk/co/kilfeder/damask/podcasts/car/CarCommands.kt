@@ -12,7 +12,8 @@ import uk.co.kilfeder.damask.podcasts.R
 /**
  * The buttons beside play and pause (design: Playback and browse actions): back 10 s and forward
  * 30 s first, because on a narrow screen the car shows only as many as fit; then Speed and Mark
- * played. Mark played is also on episode rows. Icons are Media3's own, which the car tints.
+ * played. Not on list rows: a bare icon there didn't say what it did. Icons are Media3's own,
+ * which the car tints.
  */
 @OptIn(UnstableApi::class)
 internal object CarCommands {
@@ -38,20 +39,15 @@ internal object CarCommands {
             .setDisplayName(context.getString(R.string.car_speed, speedText(speed)))
             .setSlots(CommandButton.SLOT_OVERFLOW)
             .build(),
-        markPlayedButton(context, CommandButton.SLOT_OVERFLOW),
+        markPlayedButton(context),
     )
 
-    /**
-     * Mark played, on the playback screen and on episode rows. Its icon is also given as an
-     * address: a car reads a row action's icon only that way (without it, the car's media
-     * player crashed reading Damask's row actions).
-     */
-    fun markPlayedButton(context: Context, slot: Int = CommandButton.SLOT_OVERFLOW): CommandButton =
+    /** Mark played on the playback screen: the episode playing; the car moves on to the next. */
+    private fun markPlayedButton(context: Context): CommandButton =
         CommandButton.Builder(CommandButton.ICON_CHECK_CIRCLE_UNFILLED)
-            .setIconUri(context.drawableUri(R.drawable.ic_car_mark_played))
             .setSessionCommand(markPlayed)
             .setDisplayName(context.getString(R.string.car_mark_played))
-            .setSlots(slot)
+            .setSlots(CommandButton.SLOT_OVERFLOW)
             .build()
 
     private fun speedIcon(speed: Float): Int = when {

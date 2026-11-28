@@ -10,7 +10,7 @@ private val CAR_SPEEDS = listOf(1f, 1.2f, 1.5f)
 /** Allows for float rounding when finding the current speed in [CAR_SPEEDS]. */
 private const val SPEED_EPSILON = 0.01f
 
-/** What the car can do: play a row, Mark played, and the Speed button (design: Playback and browse actions). */
+/** What the car can do: play a row, and the Speed and Mark played buttons (design: Playback and browse actions). */
 class CarControls internal constructor(private val graph: AppGraph) {
     /** Plays a car's choice through the app's own rules. false: not an episode. */
     fun play(mediaId: String): Boolean {
@@ -20,14 +20,13 @@ class CarControls internal constructor(private val graph: AppGraph) {
     }
 
     /**
-     * Mark played: a row's [mediaId], or the playing episode (null). The playing one moves on
-     * to the next in its context first, so the car doesn't fall silent.
+     * Mark played on the playback screen: the playing episode. It moves on to the next in its
+     * context first, so the car doesn't fall silent.
      */
-    suspend fun markPlayed(mediaId: String?) {
-        val playing = graph.playback.state.value?.id
-        val id = (CarIds.parse(mediaId.orEmpty()) as? CarNode.Episode)?.id ?: playing ?: return
-        if (id == playing) graph.playback.skipToNext()
-        graph.markPlayed(id)
+    suspend fun markPlayed() {
+        val playing = graph.playback.state.value?.id ?: return
+        graph.playback.skipToNext()
+        graph.markPlayed(playing)
     }
 
     /** The Speed button: 1×, 1.2×, 1.5×, then round again. Returns the new speed. */

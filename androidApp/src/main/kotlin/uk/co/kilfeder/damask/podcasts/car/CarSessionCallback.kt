@@ -147,10 +147,7 @@ internal class CarSessionCallback(
     ): ListenableFuture<SessionResult> {
         when (customCommand.customAction) {
             CarCommands.SPEED -> session.setMediaButtonPreferences(CarCommands.buttons(context, controls.cycleSpeed()))
-            CarCommands.MARK_PLAYED -> {
-                val row = args.getString(MediaConstants.EXTRA_KEY_MEDIA_ID)
-                scope.launch { controls.markPlayed(row) }
-            }
+            CarCommands.MARK_PLAYED -> scope.launch { controls.markPlayed() }
             else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
         }
         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
