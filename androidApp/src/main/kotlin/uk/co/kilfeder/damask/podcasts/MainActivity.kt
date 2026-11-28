@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The manifest launches with the splash theme; the app's own theme takes over from here.
-        setTheme(android.R.style.Theme_Material_Light_NoActionBar)
+        setTheme(R.style.Theme_Damask)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         holdSplashUntilReady()

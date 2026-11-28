@@ -2,4 +2,8 @@
 <resources>
     <!-- Splash background: Damask's primary (light). -->
     <color name="splash_background">#006A63</color>
+    <!-- Damask's primary (light theme). -->
+    <color name="brand_primary">#006A63</color>
+    <!-- Accent on dark surfaces such as a car's screen: the dark theme's primary. -->
+    <color name="car_accent">#51DBCE</color>
 </resources>

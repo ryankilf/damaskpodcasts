@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.playback
 
+import android.content.pm.PackageManager
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackController
 import android.app.PendingIntent
 import android.content.Intent
@@ -60,7 +61,10 @@ class PlaybackService : MediaLibraryService() {
         )
         val graph = (application as DamaskApplication).graph
         val callback = CarSessionCallback(this, graph.carLibrary, graph.carControls, graph.playback, scope)
-        val built = MediaLibrarySession.Builder(this, SkipsForNextAndPrevious(player), callback)
+        // On a car (Android Automotive), every Next is the next episode.
+        val car = packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
+        val nextEpisode = if (car) graph.playback::skipToNext else null
+        val built = MediaLibrarySession.Builder(this, SkipsForNextAndPrevious(player, nextEpisode), callback)
             .setSessionActivity(openApp)
             .setMediaButtonPreferences(CarCommands.buttons(this, speed = 1f))
             .build()
@@ -91,14 +95,19 @@ class PlaybackService : MediaLibraryService() {
 }
 
 /**
- * Headphones, cars and Bluetooth send "next" and "previous", which mean nothing for one episode:
- * they skip forward 30 s and back 10 s instead, like the buttons.
+ * Headphones and Bluetooth send "next" and "previous", which mean nothing for one episode: they
+ * skip forward 30 s and back 10 s instead, like the buttons. In a car, "next" is the next episode
+ * ([nextEpisode], set on Android Automotive, where the steering wheel's keys arrive as ordinary
+ * media buttons; Android Auto's own controller is caught by CarSessionCallback).
  */
 @OptIn(UnstableApi::class)
-private class SkipsForNextAndPrevious(player: Player) : ForwardingPlayer(player) {
-    override fun seekToNext() = seekForward()
+private class SkipsForNextAndPrevious(
+    player: Player,
+    private val nextEpisode: (() -> Unit)?,
+) : ForwardingPlayer(player) {
+    override fun seekToNext() = nextEpisode?.invoke() ?: seekForward()
 
-    override fun seekToNextMediaItem() = seekForward()
+    override fun seekToNextMediaItem() = nextEpisode?.invoke() ?: seekForward()
 
     override fun seekToPrevious() = seekBack()
 

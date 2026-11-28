@@ -249,7 +249,7 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 ## Android Auto (28 Nov)
 
 - **Built from "Damask for Android Auto"**, with the design's open questions settled: In progress stays its own tab; Speed cycles 1×, 1.2×, 1.5×; Mark played in the car has no undo (Played on the phone does); Shows is a list in the order chosen on the phone (the grid setting can come later); voice waits until everything else works.
-- **The car's Next is the next episode**, as the design says, while headphones and Bluetooth keep "next = forward 30 s": the car already has its own back 10 s and forward 30 s buttons.
+- **The car's Next is the next episode**, as the design says, while headphones and Bluetooth keep "next = forward 30 s": the car already has its own back 10 s and forward 30 s buttons. On Android Automotive the steering wheel's Next arrives as an ordinary media button, indistinguishable from headphones, so on those devices every Next is the next episode (everything there is the car).
 - **A car's play request goes through the app's rules**, not straight to the player: otherwise resume points, saving and autoplay would be skipped. The session hands the media ID to the shared controller and declines the car's request (Media3 ignores a declined request from Android Auto).
 - **No Mark played on list rows** (the design had it as a row action): the car shows it as a bare `done_all` icon with no label, which read as "already played", and marking from a list isn't a driving task. It stays on the playback screen.
 - **Artwork through a content provider**: cars can't fetch covers from the web, and the design says never to send the 3000 px original. One picture per show (episode art is nearly always the same).
