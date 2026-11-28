@@ -47,6 +47,14 @@ internal class CarSessionCallback(
 ) : MediaLibrarySession.Callback {
     private var artSize = DEFAULT_ART_SIZE
 
+    /** Every list the car has asked for, so a change to the library can refresh them all. */
+    private val shown = mutableSetOf<String>()
+
+    /** The library changed: the car fetches every list it has shown again (Mark played, a new episode). */
+    fun refreshShownLists(session: MediaLibrarySession) {
+        shown.forEach { session.notifyChildrenChanged(it, Int.MAX_VALUE, null) }
+    }
+
     override fun onConnect(
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
@@ -80,6 +88,7 @@ internal class CarSessionCallback(
         pageSize: Int,
         params: LibraryParams?,
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = future {
+        shown += parentId
         val items = car.children(parentId).map { it.toMediaItem(context, artSize) }
         LibraryResult.ofItemList(items, params)
     }

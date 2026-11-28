@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.presentation.car
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
@@ -24,6 +27,9 @@ private const val CAR_LIST_LIMIT = 50
  * car's buttons are [CarControls]; pictures are [CarArtworkSource].
  */
 class CarLibrary internal constructor(private val graph: AppGraph) {
+    /** Emits whenever the library changes (after the first state), so the car can refresh its lists. */
+    val changes: Flow<Unit> get() = graph.library.drop(1).map { }
+
     suspend fun children(parentId: String): List<CarItem> {
         val rotation = graph.freshRotation()
         return when (val node = CarIds.parse(parentId)) {

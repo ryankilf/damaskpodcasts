@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.car
 
+import uk.co.kilfeder.damask.podcasts.presentation.car.CarArtworkSource
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -35,21 +36,35 @@ class ArtworkProvider : ContentProvider() {
         val context = context ?: return null
         val path = uri.getQueryParameter(PATH) ?: return null
         val size = uri.getQueryParameter(SIZE)?.toIntOrNull()?.coerceIn(MIN_SIZE, MAX_SIZE) ?: MAX_SIZE
-        val file = runBlocking { cached(context, path, size) } ?: return null
-        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        val (file, temporary) = runBlocking { cached(context, path, size) } ?: return null
+        val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        // An open file stays readable once deleted: the car gets it, and nothing is left behind.
+        if (temporary) file.delete()
+        return descriptor
     }
 
-    private suspend fun cached(context: Context, path: String, size: Int): File? {
+    /** The picture's file, and whether it's temporary (delete once opened). */
+    private suspend fun cached(context: Context, path: String, size: Int): Pair<File, Boolean>? {
         val car = (context.applicationContext as DamaskApplication).graph.carArtwork
         val art = car.artwork(path) ?: return null
         val name = "${(art.url ?: "tile:${art.fallback}").hashCode().toUInt()}-$size.png"
-        val file = File(File(context.cacheDir, DIRECTORY).apply { mkdirs() }, name)
-        if (!file.exists()) {
-            val bitmap = art.url?.let { car.artworkBytes(it) }?.let { scaled(it, size) } ?: tile(art.fallback, size)
-            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, QUALITY, it) }
-        }
-        return file
+        val directory = File(context.cacheDir, DIRECTORY).apply { mkdirs() }
+        val file = File(directory, name)
+        if (file.exists()) return file to false
+        val picture = art.url?.let { cover(car, it, size) }
+        // A show with no cover keeps its tile. A cover that failed to download (offline, say)
+        // gets the tile this once, from a file that's gone once the car has it, so the cover
+        // is tried again next time rather than the tile being cached for good.
+        val fetchFailed = picture == null && art.url != null
+        val target = if (fetchFailed) File.createTempFile("tile", ".png", directory) else file
+        val bitmap = picture ?: tile(art.fallback, size)
+        target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, QUALITY, it) }
+        return target to fetchFailed
     }
+
+    /** The cover at [url], fetched and scaled; null if it can't be had. */
+    private suspend fun cover(car: CarArtworkSource, url: String, size: Int): Bitmap? =
+        car.artworkBytes(url)?.let { scaled(it, size) }
 
     /** Decodes no larger than needed, then scales to [size] across. */
     private fun scaled(bytes: ByteArray, size: Int): Bitmap? {
