@@ -228,10 +228,10 @@ The search backend (`shared/api`, `server/*`, `deploy/`; see [server.md](server.
 
 This replaces the earlier sign-in, trial and pricing model and the search backend.
 
-- **Free, with nothing to run.** Damask isn't going to make money, so it mustn't cost any. No account, no ads, no purchases, no sync, no servers. The sign-in, trial, RevenueCat and access model written earlier today is dropped.
+- **Free, with nothing to run.** Damask isn't going to make money, so it mustn't cost any. No account, no ads, no purchases, no sync, no servers. The sign-in, trial, RevenueCat and access model written earlier today is dropped. *Sync and its server reversed 30 Nov (see Sync is planned).*
 - **Search is Apple's podcast directory, called from the device**, as AntennaPod does (it also searches Podcast Index and fyyd). No key and no account; Apple's rate limit is per IP, so per user. Our Meilisearch index and Ktor gateway, built and merged, would have needed a VPS and could have cost money; they're removed from main and kept on the `backend` branch and the `backend-archive` tag. Apple's terms describe the API as being for promoting their stores; if Apple objects, we change source or shut the app down.
 - **Only Apple, not three sources.** Searching more than one directory would make the app a regulated search service under the UK Online Safety Act (spec › Compliance), so fyyd and Podcast Index aren't added without a legal review. Podcast Index from the device is out anyway: its terms forbid API credentials in apps.
-- **No sync for now.** It's mostly for listening at a work computer sometimes. If it comes, Supabase, probably paid. The local HLC and outbox design stays, so it can be added.
+- **No sync for now.** It's mostly for listening at a work computer sometimes. If it comes, Supabase, probably paid. The local HLC and outbox design stays, so it can be added. *Reversed 30 Nov: sync is planned (see Sync is planned).*
 - **Closed source** stays.
 - **Age signals stay on the device.** With no account, a minor signal blocks that device only, and the band is stored locally.
 - **Discover subscribes the way import does** (`OpmlImporter.prepareFeed` then `confirm`), so a show added either way is the same, but **without asking for a genre**: Apple's genre for the show picks it (a subgenre through its parent), else the feed's own; you change it on the show's page. Asking on every subscribe was a chore. The search runs half a second after typing stops, and again when Hide explicit changes; the device's region goes to Apple as `country`.
@@ -255,3 +255,8 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 - **A car's play request goes through the app's rules**, not straight to the player: otherwise resume points, saving and autoplay would be skipped. The session hands the media ID to the shared controller and declines the car's request (Media3 ignores a declined request from Android Auto).
 - **No Mark played on list rows** (the design had it as a row action): the car shows it as a bare `done_all` icon with no label, which read as "already played", and marking from a list isn't a driving task. It stays on the playback screen.
 - **Artwork through a content provider**: cars can't fetch covers from the web, and the design says never to send the 3000 px original. One picture per show (episode art is nearly always the same).
+
+## Sync is planned (30 Nov)
+
+- **Devices will sync through a server** (the user's call). This reverses "No sync for now" above. The server, sign-in and how sync is paid for are still open.
+- **What the server does, and what the app does.** Reconciling data between devices, such as merging duplicate shows, is the server's job, so the app's alias code is gone (see Data). The app keeps what it needs to take part: HLC stamps on every write, `HlcClock.receive()` so its writes order after anything it has pulled (protection against a device whose clock runs fast), the outbox, and the upserts that apply pulled rows, `listen_stats.upsert` among them.

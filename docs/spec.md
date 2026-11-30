@@ -1,6 +1,6 @@
 # Podcast App — v1 Spec
 
-Nov 26, 2026 (search and compliance revised Nov 27; free, no account, no sync, Apple directory search: revised Nov 28) · @Ryan Kilfedder
+Nov 26, 2026 (search and compliance revised Nov 27; free, no account, Apple directory search: revised Nov 28; sync planned again: Nov 30) · @Ryan Kilfedder
 
 ## Purpose
 
@@ -12,7 +12,7 @@ A free, closed-source podcast player that brings neglected genres back into rota
 
 ## Scope
 
-Every build is local-only with no account. The private build is for dogfooding; v1, the first public release, is the same app with store listings and the age gate. iOS comes in v2. Sync isn't planned for now (see Sync).
+Every build is local-only with no account. The private build is for dogfooding; v1, the first public release, is the same app with store listings and the age gate. iOS comes in v2. Sync with a server is planned but not built yet (see Sync).
 
 | Release | In scope |
 | --- | --- |
@@ -269,9 +269,9 @@ CREATE TABLE outbox (
 
 ## Sync
 
-**Not planned for now (decided 28 Nov).** Each device stands alone; OPML export and import move shows between them. It's mostly useful for listening at a work computer sometimes, and it's the one feature with an ongoing cost. If it comes, it'll be through Supabase and probably a paid add-on. The local tables already carry HLCs and an outbox, so the design below is kept for then.
+**Planned (decided 30 Nov; reverses 28 Nov's "not for now").** Devices will sync through a server. Until it's built, each device stands alone, and OPML export and import move shows between them. The local tables already carry HLCs and an outbox for it. The server, sign-in and how sync is paid for are still to be decided; the design below is the plan so far, written with Supabase in mind.
 
-Devices would sync through Supabase. Each device works from its local database and outbox, so sync can always lag or fail without losing data.
+Devices would sync through the server. Each device works from its local database and outbox, so sync can always lag or fail without losing data.
 
 | Data | Rule |
 | --- | --- |
@@ -442,7 +442,7 @@ Each platform's mapping gets its own tests.
 
 ## Pricing
 
-**Free.** No account, no ads, no in-app purchases (decided 28 Nov: it isn't going to make money, so it's built to cost nothing). The only costs are the stores' developer fees (Google Play's one-off fee; the Apple Developer Program for iOS) and a domain. If sync comes later, it's the one part with an ongoing cost, so it would probably be a paid add-on.
+**Free.** No account, no ads, no in-app purchases (decided 28 Nov: it isn't going to make money, so it's built to cost nothing). The only costs are the stores' developer fees (Google Play's one-off fee; the Apple Developer Program for iOS) and a domain. Sync (planned, see Sync) is the one part with an ongoing cost; how it's paid for is still to be decided.
 
 ## Licences
 
@@ -478,7 +478,7 @@ Questions that came up while the spec was being written, with how each was settl
 - **Category list.** Decided: categories are user-created, and Apple's categories act as overridable defaults through the mapping table.
 - **Search.** Decided (28 Nov): Apple's podcast directory, called from the device (see Search). It replaced our own Meilisearch index of the Podcast Index dump behind a Ktor gateway, which was built but would have cost money to run; it's kept on the `backend` branch.
 - **Age rating.** Decided (Nov 2026): 18+ only, everywhere, launching in the UK first (see Compliance). No in-app self-declaration screen (removed 27 Nov).
-- **Sync.** Decided (28 Nov): not for now. If it comes, Supabase with social sign-in only, probably paid (see Sync). Drive, Firebase and gpodder were considered and rejected.
+- **Sync.** Decided (30 Nov): planned, through a server; reverses 28 Nov's "not for now". The server, sign-in and cost are still open; Supabase with social sign-in only is the plan so far (see Sync). Drive, Firebase and gpodder were considered and rejected.
 - **iOS UI.** Decided: Compose Multiplatform first. The thin UI rule (see Architecture) lets screens move to SwiftUI one at a time later. CarPlay, the audio session and Now Playing are native Swift either way.
 - **Colour and Material You.** Decided: Material You is supported as a user option, Settings › Appearance › "Use wallpaper colours", off by default (the Damask brand scheme is the default; changed 27 Nov) and hidden where the platform lacks it. Everywhere else, and for users who turn it off, the app uses a Default brand scheme `(teal #0f766e primary, indigo tertiary; no red, orange or amber in the brand, since those read as danger)` with light and dark variants. UI code reads Material 3 colour roles only (`MaterialTheme.colorScheme`), never hex values, so the scheme can be swapped at runtime. The roles and both schemes are in the [design system](https://claude.ai/artifact/EZHMHvdS5nqQch8gN5a4SK).
 - **Summarised values.** Decided: any relative or rounded value ("3 weeks ago", "32 min left", a percentage, a rounded count) must show the exact value on long press (touch) or hover/focus (desktop), and expose it as the accessible label. No summary ships without it.

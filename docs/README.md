@@ -32,7 +32,7 @@ The docs don't repeat either. They describe the implementation and record every 
 | Presentation and screens | Import, Home, Genres, genre queue, Played, Settings done and tested; Discover searches Apple's directory and subscribes through the genre sheet; Now Playing waits on playback; phone, rail and two-pane layouts done (see Architecture › Window sizes) |
 | Downloads, background refresh scheduling | Not started |
 | 18+ age gate, "Hide explicit" | Specified ([spec › Compliance](spec.md#compliance)); not started |
-| Sync, sign-in | Not planned for now (spec › Sync); no billing: the app is free |
+| Sync, sign-in | Planned (spec › Sync); not started. Server, sign-in and cost to decide |
 
 ## Keeping these docs current
 
