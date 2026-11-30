@@ -1,0 +1,3 @@
+-- Schema 8 -> 9: nothing on the device looks shows up by normalised URL. The column stays (the
+-- sync server spots duplicate shows by it); dropping a column needs SQLite 3.35.
+DROP INDEX IF EXISTS show_feed_url_norm;

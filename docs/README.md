@@ -26,7 +26,7 @@ The docs don't repeat either. They describe the implementation and record every 
 | Area | State |
 |---|---|
 | Core rules (rotation, listening, autoplay, retention) | Done, tested |
-| Database (schema 8, data layer) | Done, tested |
+| Database (schema 9, data layer) | Done, tested |
 | Playback | Shared controller done and tested; Android (Media3, background service, mini-player, controls) working on the emulator; desktop plays through FFmpeg (media keys, loopback proxy and packaging to come); iOS not started; Android Auto built (tabs, rows, artwork, buttons; not yet tried in the Desktop Head Unit; voice to come); downloads and "stop after this episode" to come |
 | OPML import, feed fetch / parse / refresh | Done, tested; a real 78-feed Pocket Casts export imports cleanly (2 feeds are dead upstream) |
 | Presentation and screens | Import, Home, Genres, genre queue, Played, Settings done and tested; Discover searches Apple's directory and subscribes through the genre sheet; Now Playing waits on playback; phone, rail and two-pane layouts done (see Architecture › Window sizes) |

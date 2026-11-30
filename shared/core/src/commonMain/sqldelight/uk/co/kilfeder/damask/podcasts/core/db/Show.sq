@@ -1,7 +1,7 @@
 CREATE TABLE show (
   id             TEXT NOT NULL PRIMARY KEY,  -- UUIDv5(first feed_url); fixed for life
   feed_url       TEXT NOT NULL,              -- current URL; mutable; a secret for private feeds
-  feed_url_norm  TEXT NOT NULL,              -- normalised for duplicate detection
+  feed_url_norm  TEXT NOT NULL,              -- normalised; the sync server spots duplicates by it
   category_id    TEXT NOT NULL REFERENCES category(id),  -- exactly one
   episode_order  TEXT,                       -- NEWEST | OLDEST; NULL = auto from itunes:type
   keep_mode      TEXT,                       -- LATEST | ALL; NULL = auto from itunes:type
@@ -11,7 +11,6 @@ CREATE TABLE show (
 );
 
 CREATE INDEX show_category ON show (category_id);
-CREATE INDEX show_feed_url_norm ON show (feed_url_norm);
 
 upsert:
 INSERT INTO show (id, feed_url, feed_url_norm, category_id, episode_order, keep_mode, keep_count, subscribed, hlc)

@@ -154,8 +154,7 @@ CREATE TABLE apple_category_map (
 CREATE TABLE show (
   id             TEXT PRIMARY KEY,       -- UUIDv5(first feed_url); fixed for life
   feed_url       TEXT NOT NULL,          -- current URL; mutable; a secret for private feeds
-  feed_url_norm  TEXT NOT NULL,          -- normalised for duplicate detection (see Sync)
-  podcast_guid   TEXT,                   -- podcast:guid from the feed; same GUID = same show
+  feed_url_norm  TEXT NOT NULL,          -- normalised; the sync server spots duplicates by it
   category_id    TEXT NOT NULL REFERENCES category(id),  -- exactly one
   episode_order  TEXT,                   -- NEWEST | OLDEST; NULL = auto from itunes:type
   keep_mode      TEXT,                   -- LATEST | ALL; NULL = auto from itunes:type

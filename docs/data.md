@@ -64,6 +64,10 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 `migrations/7.sqm` drops `show_alias`. Duplicate shows across devices are a sync server's problem (spec › Sync), and nothing on the device ever wrote an alias.
 
+## Schema 9: no `feed_url_norm` index
+
+`migrations/8.sqm` drops `show_feed_url_norm`: no query on the device looks shows up by it. The column stays for the sync server, which spots duplicate shows by it.
+
 ## Changing the schema
 
 1. Edit the `.sq` files.
