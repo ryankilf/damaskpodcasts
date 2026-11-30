@@ -118,9 +118,8 @@ class AppGraph internal constructor(
         db.libraryQueries.selectEpisodes().asFlow(),
         db.showQueries.selectAll().asFlow(),
         db.categoryQueries.selectLive().asFlow(),
-        db.showAliasQueries.selectAll().asFlow(),
         db.feedQueries.selectShowFeeds().asFlow(),
-    ) { _, _, _, _, _ -> }
+    ) { _, _, _, _ -> }
         .mapLatest { onDb { repository.load() } }
         .shareIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), replay = 1)
 

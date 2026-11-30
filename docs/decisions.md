@@ -116,6 +116,7 @@ The search backend (`shared/api`, `server/*`, `deploy/`; see [server.md](server.
 - **Foreign keys aren't enforced** (SQLite's default). With sync, a show can arrive before its category; the Uncategorised fallback covers that. `REFERENCES` clauses are documentation only.
 - **Seeded rows use fixed IDs and HLC 0** (`uncategorised`, `apple:<name>`), so devices don't create duplicates and user edits always win. [data.md](data.md).
 - **The HLC counter is 16 bits.** When it overflows within one millisecond, the clock borrows the next millisecond. `HlcClock`.
+- **The app doesn't merge duplicate shows** (the user's call, 30 Nov): that's a sync server's job, not the phone's. Show aliases, their merge on read and the `show_alias` table are gone (schema 8), along with the planned `podcast_guid` aliasing. On one device duplicates can't happen anyway: a show's ID hashes its normalised feed URL. `LibraryRepository`.
 - **The outbox isn't written yet**, because the private build has no sync. Enqueue in the same transaction as each write when sync lands. `UserStateStore`, `FeedStore`.
 
 ## Feeds and import

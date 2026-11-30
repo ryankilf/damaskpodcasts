@@ -10,8 +10,7 @@ import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 /**
  * A read-time snapshot of everything the rotation needs.
  *
- * Callers resolve show aliases first: every [Show.id] and [Episode.key] show ID must already be
- * canonical (see `ShowAliases`), and tombstoned categories must be left out of [categories].
+ * Tombstoned categories must be left out of [categories].
  */
 class Library(
     categories: List<Category>,

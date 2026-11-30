@@ -1,7 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.sync
 
 import uk.co.kilfeder.damask.podcasts.core.model.Hlc
-import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -75,50 +74,5 @@ class FeedUrlTest {
     @Test
     fun returnsUnparseableInputTrimmed() {
         assertEquals("not a url", FeedUrl.normalise("  not a url "))
-    }
-}
-
-class ShowAliasesTest {
-    private fun identity(id: String, url: String, ms: Long, subscribed: Boolean = true) =
-        ShowIdentity(ShowId(id), FeedUrl.normalise(url), Hlc.of(ms), subscribed)
-
-    @Test
-    fun duplicatesAliasToTheEarliestShow() {
-        val aliases = ShowAliases.detect(
-            listOf(
-                identity("new-url", "https://new.example.com/feed", 2_000),
-                identity("old-url", "http://NEW.example.com/feed/", 1_000),
-                identity("third", "https://new.example.com:443/feed", 3_000),
-                identity("other", "https://other.example.com/feed", 500),
-            ),
-        )
-        assertEquals(mapOf(ShowId("new-url") to ShowId("old-url"), ShowId("third") to ShowId("old-url")), aliases)
-    }
-
-    @Test
-    fun tiesBreakByIdAndUnsubscribedShowsAreIgnored() {
-        val aliases = ShowAliases.detect(
-            listOf(
-                identity("b", "https://x.com/f", 1_000),
-                identity("a", "https://x.com/f", 1_000),
-                identity("gone", "https://x.com/f", 1, subscribed = false),
-            ),
-        )
-        assertEquals(mapOf(ShowId("b") to ShowId("a")), aliases)
-    }
-
-    @Test
-    fun flattenPointsEveryAliasStraightAtItsRoot() {
-        val chain = mapOf(ShowId("a") to ShowId("b"), ShowId("b") to ShowId("c"))
-        val flat = ShowAliases.flatten(chain)
-        assertEquals(mapOf(ShowId("a") to ShowId("c"), ShowId("b") to ShowId("c")), flat)
-        assertEquals(ShowId("c"), ShowAliases.canonical(ShowId("a"), flat))
-        assertEquals(ShowId("z"), ShowAliases.canonical(ShowId("z"), flat))
-    }
-
-    @Test
-    fun cyclesResolveDeterministically() {
-        val cycle = mapOf(ShowId("b") to ShowId("c"), ShowId("c") to ShowId("b"))
-        assertEquals(mapOf(ShowId("c") to ShowId("b")), ShowAliases.flatten(cycle))
     }
 }

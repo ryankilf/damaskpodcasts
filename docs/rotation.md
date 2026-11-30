@@ -8,7 +8,7 @@ The rules from the spec's *Core concepts*, *Episode lifecycle*, *Finishing and a
 |---|---|
 | `model/` | `Show`, `Episode`, `Category`, `PlayContext`, `Hlc`. Plain data, no logic beyond defaults |
 | `rules/ListeningRules` | Listen threshold, `countsAsListened`, `listenedAt`, in progress, finish-on-stop |
-| `rotation/Library` | A read-time snapshot: categories, shows, episodes (aliases already resolved) |
+| `rotation/Library` | A read-time snapshot: categories, shows, episodes |
 | `rotation/ListenHistory` | `lastListened(category)` and `lastListened(show)` |
 | `rotation/Rotation` | Every list: Genres, genre queue, Up Next, In Progress, Played, a show's own order |
 | `playback/Autoplay` | What plays after an episode finishes |

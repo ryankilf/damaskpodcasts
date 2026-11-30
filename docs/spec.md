@@ -123,7 +123,7 @@ A genre queue is also generated a page at a time. Generation stops when the page
 The full feed cache stays on each device and is re-fetched there. What syncs is user state, plus a minimal record of every episode that has position or played state, so the Played screen survives on other devices and after a reinstall, even once the episode has left its feed.
 
 - **Show IDs** are UUIDs: the UUIDv5 of the feed URL at first subscription, fixed for life. The URL itself can change.
-- **Episodes** are keyed by `(show_id, guid)`. There's no derived episode UUID, so an aliased show resolves without remapping anything.
+- **Episodes** are keyed by `(show_id, guid)`. There's no derived episode UUID.
 - **`hlc` columns** hold hybrid logical clock timestamps (see Sync).
 - **Server copies** of the synced tables add `user_id` and `server_seq`.
 
@@ -162,13 +162,6 @@ CREATE TABLE show (
   keep_count     INTEGER NOT NULL DEFAULT 10,            -- used when keep_mode is LATEST
   subscribed     INTEGER NOT NULL DEFAULT 1,             -- 0 = unsubscribed (tombstone)
   hlc            INTEGER NOT NULL
-);
-
--- Two show IDs found to be the same feed. Reads resolve alias_id to canonical_id.
-CREATE TABLE show_alias (
-  alias_id      TEXT PRIMARY KEY,
-  canonical_id  TEXT NOT NULL,
-  hlc           INTEGER NOT NULL
 );
 
 -- Minimal record for any episode with position or played state; lets Played outlive the feed.
@@ -264,7 +257,6 @@ CREATE TABLE outbox (
 
 **Derived values** (computed, never synced)
 
-- **canonical(show\_id)** = `COALESCE(show_alias.canonical_id, show_id)`. Every query that groups or joins by show goes through it. Aliases always point straight at the group's root, so a single lookup is enough.
 - **duration(episode)** = `episode_meta.duration_ms` (player-reported) when present, otherwise the local `episode.duration_ms`, otherwise unknown.
 - **counts\_as\_listened(episode)** = finished (`played_by = FINISHED`), **or** the current position is at or past the threshold: 30% of `duration` when it's known, otherwise 10 minutes. The rule follows the current position. Skimming through to hear one story counts once you're past the line, scrubbing back below it undoes it, and marking the episode unplayed (which resets the position to 0) clears it.
 - **listened\_at(episode)** = the later of `episode_played.hlc` (only if `played_by = FINISHED`) and `episode_position.hlc` (if past the threshold), and undefined when the episode doesn't count.
@@ -287,7 +279,7 @@ Devices would sync through Supabase. Each device works from its local database a
 | `episode_position`, `episode_played` | Last write wins, per row. They're separate tables so that each needs only a row-level rule |
 | `episode_meta` | Last write wins, per row. The duration is only ever the player's, so there's no conflicting rule |
 | `listen_stats` | Last write wins, per row. Only the owning device writes a row, so totals are sums across devices |
-| `category`, `apple_category_map`, `show`, `show_alias` | Last write wins, per record; deletes and unsubscribes are tombstones |
+| `category`, `apple_category_map`, `show` | Last write wins, per record; deletes and unsubscribes are tombstones |
 | Feed cache, downloads | Not synced; each device re-fetches its own |
 
 **Write triggers.** During playback, the device writes `episode_position` and adds the time played since the last write to today's `listen_stats` row:
@@ -315,16 +307,7 @@ Devices that are only browsing never write playback state.
 - **Pull.** Every server row also carries `server_seq`, a bigserial assigned on write. Devices pull `WHERE server_seq > device.pull_cursor`. **The HLC decides which write wins; `server_seq` decides what's new.** An HLC cursor would miss writes that arrive late carrying old timestamps, such as a phone coming out of aeroplane mode.
 - **Daily background sync** (once sync ships). A WorkManager job that keeps idle devices fresh and stops Supabase pausing the free project for inactivity. If the project does pause, sync just waits; nothing is lost.
 
-**Duplicate shows.** Two devices can subscribe to the same feed through different URLs before they sync: one an old URL that later redirects, one the new URL. Each gets its own show ID. Shows are compared by `feed_url_norm`, which is the URL with:
-
-- the scheme and host lowercased;
-- default ports removed;
-- `http` and `https` treated as equal;
-- a trailing slash on the path removed.
-
-The query string is **never** touched, because premium tokens live in it. When two subscribed shows share a `feed_url_norm`, the group's root is the show with the earliest HLC (ties broken by ID). Every other member gets a `show_alias` row pointing straight at that root, never at another alias. Every device computes the same root from the same rows, and aliases are re-flattened on each pull. The alias's state and settings are then read through `canonical()`, so nothing is rewritten.
-
-**Same GUID, same show.** `show.podcast_guid` is filled from the feed's `podcast:guid`. Two subscribed shows with the same GUID are the same show and are aliased exactly as above. URL normalisation stays the fallback when either show has no GUID.
+**Duplicate shows are the server's job.** Two devices can subscribe to the same feed through different URLs before they sync (an old URL that later redirects, and the new one), or two feeds can share a `podcast:guid`. Spotting and merging those is for the sync server; the app never reconciles shows between devices.
 
 **Auth (with sync only).** The app has no account without sync. Social sign-in only: Google on Android, Automotive OS and desktop, and Sign in with Apple on iOS (required alongside Google). There's no email/password and no magic links, so no SMTP is needed. Phones get the native account picker through supabase-kt Compose Auth; desktop uses supabase-kt's localhost callback. Every server table has `user_id UUID NOT NULL DEFAULT auth.uid()` with the row-level security policy `user_id = auth.uid()`, so the publishable key can ship in the app.
 

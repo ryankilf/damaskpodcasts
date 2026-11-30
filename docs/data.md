@@ -19,7 +19,7 @@ Database file: `damask.db`. Android and iOS use the platform default location. D
 
 | Synced (user state) | Local only |
 |---|---|
-| `category`, `apple_category_map`, `show`, `show_alias` | `show_feed`, `show_feed_category`, `episode` (the feed cache) |
+| `category`, `apple_category_map`, `show` | `show_feed`, `show_feed_category`, `episode` (the feed cache) |
 | `episode_meta`, `episode_position`, `episode_played` | `feed_fetch_state` (HTTP cache headers, feed health) |
 | `listen_stats` | `device`, `outbox` (sync machinery) |
 
@@ -50,7 +50,7 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 ## Reading: `LibraryRepository`
 
-`load()` builds the rotation's `Library`. It reads every feed-cache episode, plus episodes that have left their feed but still have `episode_meta` (so Played survives pruning). Every read goes through `canonical(show_id)`: alias shows are dropped, their episodes are re-keyed to the root, and duplicate episodes merge, taking the newer position and played state.
+`load()` builds the rotation's `Library`. It reads every feed-cache episode, plus episodes that have left their feed but still have `episode_meta` (so Played survives pruning).
 
 ## Writing user state: `UserStateStore`
 
@@ -60,9 +60,9 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 `app_setting` (local only) holds this device's preferences as key/value text: "Hide explicit" and "Use wallpaper colours". `presentation/app/Settings` reads and writes it.
 
-## Planned: schema 4
+## Schema 8: no show aliases
 
-[Spec › Data model](spec.md#data-model) adds a nullable `show.podcast_guid`, filled from the feed's `podcast:guid`. Shows with the same GUID alias like shows with the same `feed_url_norm`, and URL normalisation stays the fallback. That will be migration `3.sqm`, and `ShowAliases.detect` will group by either key.
+`migrations/7.sqm` drops `show_alias`. Duplicate shows across devices are a sync server's problem (spec › Sync), and nothing on the device ever wrote an alias.
 
 ## Changing the schema
 

@@ -198,23 +198,6 @@ class DatabaseTest {
     }
 
     @Test
-    fun aliasesResolveToTheRootAndMergeEpisodes() {
-        show("root", "uncategorised", hlc = 1)
-        show("dupe", "uncategorised", hlc = 2)
-        db.showAliasQueries.upsert(alias_id = "dupe", canonical_id = "root", hlc = 3)
-        feedEpisode("root", "e")
-        feedEpisode("dupe", "e")
-        db.episodeStateQueries.upsertPosition("root", "e", 1_000, null, null, hlc = 10)
-        db.episodeStateQueries.upsertPosition("dupe", "e", 7_000, null, null, hlc = 20) // newer
-
-        val library = repository.load()
-        assertEquals(setOf(ShowId("root")), library.showsById.keys)
-        val episode = library.episodes.single()
-        assertEquals(key("root", "e"), episode.key)
-        assertEquals(7_000, episode.position?.positionMs)
-    }
-
-    @Test
     fun endToEndTheRotationRunsOverTheDatabase() {
         category("history")
         category("tech")
