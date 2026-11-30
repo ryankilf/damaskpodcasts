@@ -23,7 +23,7 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 
 /**
- * Opt-in tour of the real app at phone size: empty states, then Home, Genres and a genre after an
+ * Opt-in tour of the real app at phone size: empty states, then Home, Categories and a category after an
  * import. Renders offscreen and writes PNGs; uses a throwaway database and (with an OPML file) real network fetches.
  *
  *     ./gradlew :shared:ui:jvmTest --tests '*ScreenshotTour*' \
@@ -47,9 +47,9 @@ class ScreenshotTour {
             }
             waitForText("No shows yet")
             shoot(out, "1-home-empty")
-            onNodeWithText("Genres").performClick()
-            waitForText("No genres yet")
-            shoot(out, "2-genres-empty")
+            onNodeWithText("Categories").performClick()
+            waitForText("No categories yet")
+            shoot(out, "2-categories-empty")
             onNodeWithText("Home").performClick()
 
             val opml = System.getProperty("damask.opml")?.let(::File) ?: return@runDesktopComposeUiTest
@@ -63,16 +63,16 @@ class ScreenshotTour {
             settle(ARTWORK_SETTLE_MS) // let artwork arrive
             shoot(out, "3-home")
 
-            onNodeWithText("Genres").performClick()
+            onNodeWithText("Categories").performClick()
             waitForText("History")
             settle(ARTWORK_SETTLE_MS)
-            shoot(out, "4-genres")
+            shoot(out, "4-categories")
 
-            // A genre's page: the compact header (covers, name, Resume beside them), then its queue.
+            // A category's page: the compact header (covers, name, Resume beside them), then its queue.
             onNodeWithText("History").performClick()
             waitForText("Up next")
             settle(ARTWORK_SETTLE_MS)
-            shoot(out, "5-genre-queue")
+            shoot(out, "5-category-queue")
         }
         db.delete()
     }

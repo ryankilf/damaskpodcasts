@@ -4,10 +4,10 @@ Nov 26, 2026 (search and compliance revised Nov 27; free, no account, Apple dire
 
 ## Purpose
 
-A free, closed-source podcast player that brings neglected genres back into rotation automatically, so a single genre doesn't swallow your listening.
+A free, closed-source podcast player that brings neglected categories back into rotation automatically, so a single category doesn't swallow your listening.
 
-- **Replaces Pocket Casts.** Its genre grouping (Smart Folders) is paywalled.
-- **Fills a gap.** AntennaPod and Podcast Addict both import OPML, but they need manual tagging, and AntennaPod has only one queue. Neither app rotates genres.
+- **Replaces Pocket Casts.** Its category grouping (Smart Folders) is paywalled.
+- **Fills a gap.** AntennaPod and Podcast Addict both import OPML, but they need manual tagging, and AntennaPod has only one queue. Neither app rotates categories.
 - **Nothing to run.** No servers, no accounts. Feeds, audio and artwork come straight from podcast hosts to the device, and search goes straight to Apple's podcast directory. It isn't expected to make money, so it mustn't cost any either.
 
 ## Scope
@@ -16,7 +16,7 @@ Every build is local-only with no account. The private build is for dogfooding; 
 
 | Release | In scope |
 | --- | --- |
-| Private build (Android, desktop) | OPML import from Pocket Casts; genre assignment; Up Next, Genres, genre queues; In Progress, Now Playing, Played; stream and download; resume position; search Apple's podcast directory; local storage with SQLDelight; Android Auto (Media3 browse tree: Up Next, In progress, Genres, Shows; see playback.md › Android Auto); Chromecast from Android, to Google's default receiver (see playback.md › Chromecast) |
+| Private build (Android, desktop) | OPML import from Pocket Casts; category assignment; Up Next, Categories, category queues; In Progress, Now Playing, Played; stream and download; resume position; search Apple's podcast directory; local storage with SQLDelight; Android Auto (Media3 browse tree: Up Next, In progress, Categories, Shows; see playback.md › Android Auto); Chromecast from Android, to Google's default receiver (see playback.md › Chromecast) |
 | v1: first public release | Everything in the private build, free, with no account; 18+ store rating with store age signals; UK launch first |
 | v2 | Android Automotive OS (standalone); iOS player and CarPlay (requires Apple's CarPlay audio entitlement). iOS platform pieces (audio, CarPlay) are written in Swift behind small Kotlin interfaces |
 | Later | Chapters; skip-silence; perhaps sync through Supabase as a paid add-on |
@@ -27,8 +27,8 @@ One rule orders everything: **unfinished first, then least recently played (LRP)
 
 - **Category.** Each show belongs to exactly one category. Categories are yours to create, rename, merge or split; Apple's top-level list is only the starting set. Multi-category membership would let heavily tagged shows win the rotation more often.
 - **Assignment.** On import, the user must confirm or change each show's category. The suggestion is prefilled by mapping the feed's first `itunes:category` and subcategory through `apple_category_map`.
-- **Played state belongs to the episode.** It is the same however you reached the episode, whether from Up Next, a genre queue or Played.
-- **LRP primitive.** For any group of episodes, `lastListened(group)` = the latest time any episode in that group passed the listen threshold. A group never listened to sorts first. The same primitive runs over categories (Up Next and the Genres list) and over shows (inside a genre queue).
+- **Played state belongs to the episode.** It is the same however you reached the episode, whether from Up Next, a category queue or Played.
+- **LRP primitive.** For any group of episodes, `lastListened(group)` = the latest time any episode in that group passed the listen threshold. A group never listened to sorts first. The same primitive runs over categories (Up Next and the Categories list) and over shows (inside a category queue).
 
 **Categories and language.** Feeds write `itunes:category` as a fixed English key from Apple's list, whatever language the show is in. The key is used only to look up a prefill in `apple_category_map` and is never displayed. Legacy or misspelled values are normalised before that lookup. The show's spoken language comes from the separate `<language>` tag and plays no part in rotation.
 
@@ -61,7 +61,7 @@ An unplayed episode can also be marked played directly. Marking an episode unpla
 | Started from | When it finishes, autoplay plays |
 | --- | --- |
 | Up Next | The next Up Next item, recomputed at that point so the category just heard has moved to the back |
-| A genre queue | The next item in that genre queue |
+| A category queue | The next item in that category queue |
 | A show's page | The show's next episode in its own order (oldest-first for serial shows, newest-first otherwise) |
 | Search, Played, a shared link | Nothing; playback stops |
 
@@ -71,27 +71,27 @@ An unplayed episode can also be marked played directly. Marking an episode unpla
 
 ## Screens
 
-The home screen leads with what you've started, then the cross-genre rotation.
+The home screen leads with what you've started, then the cross-category rotation.
 
 | Screen | Contents | Order |
 | --- | --- | --- |
 | Home: In Progress | Episodes started but not played and touched within the last 6 months (serial shows never expire) | Most recently played first |
 | Home: Up Next | One episode per category, repeated to fill; excludes in-progress episodes | Categories by LRP |
-| Genres | List of categories, each opening its queue | LRP first |
-| Genre queue | A ⋮ in its bar has the same Change colour, Rename and Delete as Manage genres (not on Uncategorised; deleting goes back to Genres). Like a show's page: the next shows' covers stacked, the genre's name, "Last played … · N shows", and a patterned Resume / Play button that plays through the genre from the start of its queue (it plays in place). Then the genre's in-progress episodes, then Up next with an order chip: Variety (one episode per show, interleaved, shows least recently played first), Newest first or Oldest first (every unplayed episode by date). The order is per genre and synced; it is also the order Home's Up Next takes that genre's episodes in, and what autoplay plays next within it | In-progress first, then the genre's order |
-| Manage genres | From the tune icon on Genres: every genre with its colour (tap the dot to change), chip and show count; Change colour, Rename and Delete in its ⋮ (deleting moves its shows to Uncategorised, after asking); New genre. Uncategorised is grey and fixed | A–Z, Uncategorised last |
-| Shows | Every subscribed show, with its genre and when it was last played; "Search your shows" filters by name as you type. A sort chip beside the count picks the order, remembered on the device. Each opens its page | A–Z (default), Z–A, Recently played, or Least recently played (never played first); names ignore a leading "The", unnamed shows go last, and played orders fall back to A–Z |
-| Show | Artwork, name, author, how often it publishes ("Weekly · Last played today", exact values on long press; no episode count, as we can't know it) and a genre chip that moves it to another genre. A patterned button resumes the episode in progress ("Resume · 32 min left") or plays the next unplayed one ("Play · 47 min"); it never names the episode, and that episode is highlighted in the list. The description shows three lines, and More opens the rest in place. Episodes carry an order chip (Newest first / Oldest first), which is also the order the show plays in; oldest first, the list opens at the first unplayed episode. Played episodes are dimmed, read "Played · 52 min" and have a replay button. The ⋮ menu has Copy feed URL and Unsubscribe | The show's order |
-| Now Playing | The current episode, held until it is played. Starting another episode leaves this one in In Progress at its saved position. Tapping an episode row opens it, as an ordinary screen with the top bar and tabs, without playing it; play buttons (on rows, the show page, the player) play in place and never open anything. Play on an episode's screen starts it from wherever it was opened (Up Next, its genre, its show); while something is loaded, a mini-player sits above the tabs. Show notes open from the peek at the bottom as their own screen, with every link also listed under Links | — |
+| Categories | List of categories, each opening its queue | LRP first |
+| Category queue | A ⋮ in its bar has the same Change colour, Rename and Delete as Manage categories (not on Uncategorised; deleting goes back to Categories). Like a show's page: the next shows' covers stacked, the category's name, "Last played … · N shows", and a patterned Resume / Play button that plays through the category from the start of its queue (it plays in place). Then the category's in-progress episodes, then Up next with an order chip: Variety (one episode per show, interleaved, shows least recently played first), Newest first or Oldest first (every unplayed episode by date). The order is per category and synced; it is also the order Home's Up Next takes that category's episodes in, and what autoplay plays next within it | In-progress first, then the category's order |
+| Manage categories | From the tune icon on Categories: every category with its colour (tap the dot to change), chip and show count; Change colour, Rename and Delete in its ⋮ (deleting moves its shows to Uncategorised, after asking); New category. Uncategorised is grey and fixed | A–Z, Uncategorised last |
+| Shows | Every subscribed show, with its category and when it was last played; "Search your shows" filters by name as you type. A sort chip beside the count picks the order, remembered on the device. Each opens its page | A–Z (default), Z–A, Recently played, or Least recently played (never played first); names ignore a leading "The", unnamed shows go last, and played orders fall back to A–Z |
+| Show | Artwork, name, author, how often it publishes ("Weekly · Last played today", exact values on long press; no episode count, as we can't know it) and a category chip that moves it to another category. A patterned button resumes the episode in progress ("Resume · 32 min left") or plays the next unplayed one ("Play · 47 min"); it never names the episode, and that episode is highlighted in the list. The description shows three lines, and More opens the rest in place. Episodes carry an order chip (Newest first / Oldest first), which is also the order the show plays in; oldest first, the list opens at the first unplayed episode. Played episodes are dimmed, read "Played · 52 min" and have a replay button. The ⋮ menu has Copy feed URL and Unsubscribe | The show's order |
+| Now Playing | The current episode, held until it is played. Starting another episode leaves this one in In Progress at its saved position. Tapping an episode row opens it, as an ordinary screen with the top bar and tabs, without playing it; play buttons (on rows, the show page, the player) play in place and never open anything. Play on an episode's screen starts it from wherever it was opened (Up Next, its category, its show); while something is loaded, a mini-player sits above the tabs. Show notes open from the peek at the bottom as their own screen, with every link also listed under Links | — |
 | Played | Log of every play session, finished episodes included; supports re-listening and undoing an accidental mark-played | Newest first |
 | Import | OPML file, then a confirm-or-change category list, one row per show | Alphabetical |
-| Discover | Search: results from Apple's podcast directory, with their artwork; "Hide explicit" applies. Tapping a show opens its page to listen first; Subscribe adds it in Apple's genre for it | Apple's order |
+| Discover | Search: results from Apple's podcast directory, with their artwork; "Hide explicit" applies. Tapping a show opens its page to listen first; Subscribe adds it in Apple's category for it | Apple's order |
 
 Design work lives in the [screen flow board](https://claude.ai/artifact/AEBbsBe7TLKUWNa2QKms3Q) and the [Podcast App design system](https://claude.ai/artifact/EZHMHvdS5nqQch8gN5a4SK).
 
 ### Motion
 
-Moving between screens fades through: the old screen fades out (90ms), then the new one fades in (210ms), so the two never overlap. On one-pane layouts every screen change fades; on two-pane layouts changing tab fades the whole layout, and the detail pane fades on its own when the selection changes (a genre, a show, the playing episode, its notes). On one-pane layouts the heading is part of the screen and fades with it, so the old screen never jumps when the new one has a different heading (or none). The mini-player and the tabs stay still. Every play button swaps between play and pause with a quick fade-through: the old icon fades out (60ms), then the new one fades and grows in (120ms), centred, never overlapping (`PlayPauseCrossfade`). Android's animation scale (including "Remove animations") applies, as Compose follows it. Timings are in `theme/Motion.kt`; the helper is `components/FadeThrough.kt`.
+Moving between screens fades through: the old screen fades out (90ms), then the new one fades in (210ms), so the two never overlap. On one-pane layouts every screen change fades; on two-pane layouts changing tab fades the whole layout, and the detail pane fades on its own when the selection changes (a category, a show, the playing episode, its notes). On one-pane layouts the heading is part of the screen and fades with it, so the old screen never jumps when the new one has a different heading (or none). The mini-player and the tabs stay still. Every play button swaps between play and pause with a quick fade-through: the old icon fades out (60ms), then the new one fades and grows in (120ms), centred, never overlapping (`PlayPauseCrossfade`). Android's animation scale (including "Remove animations") applies, as Compose follows it. Timings are in `theme/Motion.kt`; the helper is `components/FadeThrough.kt`.
 
 ## Ordering rules
 
@@ -100,21 +100,21 @@ Every list is built by round-robin over groups sorted by LRP. Ordering is comput
 **Up Next**
 
 1. Sort categories by `lastListened` ascending; categories never listened to come first.
-2. From each category, take its best candidate: run the genre-queue rule below and take the first item that isn't in progress.
+2. From each category, take its best candidate: run the category-queue rule below and take the first item that isn't in progress.
 3. Emit one candidate per category in that order. Repeat for further rounds to fill the list.
 
 Up Next is generated lazily, one page at a time. Generation stops when the page is full, or when a full round across every category adds nothing.
 
-**Genre queue**
+**Category queue**
 
 1. The category's in-progress episodes, most recently played first.
 2. Then sort the category's shows by `lastListened` ascending.
 3. Each show offers one episode: its newest or oldest unplayed episode, depending on that show's setting (default: newest for episodic shows, oldest for serial).
 4. Round-robin across shows, repeated to fill the queue.
 
-A genre queue is also generated a page at a time. Generation stops when the page is full, or when a full round across the genre's shows adds nothing.
+A category queue is also generated a page at a time. Generation stops when the page is full, or when a full round across the category's shows adds nothing.
 
-**Genres list:** categories by `lastListened` ascending. Each row shows a stack of up to three covers: the shows whose episodes come next in that genre's queue, front first, then its other shows by LRP if the queue runs dry. The pictures change only as you listen, never at random.
+**Categories list:** categories by `lastListened` ascending. Each row shows a stack of up to three covers: the shows whose episodes come next in that category's queue, front first, then its other shows by LRP if the queue runs dry. The pictures change only as you listen, never at random.
 
 **Worked example.** History was last listened to 9 days ago, Politics 2 days ago, and Tech 4 hours ago. Up Next leads with a History episode, then Politics, then Tech. If you pass 30% on the History episode, History becomes the freshest category. Up Next then reorders to Politics, Tech, History.
 
@@ -317,10 +317,10 @@ Discover searches **Apple's podcast directory**, straight from the device: no ke
 - **Request.** `GET https://itunes.apple.com/search?media=podcast&entity=podcast&term=<query>&country=<device region>&limit=200`, plus `explicit=No` when "Hide explicit" is on. The query is 1–100 characters after trimming.
 - **When.** After a short pause in typing and on submit, never per keystroke. Apple documents a limit of roughly 20 calls a minute (per IP, so per user, not per app). A refusal (403 or 429) says search is busy, with Try again; no connection says it can't reach the directory (your shows still play), with Try again; no results suggests fewer words or the show's exact name.
 - **Loading.** A first search shows placeholder rows; refining keeps the previous results, dimmed, under a thin bar until the new ones arrive.
-- **What's used from a result.** Apple's ID, title, author, artwork (the 600 px URL, else the 100 px one), feed URL, genre IDs and explicitness. Results without a feed URL are dropped: they can't be subscribed to.
+- **What's used from a result.** Apple's ID, title, author, artwork (the 600 px URL, else the 100 px one), feed URL, genre IDs (Apple’s field name) and explicitness. Results without a feed URL are dropped: they can't be subscribed to.
 - **Results** show artwork, name and host, in Apple's order. A show you already subscribe to (matched by normalised feed URL) says Subscribed.
 - **Tapping a show** opens its page at once. For one you don't have, the page shows a spinner while its feed is read and stored *unsubscribed* (a show's ID comes from its feed URL, so the page can open first), then you can play episodes before deciding; its Subscribe button subscribes. If the feed can't be read, the page says why. Unsubscribed shows stay out of the rotation, In Progress and feed refresh.
-- **Subscribe** (on a result) reads the feed (a spinner in place of the button) and subscribes straight away, with no genre sheet: the genre comes from Apple's genre for the show (a subgenre such as Daily News through its parent, News) via `apple_category_map`, else the feed's own category. Change it on the show's page. If the feed can't be read, the row says why and nothing is subscribed. Nothing from Apple is stored: everything the app keeps about a show comes from its own feed.
+- **Subscribe** (on a result) reads the feed (a spinner in place of the button) and subscribes straight away, with no category sheet: the category comes from Apple's category for the show (a subcategory such as Daily News through its parent, News) via `apple_category_map`, else the feed's own category. Change it on the show's page. If the feed can't be read, the row says why and nothing is subscribed. Nothing from Apple is stored: everything the app keeps about a show comes from its own feed.
 - **Privacy.** Apple sees the search text and the device's IP address; the privacy policy says so. Private feed URLs are never sent anywhere but their own host.
 - **Single directory.** Apple's directory only (see Compliance › UK Online Safety Act). Adding a second source, such as fyyd or Podcast Index, needs a legal review first.
 - **Apple's terms** describe the Search API as being for promoting Apple's stores. Many podcast apps (AntennaPod among them) use it this way. If Apple objects, we switch source or shut the app down (decided 28 Nov).
@@ -473,7 +473,7 @@ Every library is under a permissive licence or the LGPL; nothing is GPL. The one
 
 Questions that came up while the spec was being written, with how each was settled.
 
-- **"Not now" on Up Next.** Decided for v1: there is no "Not now" or snooze. Dismissing an episode means swiping to Mark played on Up Next and genre queue rows (played\_by = MARKED). The episode leaves every queue, the category keeps its place and offers its next episode, and the rotation isn't affected. It can be undone from Played. Snooze ("bring it back later") can be added later if real use shows it's wanted.
+- **"Not now" on Up Next.** Decided for v1: there is no "Not now" or snooze. Dismissing an episode means swiping to Mark played on Up Next and category queue rows (played\_by = MARKED). The episode leaves every queue, the category keeps its place and offers its next episode, and the rotation isn't affected. It can be undone from Played. Snooze ("bring it back later") can be added later if real use shows it's wanted.
 - **Definition of "finished".** Decided: the true end, or stopping with 2 minutes or less left (see Finishing and autoplay). Multi-part stories inside episodic shows aren't detected, because no feed tag marks them. A show can be switched to oldest-first by hand.
 - **Unknown duration.** The player's duration replaces the feed's \`itunes:duration\` as soon as the media is prepared. Unknown durations use a 10-minute threshold (see Derived values). Dynamic ad insertion is handled by keeping one copy per device and rewinding when the copies don't match (see Storage).
 - **Category list.** Decided: categories are user-created, and Apple's categories act as overridable defaults through the mapping table.
@@ -484,7 +484,7 @@ Questions that came up while the spec was being written, with how each was settl
 - **Colour and Material You.** Decided: Material You is supported as a user option, Settings › Appearance › "Use wallpaper colours", off by default (the Damask brand scheme is the default; changed 27 Nov) and hidden where the platform lacks it. Everywhere else, and for users who turn it off, the app uses a Default brand scheme `(teal #0f766e primary, indigo tertiary; no red, orange or amber in the brand, since those read as danger)` with light and dark variants. UI code reads Material 3 colour roles only (`MaterialTheme.colorScheme`), never hex values, so the scheme can be swapped at runtime. The roles and both schemes are in the [design system](https://claude.ai/artifact/EZHMHvdS5nqQch8gN5a4SK).
 - **Summarised values.** Decided: any relative or rounded value ("3 weeks ago", "32 min left", a percentage, a rounded count) must show the exact value on long press (touch) or hover/focus (desktop), and expose it as the accessible label. No summary ships without it.
 - **Fonts.** Decided: platform default fonts only (`FontFamily.Default`: Roboto or the OEM font on Android, San Francisco on Apple platforms, Segoe UI on Windows). No bundled typeface.
-- **Tablets and window sizes.** Decided: v1 supports all three Material window size classes. Compact (phones, under 600dp): bottom navigation bar, one pane. Medium (600–839dp): navigation rail, one wider pane. Expanded (840dp and up, which covers landscape tablets, unfolded foldables and desktop): rail plus two panes. Home is In Progress and Up Next beside Now Playing, Genres is the list beside the selected queue, Played is the list beside the episode. Built with `NavigationSuiteScaffold` and `ListDetailPaneScaffold` from Material 3 adaptive. Check early that the Compose Multiplatform port covers desktop; if it doesn't, branch on window size class by hand.
+- **Tablets and window sizes.** Decided: v1 supports all three Material window size classes. Compact (phones, under 600dp): bottom navigation bar, one pane. Medium (600–839dp): navigation rail, one wider pane. Expanded (840dp and up, which covers landscape tablets, unfolded foldables and desktop): rail plus two panes. Home is In Progress and Up Next beside Now Playing, Categories is the list beside the selected queue, Played is the list beside the episode. Built with `NavigationSuiteScaffold` and `ListDetailPaneScaffold` from Material 3 adaptive. Check early that the Compose Multiplatform port covers desktop; if it doesn't, branch on window size class by hand.
 - **Name.** Decided: the app is called **Damask**, after the figured linen Belfast was famous for. The developer name is **Linenopolis**. Rejected: Mint (Mint Pod, an existing iOS podcast app), Linen ("Linen: Daily Devotion & Prayer" holds `com.linen.app` on Play, and "Linen Prayer" vs "Linen Player" is one letter apart), Flax (a friend's company, Flax & Teal), Weave (very crowded). Known near-miss: a small Linux wallpaper app called Damask on Flathub, so use a distinguishing store title there. Still to do: UK IPO and USPTO trademark search (classes 9 and 41), domain, Play package name, logo.
 - **Now Playing artwork size.** Decided: the artwork takes whatever space is left after the controls and the show notes peek, which always keep their spacing. It shrinks on small phones rather than squeezing anything else. Feeds give large square originals (Apple requires 1400–3000 px), not thumbnails. So download each image once, then decode and cache it downsampled on device (for example a \~256 px copy for rows and the mini-player, and \~1024 px for Now Playing), never displaying the original.
 

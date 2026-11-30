@@ -11,7 +11,7 @@
     <!-- Android Auto (design: Damask for Android Auto) -->
     <string name="car_tab_up_next">Up Next</string>
     <string name="car_tab_in_progress">In progress</string>
-    <string name="car_tab_genres">Genres</string>
+    <string name="car_tab_genres">Categories</string>
     <string name="car_tab_shows">Shows</string>
     <string name="car_meta">%1$s · %2$s</string>
     <string name="car_last_played">Last played %1$s</string>

@@ -269,3 +269,8 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 - **Our own button, the system's picker.** Media3's Compose cast button can't show the device's name or "Connecting…" beside it, and the pieces to build on are internal to Media3, so the button is drawn to the design (`CastButton`) and opens the Cast SDK's own device dialogs (`CastPickerHost`, Android only).
 - **Casting ends paused, here** (design: "paused, never switched to the phone"). Media3 would carry on playing on the phone; `PausesWhenCastingEnds` pauses it, and "Resume here" is the snackbar's action. A failed connection isn't a stop, so it shows nothing.
 - **Audio and covers for the device:** `http://` enclosures go over HTTPS (the receiver is a secure page), the content type comes from the file's extension (feeds rarely give one; MP3 otherwise), and the cover is the web address, since the device can't reach the phone's artwork provider. Back on the phone the provider's cover returns.
+
+## Categories, not genres (30 Nov)
+
+- **On screen they're "Categories"** (the user's call), reversing 28 Nov's "Genres, not categories, on screen". It's podcasting's own word: the feed tag is `<itunes:category>`, and Apple Podcasts, Spotify and Podcast Index all say categories; "genre" is music's. Ours start as Apple's categories on import, so the word matches what people see elsewhere. The tab, Manage categories, the category sheet, the car's tab and every label changed; the code's names (`GenreQueueScreen`, `CarNode.Genre`, `GENRE:` in saved play contexts) stay for now, and saved data is untouched.
+

@@ -10,7 +10,7 @@ The rules from the spec's *Core concepts*, *Episode lifecycle*, *Finishing and a
 | `rules/ListeningRules` | Listen threshold, `countsAsListened`, `listenedAt`, in progress, finish-on-stop |
 | `rotation/Library` | A read-time snapshot: categories, shows, episodes |
 | `rotation/ListenHistory` | `lastListened(category)` and `lastListened(show)` |
-| `rotation/Rotation` | Every list: Genres, genre queue, Up Next, In Progress, Played, a show's own order |
+| `rotation/Rotation` | Every list: Categories, category queue, Up Next, In Progress, Played, a show's own order |
 | `playback/Autoplay` | What plays after an episode finishes |
 | `playback/ResumePosition` | The 30 s rewind for mismatched ad-inserted copies |
 | `retention/Retention` | Which feed-cache episodes to prune |
@@ -52,7 +52,7 @@ A show's category falls back to Uncategorised when its category is missing or to
 | Context | Next |
 |---|---|
 | `UpNext` | First Up Next item |
-| `Genre(id)` | First item of that genre queue (can be an in-progress episode) |
+| `Genre(id)` | First item of that category queue (can be an in-progress episode) |
 | `Show(id)` | The next unplayed episode after the finished one, in the show's order |
 | `None` | Nothing |
 
