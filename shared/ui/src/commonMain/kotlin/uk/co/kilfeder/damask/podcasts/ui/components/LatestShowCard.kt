@@ -50,8 +50,8 @@ private const val CYCLE_MS = 2_500L
  * to the import progress bar. A newer show slides in from the end edge and pushes the current
  * one out towards the start, at most once per [CYCLE_MS]; covers in between are skipped. Both
  * travel the window's full width, so a cover always enters and leaves beyond the edge (on a
- * tablet, sliding only its own width left it vanishing mid-screen); the caller clips at its
- * edges. Each image is downloaded before
+ * tablet, sliding only its own width left it vanishing mid-screen); the shell clips at the
+ * content area's edges. Each image is downloaded before
  * it slides in. The slide uses the OS's standard duration ([platformMediumAnimationMillis]).
  *
  * Decorative for screen readers apart from its label ("Latest: …"); it never announces itself,

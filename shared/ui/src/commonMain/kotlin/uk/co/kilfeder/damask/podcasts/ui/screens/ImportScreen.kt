@@ -32,7 +32,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -179,12 +178,12 @@ private fun Message(
 
 /** A determinate bar once the total is known (before then, an indeterminate one). */
 /**
- * Reading feeds or saving shows: the latest show's cover, then progress. Covers slide in and out
- * at this screen's edges, never over the navigation rail beside it.
+ * Reading feeds or saving shows: the latest show's cover, then progress. Covers slide across the
+ * whole content area (clipped there by the shell, so never over the navigation rail).
  */
 @Composable
 private fun Working(label: String, done: Int, total: Int, latest: LatestShowUi?, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().clipToBounds()) {
+    Column(modifier.fillMaxSize()) {
         LatestShowCard(latest, Modifier.weight(1f).fillMaxWidth().padding(Spacing.Space4))
         Progress(label = label, done = done, total = total, modifier = Modifier.fillMaxWidth(), fill = false)
     }

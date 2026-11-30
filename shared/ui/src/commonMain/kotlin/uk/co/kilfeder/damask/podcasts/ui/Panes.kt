@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppUiState
@@ -173,7 +174,9 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
 @Composable
 private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions, modifier: Modifier = Modifier) {
     val top = state.nav.top
-    Box(contentAlignment = Alignment.TopCenter, modifier = modifier) {
+    // Clipped at the content area's edges: what moves sideways (import's covers) can cross a
+    // narrower, centred screen but never the navigation rail.
+    Box(contentAlignment = Alignment.TopCenter, modifier = modifier.clipToBounds()) {
         val readable = Modifier.widthIn(max = Sizes.MaxContentWidth).fillMaxSize()
         when (top) {
             is Destination.GenreQueue -> GenreQueueScreen(
