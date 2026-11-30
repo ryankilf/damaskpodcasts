@@ -6,7 +6,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import uk.co.kilfeder.damask.podcasts.core.data.FeedStatus
-import uk.co.kilfeder.damask.podcasts.core.data.FeedStore
+import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.FetchedFeed
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
@@ -19,10 +19,10 @@ enum class RefreshOutcome { UPDATED, NOT_MODIFIED, UNAVAILABLE, FAILED, SKIPPED 
  */
 class FeedRefresher(
     private val fetcher: FeedFetcher,
-    private val store: FeedStore,
+    private val feeds: FeedRepository,
 ) {
     suspend fun refreshAll(concurrency: Int = DEFAULT_CONCURRENCY): Map<ShowId, RefreshOutcome> =
-        refresh(store.subscribedShowIds(), concurrency)
+        refresh(feeds.subscribedShowIds(), concurrency)
 
     /** Refreshes [ids], a few at a time. */
     suspend fun refresh(ids: Collection<ShowId>, concurrency: Int = DEFAULT_CONCURRENCY): Map<ShowId, RefreshOutcome> =
@@ -32,17 +32,17 @@ class FeedRefresher(
         }
 
     suspend fun refresh(id: ShowId): RefreshOutcome {
-        val show = store.show(id)?.takeIf { it.subscribed == 1L } ?: return RefreshOutcome.SKIPPED
-        val cache = store.fetchState(id)
+        val show = feeds.show(id)?.takeIf { it.subscribed == 1L } ?: return RefreshOutcome.SKIPPED
+        val cache = feeds.fetchState(id)
         return when (val result = fetcher.fetch(show.feed_url, cache?.etag, cache?.last_modified)) {
             is FetchResult.Fetched -> apply(id, show.feed_url, result)
-            FetchResult.NotModified -> RefreshOutcome.NOT_MODIFIED.also { store.recordNotModified(id) }
+            FetchResult.NotModified -> RefreshOutcome.NOT_MODIFIED.also { feeds.recordNotModified(id) }
             is FetchResult.Unavailable -> RefreshOutcome.UNAVAILABLE.also {
                 // A lapsed private feed: keep everything, prompt to replace the URL.
-                store.recordProblem(id, FeedStatus.UNAVAILABLE, NEEDS_LOGIN)
+                feeds.recordProblem(id, FeedStatus.UNAVAILABLE, NEEDS_LOGIN)
             }
             is FetchResult.Failed -> RefreshOutcome.FAILED.also {
-                store.recordProblem(id, FeedStatus.FAILED, result.reason)
+                feeds.recordProblem(id, FeedStatus.FAILED, result.reason)
             }
         }
     }
@@ -51,18 +51,18 @@ class FeedRefresher(
         val document = try {
             FeedParser.parse(result.body)
         } catch (e: FeedParseException) {
-            store.recordProblem(id, FeedStatus.FAILED, e.message)
+            feeds.recordProblem(id, FeedStatus.FAILED, e.message)
             return RefreshOutcome.FAILED
         }
-        result.movedPermanentlyTo?.let { store.moveFeed(id, it) }
+        result.movedPermanentlyTo?.let { feeds.moveFeed(id, it) }
         val announced = document.newFeedUrl?.takeIf { FeedUrl.normalise(it) != FeedUrl.normalise(currentUrl) }
-        announced?.let { store.moveFeed(id, it) }
+        announced?.let { feeds.moveFeed(id, it) }
         // After an announced move, drop the old URL's cache headers so the next fetch is unconditional.
         val fetched = when (announced) {
             null -> FetchedFeed(document, result.etag, result.lastModified)
             else -> FetchedFeed(document)
         }
-        store.applyFeed(id, fetched)
+        feeds.applyFeed(id, fetched)
         return RefreshOutcome.UPDATED
     }
 

@@ -42,8 +42,8 @@ Rules that keep it that way:
 
 ## Presentation and UI
 
-- **`AppGraph`** (`presentation/app`) is the object graph: one per process, created by each platform's entry point (`AppGraph.create(context)` on Android in `DamaskApplication`, `AppGraph.create()` on desktop and iOS). It owns the database, stores, importer and refresher, and has a factory for every ViewModel; the UI never constructs one itself.
-- **One database thread.** Every read and write runs on `dbDispatcher` (`Dispatchers.IO.limitedParallelism(1)`), because the stores and the HLC clock aren't thread-safe.
+- **`AppGraph`** (`presentation/app`) is the object graph: one per process, created by each platform's entry point (`AppGraph.create(context)` on Android in `DamaskApplication`, `AppGraph.create()` on desktop and iOS). It owns the database, repositories, importer and refresher, and has a factory for every ViewModel; the UI never constructs one itself.
+- **One database thread.** Every read and write runs on `dbDispatcher` (`Dispatchers.IO.limitedParallelism(1)`), because the repositories and the HLC clock aren't thread-safe.
 - **Reactive snapshot.** `AppGraph.library` re-loads the `Library` whenever SQLDelight reports a change to a table it reads, and `rotation` derives a `Rotation` from it. ViewModels build their `UiState` from `rotation` alone (it carries the snapshot it orders, `rotation.library`), so a screen never mixes two snapshots, and updates after any write with no manual refresh.
 - **Navigation** is shared state (`NavState`: the selected tab plus screens pushed on top), owned by `AppViewModel`; every launch opens on Home. Compose renders it in `App.kt`; system back pops it.
 - **Window sizes** (`ui/WidthClass.kt`, `ui/Panes.kt`, `ui/Chrome.kt`). The shell measures its width and picks a band. Compact (under 600dp) has bottom tabs and an app bar. Medium (600–839dp) has a navigation rail, with Settings at its foot, and one pane. Expanded (840dp and up: unfolded foldables, landscape tablets, desktop) follows the TabletHome and TabletGenres artboards. It has no app bar: a 440dp list pane with its own heading, beside a rounded, tinted detail card. Home and Played sit beside the playing episode (or its show notes); Genres sits beside the selected genre's queue, which is highlighted in the list, with the mini-player at the foot of the card. Screens that aren't part of a pair (Settings, Import, an episode opened from the mini-player) are single panes with the app bar. On Home and Played, an episode you open shows in the right-hand pane (back returns it to whatever's playing); from Genres and Shows it opens full width. Opening another genre, show or episode replaces the one showing rather than stacking. The mini-player hides whenever the playing episode is on screen. The episode screen shows its notes beside the player once it's at least 720dp wide.
@@ -57,4 +57,4 @@ For v1 the iOS app hosts Compose. `shared/ui` builds the `Shared` framework and 
 
 ## Threading
 
-`DeviceClock`, `UserStateStore` and `FeedStore` aren't thread-safe. All database writes are meant to run on one database dispatcher. This gets wired up with the first ViewModels.
+`DeviceClock`, `ListeningRepository` and `FeedRepository` aren't thread-safe. All database writes are meant to run on one database dispatcher. This gets wired up with the first ViewModels.

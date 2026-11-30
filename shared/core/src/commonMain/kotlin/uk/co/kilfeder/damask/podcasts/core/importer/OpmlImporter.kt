@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import uk.co.kilfeder.damask.podcasts.core.data.CategoryPrefill
-import uk.co.kilfeder.damask.podcasts.core.data.FeedStore
+import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.FetchedFeed
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedFetcher
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedParseException
@@ -49,7 +49,7 @@ interface ImportListener {
  */
 class OpmlImporter(
     private val fetcher: FeedFetcher,
-    private val store: FeedStore,
+    private val feeds: FeedRepository,
     private val categories: CategoryPrefill,
 ) {
     /**
@@ -86,7 +86,7 @@ class OpmlImporter(
         choices: List<Pair<ImportCandidate, CategoryId>>,
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
     ): List<ShowId> = choices.mapIndexed { index, (candidate, category) ->
-        store.subscribe(candidate.entry.feedUrl, category, candidate.feed)
+        feeds.subscribe(candidate.entry.feedUrl, category, candidate.feed)
             .also { onProgress(index + 1, choices.size) }
     }
 
@@ -106,7 +106,7 @@ class OpmlImporter(
 
     /** Stores [candidate]'s show and episodes without subscribing, so its page can open and play. */
     fun preview(candidate: ImportCandidate): ShowId =
-        store.subscribe(candidate.entry.feedUrl, candidate.suggestedCategory, candidate.feed, subscribe = false)
+        feeds.subscribe(candidate.entry.feedUrl, candidate.suggestedCategory, candidate.feed, subscribe = false)
 
     private suspend fun candidate(entry: OpmlEntry, category: CategoryId? = null): ImportCandidate {
         val (feed, problem) = fetch(entry.feedUrl)

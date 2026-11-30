@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 class GenreColourTest {
     private val driver = inMemoryDriver()
     private val db = DamaskDatabase(driver)
-    private val settings = GenreSettings(db, DeviceClock(db) { NOW_MS })
+    private val settings = GenreRepository(db, DeviceClock(db) { NOW_MS })
 
     @AfterTest
     fun close() = driver.close()

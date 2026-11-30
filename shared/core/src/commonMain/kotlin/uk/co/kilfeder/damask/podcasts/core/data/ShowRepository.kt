@@ -11,7 +11,7 @@ import uk.co.kilfeder.damask.podcasts.core.db.Show as ShowRow
  * order, and whether you subscribe. Each change is a synced write with a fresh HLC, so the newest
  * change wins on every device. Not thread-safe; call on the database dispatcher.
  */
-class ShowSettings(private val db: DamaskDatabase, private val clock: DeviceClock) {
+class ShowRepository(private val db: DamaskDatabase, private val clock: DeviceClock) {
 
     fun setCategory(id: ShowId, categoryId: CategoryId) = update(id) { it.copy(category_id = categoryId.value) }
 
@@ -21,7 +21,7 @@ class ShowSettings(private val db: DamaskDatabase, private val clock: DeviceCloc
      */
     fun setEpisodeOrder(id: ShowId, order: EpisodeOrder?) = db.transaction {
         update(id) { it.copy(episode_order = Columns.episodeOrder(order)) }
-        // Oldest first keeps every episode: download the feed in full next time (see GenreSettings).
+        // Oldest first keeps every episode: download the feed in full next time (see GenreRepository).
         if (order == EpisodeOrder.OLDEST_FIRST) db.feedFetchStateQueries.forgetValidators(id.value)
     }
 

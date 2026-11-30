@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.map
 import uk.co.kilfeder.damask.podcasts.presentation.genres.ManageGenresViewModel
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
-import uk.co.kilfeder.damask.podcasts.core.data.GenreSettings
+import uk.co.kilfeder.damask.podcasts.core.data.GenreRepository
 import app.cash.sqldelight.coroutines.asFlow
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,14 +20,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
-import uk.co.kilfeder.damask.podcasts.core.data.ShowSettings
+import uk.co.kilfeder.damask.podcasts.core.data.ShowRepository
 import uk.co.kilfeder.damask.podcasts.core.data.CategoryPrefill
 import uk.co.kilfeder.damask.podcasts.core.data.DeviceClock
 import uk.co.kilfeder.damask.podcasts.core.data.DriverFactory
-import uk.co.kilfeder.damask.podcasts.core.data.EpisodeLookup
-import uk.co.kilfeder.damask.podcasts.core.data.FeedStore
+import uk.co.kilfeder.damask.podcasts.core.data.EpisodeRepository
+import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.LibraryRepository
-import uk.co.kilfeder.damask.podcasts.core.data.UserStateStore
+import uk.co.kilfeder.damask.podcasts.core.data.ListeningRepository
 import uk.co.kilfeder.damask.podcasts.core.data.createDatabase
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedFetcher
@@ -64,7 +64,7 @@ import kotlin.time.Clock
  * The app's object graph: one per process, created by each platform's entry point
  * (`AppGraph.create(...)` in androidMain / jvmMain / iosMain).
  *
- * Every database read and write runs on [dbDispatcher], a single thread, because the stores and
+ * Every database read and write runs on [dbDispatcher], a single thread, because the repositories and
  * the HLC clock aren't thread-safe. [library] re-emits whenever a table the rotation reads changes,
  * so screens update by themselves after any write.
  */
@@ -85,13 +85,13 @@ class AppGraph internal constructor(
 
     internal val db: DamaskDatabase = driverFactory.createDatabase()
     private val clock = DeviceClock(db, wallClockMs)
-    internal val userState = UserStateStore(db, clock)
-    internal val feeds = FeedStore(db, clock, rules)
-    internal val showSettings = ShowSettings(db, clock)
-    internal val genreSettings = GenreSettings(db, clock)
-    internal val settings = Settings(db)
-    internal val lookup = EpisodeLookup(db)
-    internal val repository = LibraryRepository(db)
+    internal val listening = ListeningRepository(db, clock)
+    internal val feeds = FeedRepository(db, clock, rules)
+    internal val shows = ShowRepository(db, clock)
+    internal val genres = GenreRepository(db, clock)
+    internal val preferences = UserPreferencesRepository(db)
+    internal val episodes = EpisodeRepository(db)
+    internal val libraryRepository = LibraryRepository(db)
     internal val importer = OpmlImporter(fetcher, feeds, CategoryPrefill(db))
     internal val refresher = FeedRefresher(fetcher, feeds)
     internal val previews by lazy { ShowPreviews(this) }
@@ -110,7 +110,7 @@ class AppGraph internal constructor(
 
     init {
         // Genres in use get their colours (existing libraries, and any left without one).
-        scope.launch { onDb { genreSettings.assignMissingColours() } }
+        scope.launch { onDb { genres.assignMissingColours() } }
     }
 
     /** The latest snapshot, reloaded whenever any table it reads changes. */
@@ -120,7 +120,7 @@ class AppGraph internal constructor(
         db.categoryQueries.selectLive().asFlow(),
         db.feedQueries.selectShowFeeds().asFlow(),
     ) { _, _, _, _ -> }
-        .mapLatest { onDb { repository.load() } }
+        .mapLatest { onDb { libraryRepository.load() } }
         .shareIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), replay = 1)
 
     /** When the app last checked feeds for new episodes (null: never), for Home's "Checked …". */
@@ -183,7 +183,7 @@ class AppGraph internal constructor(
  * [AppGraph.rotation] may still be holding the snapshot from before it.
  */
 internal suspend fun AppGraph.freshRotation(): Rotation =
-    Rotation(onDb { repository.load() }, rules, wallClockMs())
+    Rotation(onDb { libraryRepository.load() }, rules, wallClockMs())
 
 /**
  * Refreshes every subscribed feed. Network fetches run concurrently; the refresher's writes go

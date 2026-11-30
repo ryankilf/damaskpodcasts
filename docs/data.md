@@ -9,7 +9,7 @@ SQLite through SQLDelight 2, in `shared/core`. The schema follows the spec's *Da
 | `shared/core/src/commonMain/sqldelight/.../db/*.sq` | The current schema and its queries, one file per table group |
 | `shared/core/src/commonMain/sqldelight/migrations/<n>.sqm` | Migration from schema *n* to *n + 1* |
 | `shared/core/src/commonMain/sqldelight/databases/<n>.db` | Snapshot of every released schema, used to verify migrations |
-| `core/data/` | Kotlin on top: driver factories, `LibraryRepository`, `UserStateStore`, `FeedStore`, `CategoryPrefill`, `DeviceClock` |
+| `core/data/` | Kotlin on top: driver factories, `LibraryRepository`, `ListeningRepository`, `FeedRepository`, `CategoryPrefill`, `DeviceClock` |
 
 The SQL dialect is SQLite 3.30: Android 12 (minSdk 31) ships SQLite 3.32, so nothing newer may be used.
 
@@ -52,13 +52,13 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 `load()` builds the rotation's `Library`. It reads every feed-cache episode, plus episodes that have left their feed but still have `episode_meta` (so Played survives pruning).
 
-## Writing user state: `UserStateStore`
+## Writing user state: `ListeningRepository`
 
 `savePosition`, `markPlayed`, `markUnplayed` (also resets the position to 0) and `reportPlayerDuration`. Each runs in a transaction, takes a fresh HLC, and first makes sure the episode has its `episode_meta` record.
 
 ## Schema 3: preferences
 
-`app_setting` (local only) holds this device's preferences as key/value text: "Hide explicit" and "Use wallpaper colours". `presentation/app/Settings` reads and writes it.
+`app_setting` (local only) holds this device's preferences as key/value text: "Hide explicit" and "Use wallpaper colours". `presentation/app/UserPreferencesRepository` reads and writes it.
 
 ## Schema 8: no show aliases
 

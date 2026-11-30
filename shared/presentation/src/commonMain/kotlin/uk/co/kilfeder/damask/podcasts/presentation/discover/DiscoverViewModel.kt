@@ -63,7 +63,7 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
 
     private val search = combine(
         query.debounce { if (it.isBlank()) 0 else TYPING_PAUSE_MS }.map { it.trim() }.distinctUntilChanged(),
-        graph.settings.values.map { it.hideExplicit }.distinctUntilChanged(),
+        graph.preferences.values.map { it.hideExplicit }.distinctUntilChanged(),
         attempt,
     ) { q, hideExplicit, _ -> q to hideExplicit }
         .flatMapLatest { (q, hideExplicit) ->
@@ -120,7 +120,7 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
             graph.onDb {
                 graph.importer.confirm(listOf(candidate to candidate.suggestedCategory))
                 // A genre gets its colour once it has a show.
-                graph.genreSettings.assignMissingColours()
+                graph.genres.assignMissingColours()
             }
         }
     }

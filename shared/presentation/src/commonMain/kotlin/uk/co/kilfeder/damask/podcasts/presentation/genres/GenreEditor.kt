@@ -22,20 +22,20 @@ interface GenreEdits {
 internal class GenreEditor(private val graph: AppGraph) : GenreEdits {
     override fun onColourChange(id: String, hue: GenreHue) {
         val colour = hue.toColour() ?: return
-        write { graph.genreSettings.setColour(CategoryId(id), colour) }
+        write { graph.genres.setColour(CategoryId(id), colour) }
     }
 
     override fun onRename(id: String, name: String) {
         if (name.isBlank()) return
-        write { graph.genreSettings.rename(CategoryId(id), name) }
+        write { graph.genres.rename(CategoryId(id), name) }
     }
 
-    override fun onDelete(id: String) = write { graph.genreSettings.delete(CategoryId(id)) }
+    override fun onDelete(id: String) = write { graph.genres.delete(CategoryId(id)) }
 
     override fun onCreate(name: String, hue: GenreHue) {
         val colour = hue.toColour() ?: return
         if (name.isBlank()) return
-        write { graph.genreSettings.create(name, colour) }
+        write { graph.genres.create(name, colour) }
     }
 
     private fun write(block: () -> Unit) {

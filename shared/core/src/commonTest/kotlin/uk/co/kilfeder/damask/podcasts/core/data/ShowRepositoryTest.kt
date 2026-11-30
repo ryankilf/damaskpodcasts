@@ -12,11 +12,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class ShowSettingsTest {
+class ShowRepositoryTest {
     private val driver = inMemoryDriver()
     private val db = DamaskDatabase(driver)
     private val clock = DeviceClock(db) { NOW_MS }
-    private val settings = ShowSettings(db, clock)
+    private val settings = ShowRepository(db, clock)
     private val id = ShowId("s")
 
     init {
@@ -71,7 +71,7 @@ class ShowSettingsTest {
     @Test
     fun aGenreSetToOldestFirstDownloadsItsShowsInFull() {
         db.feedFetchStateQueries.recordSuccess("s", "etag-1", "Mon", 1)
-        val genres = GenreSettings(db, clock)
+        val genres = GenreRepository(db, clock)
         genres.setOrder(CategoryId("a"), GenreOrder.OLDEST_FIRST)
         assertEquals(GenreOrder.OLDEST_FIRST, LibraryRepository(db).load().category(CategoryId("a"))?.order)
         assertEquals(null, db.feedFetchStateQueries.selectByShow("s").executeAsOne().etag)

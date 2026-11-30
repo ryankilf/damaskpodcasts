@@ -62,7 +62,7 @@ class CarLibrary internal constructor(private val graph: AppGraph) {
             .map { episode(it, rotation, PlaySource.Resume) }
         CarTab.GENRES -> rotation.genresWithShows().map { genre(it, rotation) }
         CarTab.SHOWS -> {
-            val order = graph.settings.values.first().showsOrder
+            val order = graph.preferences.values.first().showsOrder
             sortShows(rotation.library.subscribedShows, order, rotation).map { show(it, rotation) }
         }
     }

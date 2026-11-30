@@ -3,7 +3,7 @@ package uk.co.kilfeder.damask.podcasts.core.importer
 import kotlinx.coroutines.runBlocking
 import uk.co.kilfeder.damask.podcasts.core.data.CategoryPrefill
 import uk.co.kilfeder.damask.podcasts.core.data.DeviceClock
-import uk.co.kilfeder.damask.podcasts.core.data.FeedStore
+import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.LibraryRepository
 import uk.co.kilfeder.damask.podcasts.core.data.inMemoryDriver
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
@@ -28,7 +28,7 @@ class RealOpmlSmokeTest {
         val opml = File(path)
         val db = DamaskDatabase(inMemoryDriver())
         val clock = DeviceClock(db) { System.currentTimeMillis() }
-        val store = FeedStore(db, clock)
+        val store = FeedRepository(db, clock)
         val importer = OpmlImporter(FeedFetcher.create(), store, CategoryPrefill(db))
 
         val started = System.currentTimeMillis()

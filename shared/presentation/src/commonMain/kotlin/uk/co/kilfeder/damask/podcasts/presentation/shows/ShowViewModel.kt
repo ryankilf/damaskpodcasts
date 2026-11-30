@@ -2,7 +2,6 @@ package uk.co.kilfeder.damask.podcasts.presentation.shows
 
 import uk.co.kilfeder.damask.podcasts.presentation.discover.PreviewHeader
 import uk.co.kilfeder.damask.podcasts.presentation.genres.toColour
-import uk.co.kilfeder.damask.podcasts.presentation.genres.toHue
 import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
 import uk.co.kilfeder.damask.podcasts.presentation.genres.hueOf
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NextUpUi
@@ -12,7 +11,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.toEpisodeOrder
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toListOrder
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.ListOrder
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import uk.co.kilfeder.damask.podcasts.presentation.format.lastPlayed
 import uk.co.kilfeder.damask.podcasts.presentation.genres.categoryOptions
 import uk.co.kilfeder.damask.podcasts.presentation.genres.nextHue
@@ -139,22 +137,22 @@ class ShowViewModel internal constructor(private val graph: AppGraph, showId: St
 
     /** The genre chip: move the show to another genre. */
     fun onGenreChange(genreId: String) = write {
-        graph.showSettings.setCategory(id, CategoryId(genreId))
+        graph.shows.setCategory(id, CategoryId(genreId))
         // A genre gets its colour once it has a show.
-        graph.genreSettings.assignMissingColours()
+        graph.genres.assignMissingColours()
     }
 
     /** "Create “<name>”" in the genre sheet: makes the genre and moves the show into it. */
     fun onCreateGenre(name: String, hue: GenreHue) {
         val colour = hue.toColour() ?: return
         if (name.isBlank()) return
-        write { graph.showSettings.setCategory(id, graph.genreSettings.create(name, colour)) }
+        write { graph.shows.setCategory(id, graph.genres.create(name, colour)) }
     }
 
     /** The order chip: the list's order, and the order the show plays in. */
     fun onOrderChange(order: ListOrder) {
         viewModelScope.launch {
-            graph.onDb { graph.showSettings.setEpisodeOrder(id, order.toEpisodeOrder()) }
+            graph.onDb { graph.shows.setEpisodeOrder(id, order.toEpisodeOrder()) }
             // Oldest first keeps every episode: fetch the feed in full now to bring older ones back.
             if (order == ListOrder.OLDEST_FIRST) graph.refreshShows(listOf(id))
         }
@@ -165,9 +163,9 @@ class ShowViewModel internal constructor(private val graph: AppGraph, showId: St
      * genre it has (for Discover, Apple's genre for it).
      */
     fun onSubscribe() = write {
-        graph.showSettings.setSubscribed(id, true)
+        graph.shows.setSubscribed(id, true)
         // A genre gets its colour once it has a show.
-        graph.genreSettings.assignMissingColours()
+        graph.genres.assignMissingColours()
     }
 
     private fun write(block: () -> Unit) {

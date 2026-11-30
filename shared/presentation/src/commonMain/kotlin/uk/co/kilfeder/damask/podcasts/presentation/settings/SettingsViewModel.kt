@@ -16,19 +16,19 @@ data class SettingsUiState(
 )
 
 class SettingsViewModel internal constructor(private val graph: AppGraph) : ViewModel() {
-    val uiState: StateFlow<SettingsUiState> = graph.settings.values
+    val uiState: StateFlow<SettingsUiState> = graph.preferences.values
         .map { SettingsUiState(it.hideExplicit, it.useWallpaperColours, it.themeMode) }
         .stateInUi(viewModelScope, SettingsUiState())
 
     fun onHideExplicitChanged(value: Boolean) {
-        viewModelScope.launch { graph.onDb { graph.settings.setHideExplicit(value) } }
+        viewModelScope.launch { graph.onDb { graph.preferences.setHideExplicit(value) } }
     }
 
     fun onThemeModeChanged(value: ThemeMode) {
-        viewModelScope.launch { graph.onDb { graph.settings.setThemeMode(value) } }
+        viewModelScope.launch { graph.onDb { graph.preferences.setThemeMode(value) } }
     }
 
     fun onUseWallpaperColoursChanged(value: Boolean) {
-        viewModelScope.launch { graph.onDb { graph.settings.setUseWallpaperColours(value) } }
+        viewModelScope.launch { graph.onDb { graph.preferences.setUseWallpaperColours(value) } }
     }
 }

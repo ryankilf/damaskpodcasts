@@ -4,7 +4,7 @@ import kotlinx.coroutines.test.runTest
 import uk.co.kilfeder.damask.podcasts.core.NOW_MS
 import uk.co.kilfeder.damask.podcasts.core.data.CategoryPrefill
 import uk.co.kilfeder.damask.podcasts.core.data.DeviceClock
-import uk.co.kilfeder.damask.podcasts.core.data.FeedStore
+import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.inMemoryDriver
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.feed.AppleCategories
@@ -19,7 +19,7 @@ import kotlin.test.assertNotNull
 class DiscoverSubscribeTest {
     private val driver = inMemoryDriver()
     private val db = DamaskDatabase(driver)
-    private val store = FeedStore(db, DeviceClock(db) { NOW_MS })
+    private val store = FeedRepository(db, DeviceClock(db) { NOW_MS })
     private val web = MockFeeds()
     private val importer = OpmlImporter(web.fetcher, store, CategoryPrefill(db))
     private val url = "https://zeta.example.com/feed"

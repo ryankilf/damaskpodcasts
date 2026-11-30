@@ -48,7 +48,7 @@ class ShowsViewModel internal constructor(private val graph: AppGraph) : ViewMod
     val uiState: StateFlow<ShowsUiState> = combine(
         graph.rotation,
         query,
-        graph.settings.values.map { it.showsOrder },
+        graph.preferences.values.map { it.showsOrder },
     ) { rotation, q, order ->
         val library = rotation.library
         val now = graph.wallClockMs()
@@ -72,7 +72,7 @@ class ShowsViewModel internal constructor(private val graph: AppGraph) : ViewMod
     }
 
     fun onOrderChange(order: ShowsOrder) {
-        viewModelScope.launch { graph.onDb { graph.settings.setShowsOrder(order) } }
+        viewModelScope.launch { graph.onDb { graph.preferences.setShowsOrder(order) } }
     }
 }
 

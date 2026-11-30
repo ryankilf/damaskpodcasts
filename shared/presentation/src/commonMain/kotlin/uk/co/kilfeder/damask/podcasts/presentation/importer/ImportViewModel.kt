@@ -14,7 +14,6 @@ import uk.co.kilfeder.damask.podcasts.core.importer.ImportCandidate
 import uk.co.kilfeder.damask.podcasts.core.importer.ImportListener
 import uk.co.kilfeder.damask.podcasts.core.importer.OpmlEntry
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
-import uk.co.kilfeder.damask.podcasts.core.sync.ShowIds
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 import uk.co.kilfeder.damask.podcasts.presentation.genres.CategoryOptionUi
@@ -131,7 +130,7 @@ class ImportViewModel internal constructor(private val graph: AppGraph) : ViewMo
                     state.value = ImportUiState.Subscribing(done, total, latest)
                 }
                 // Genres the import filled get their colours.
-                graph.genreSettings.assignMissingColours()
+                graph.genres.assignMissingColours()
             }
             state.value = ImportUiState.Done(choices.size)
         }

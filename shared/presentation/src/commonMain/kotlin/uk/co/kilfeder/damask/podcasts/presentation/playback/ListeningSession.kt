@@ -62,9 +62,9 @@ internal class ListeningSession(
         // One transaction, so the position, the listening time and the finish land together.
         graph.onDb {
             graph.db.transaction {
-                graph.userState.savePosition(key, savedMs, durationMs, context)
-                categoryId?.let { graph.userState.addListenTime(it, today(now), wallMs, contentMs) }
-                if (finished) graph.userState.markPlayed(key, PlayedBy.FINISHED)
+                graph.listening.savePosition(key, savedMs, durationMs, context)
+                categoryId?.let { graph.listening.addListenTime(it, today(now), wallMs, contentMs) }
+                if (finished) graph.listening.markPlayed(key, PlayedBy.FINISHED)
             }
         }
         lastSaveWallMs = now
@@ -75,7 +75,7 @@ internal class ListeningSession(
     /** Played to the true end: the position goes to the end, and the episode is finished. */
     suspend fun finish(positionMs: Long) {
         save(positionMs, stopped = false)
-        graph.onDb { graph.userState.markPlayed(key, PlayedBy.FINISHED) }
+        graph.onDb { graph.listening.markPlayed(key, PlayedBy.FINISHED) }
     }
 
     private fun today(nowMs: Long): String =

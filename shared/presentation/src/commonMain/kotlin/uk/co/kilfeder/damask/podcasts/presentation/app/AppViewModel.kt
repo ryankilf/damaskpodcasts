@@ -52,7 +52,7 @@ class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel
     private val message = MutableStateFlow<AppMessage?>(null)
 
     val uiState: StateFlow<AppUiState> = combine(
-        graph.settings.values,
+        graph.preferences.values,
         nav,
         message,
         graph.playback.state.map { it?.id to (it?.isPlaying == true) }.distinctUntilChanged(),
@@ -108,13 +108,13 @@ class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel
      * in Played; its episodes leave every queue.
      */
     fun onUnsubscribe(showId: String, title: String) {
-        viewModelScope.launch { graph.onDb { graph.showSettings.setSubscribed(ShowId(showId), false) } }
+        viewModelScope.launch { graph.onDb { graph.shows.setSubscribed(ShowId(showId), false) } }
         if (nav.value.top == Destination.Show(showId)) onBack()
         message.value = AppMessage.Unsubscribed(showId, title)
     }
 
     fun onUndoUnsubscribe(showId: String) {
-        viewModelScope.launch { graph.onDb { graph.showSettings.setSubscribed(ShowId(showId), true) } }
+        viewModelScope.launch { graph.onDb { graph.shows.setSubscribed(ShowId(showId), true) } }
     }
 
     /** Returns false when there was nothing to go back to, so the platform can handle back. */

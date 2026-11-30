@@ -30,7 +30,7 @@ enum class FeedStatus { OK, UNAVAILABLE, FAILED }
  * [DeviceClock]; feed data is local-only and simply replaced. Not thread-safe: use from a single
  * database dispatcher.
  */
-class FeedStore(
+class FeedRepository(
     private val db: DamaskDatabase,
     private val clock: DeviceClock,
     rules: ListeningRules = ListeningRules(),

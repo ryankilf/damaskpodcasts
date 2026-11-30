@@ -114,7 +114,7 @@ internal class PlaybackCore(
     private suspend fun onPrepared(current: ListeningSession, durationMs: Long?) {
         if (durationMs == null || durationMs <= 0) return
         current.durationMs = durationMs
-        graph.onDb { graph.userState.reportPlayerDuration(current.key, durationMs) }
+        graph.onDb { graph.listening.reportPlayerDuration(current.key, durationMs) }
         _state.update { it?.copy(durationMs = durationMs) }
     }
 

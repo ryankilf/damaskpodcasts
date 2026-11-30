@@ -26,7 +26,7 @@ class DatabaseTest {
     private val db = DamaskDatabase(driver)
     private var now = NOW_MS
     private val clock = DeviceClock(db) { now }
-    private val store = UserStateStore(db, clock)
+    private val store = ListeningRepository(db, clock)
     private val repository = LibraryRepository(db)
 
     @AfterTest
@@ -105,7 +105,7 @@ class DatabaseTest {
     fun notesAndMediaAreReadOneEpisodeAtATime() {
         show("s", "uncategorised")
         feedEpisode("s", "e")
-        val lookup = EpisodeLookup(db)
+        val lookup = EpisodeRepository(db)
         assertEquals("<p>Notes for e</p>", lookup.notes(key("s", "e")))
         assertNull(lookup.notes(key("s", "missing")))
         assertEquals(EpisodeMedia("https://cdn.example.com/e.mp3", null), lookup.media(key("s", "e")))
@@ -154,7 +154,7 @@ class DatabaseTest {
 
         now -= DAY_MS // the device clock is wound back a day, then the app restarts
         val restartedClock = DeviceClock(db) { now }
-        val restarted = UserStateStore(db, restartedClock)
+        val restarted = ListeningRepository(db, restartedClock)
         restarted.savePosition(key("s", "e"), 2 * MINUTE_MS, null, PlayContext.None)
         val second = db.episodeStateQueries.selectPosition("s", "e").executeAsOne()
 

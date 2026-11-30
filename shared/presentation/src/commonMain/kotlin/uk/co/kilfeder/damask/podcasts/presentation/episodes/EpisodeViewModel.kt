@@ -74,7 +74,7 @@ class EpisodeViewModel internal constructor(
             if (episode == null) {
                 EpisodeUiState(loading = false)
             } else {
-                val notes = ShowNotes.parse(graph.onDb { graph.lookup.notes(key) })
+                val notes = ShowNotes.parse(graph.onDb { graph.episodes.notes(key) })
                 withPlayback(stateFor(episode, library, rotation, notes), now?.takeIf { it.id == id })
             }
         }.stateInUi(viewModelScope, EpisodeUiState())

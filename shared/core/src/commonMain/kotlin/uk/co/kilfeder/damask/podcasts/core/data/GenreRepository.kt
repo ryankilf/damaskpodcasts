@@ -12,7 +12,7 @@ import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
  * offers Up Next, and what autoplay picks within it. A synced write with a fresh HLC. Not
  * thread-safe; call on the database dispatcher.
  */
-class GenreSettings(private val db: DamaskDatabase, private val clock: DeviceClock) {
+class GenreRepository(private val db: DamaskDatabase, private val clock: DeviceClock) {
     /**
      * Oldest first needs every episode, so its shows' feeds are marked to download in full on
      * their next refresh (refresh them straight after, to bring the older episodes back).

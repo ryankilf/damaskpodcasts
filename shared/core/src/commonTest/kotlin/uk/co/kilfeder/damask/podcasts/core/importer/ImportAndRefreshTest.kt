@@ -7,7 +7,7 @@ import uk.co.kilfeder.damask.podcasts.core.NOW_MS
 import uk.co.kilfeder.damask.podcasts.core.data.CategoryPrefill
 import uk.co.kilfeder.damask.podcasts.core.data.DeviceClock
 import uk.co.kilfeder.damask.podcasts.core.data.FeedStatus
-import uk.co.kilfeder.damask.podcasts.core.data.FeedStore
+import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.LibraryRepository
 import uk.co.kilfeder.damask.podcasts.core.data.inMemoryDriver
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
@@ -27,7 +27,7 @@ import kotlin.test.assertNull
 class ImportAndRefreshTest {
     private val driver = inMemoryDriver()
     private val db = DamaskDatabase(driver)
-    private val store = FeedStore(db, DeviceClock(db) { NOW_MS })
+    private val store = FeedRepository(db, DeviceClock(db) { NOW_MS })
     private val web = MockFeeds()
     private val importer = OpmlImporter(web.fetcher, store, CategoryPrefill(db))
     private val refresher = FeedRefresher(web.fetcher, store)

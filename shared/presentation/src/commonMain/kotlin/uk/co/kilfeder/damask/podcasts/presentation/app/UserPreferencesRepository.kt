@@ -22,7 +22,7 @@ data class AppSettings(
     val showsOrder: ShowsOrder = ShowsOrder.A_TO_Z,
 )
 
-internal class Settings(private val db: DamaskDatabase) {
+internal class UserPreferencesRepository(private val db: DamaskDatabase) {
     val values: Flow<AppSettings> = db.appSettingQueries.selectAll().asFlow().mapToList(Dispatchers.Default)
         .map { rows ->
             val map = rows.associate { it.key to it.value_ }

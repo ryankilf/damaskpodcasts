@@ -1,6 +1,6 @@
 # Feeds
 
-Feeds are fetched on the device; nothing of ours sits in between. Search (Apple's directory) is for discovery only: import never sends feed URLs to it. Code is in `core/feed`, `core/importer` and `core/data/FeedStore`.
+Feeds are fetched on the device; nothing of ours sits in between. Search (Apple's directory) is for discovery only: import never sends feed URLs to it. Code is in `core/feed`, `core/importer` and `core/data/FeedRepository`.
 
 ## Import (Settings › Import from OPML)
 
@@ -10,7 +10,7 @@ sequenceDiagram
     participant OpmlImporter
     participant FeedFetcher
     participant CategoryPrefill
-    participant FeedStore
+    participant FeedRepository
     UI->>OpmlImporter: prepare(opml)
     OpmlImporter->>CategoryPrefill: seedAppleCategories()
     loop each feed, 8 at a time
@@ -19,7 +19,7 @@ sequenceDiagram
     end
     OpmlImporter-->>UI: candidates, alphabetical
     UI->>OpmlImporter: confirm(candidate to category)
-    OpmlImporter->>FeedStore: subscribe(url, category, feed)
+    OpmlImporter->>FeedRepository: subscribe(url, category, feed)
 ```
 
 - `Opml.parse` reads every `<outline xmlUrl=…>` at any depth and drops duplicates by normalised URL. A missing title becomes `""`, never the URL.

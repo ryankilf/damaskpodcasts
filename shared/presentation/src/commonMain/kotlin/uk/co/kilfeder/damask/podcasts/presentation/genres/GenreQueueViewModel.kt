@@ -1,6 +1,5 @@
 package uk.co.kilfeder.damask.podcasts.presentation.genres
 
-import uk.co.kilfeder.damask.podcasts.presentation.genres.hueOf
 import kotlinx.coroutines.flow.first
 import uk.co.kilfeder.damask.podcasts.presentation.app.refreshShows
 import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
@@ -89,7 +88,7 @@ class GenreQueueViewModel internal constructor(
     /** The order chip: the queue's order, which is also what autoplay plays next in this genre. */
     fun onOrderChange(order: ListOrder) {
         viewModelScope.launch {
-            graph.onDb { graph.genreSettings.setOrder(id, order.toGenreOrder()) }
+            graph.onDb { graph.genres.setOrder(id, order.toGenreOrder()) }
             // Oldest first keeps every episode: fetch the genre's feeds in full now.
             if (order == ListOrder.OLDEST_FIRST) graph.refreshShows(currentShows())
         }

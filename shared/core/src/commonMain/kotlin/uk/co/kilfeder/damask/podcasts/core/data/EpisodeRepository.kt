@@ -11,7 +11,7 @@ data class EpisodeMedia(val url: String, val localPath: String?)
  * audio's address for playback. They're kept out of the library snapshot, which loads every
  * episode and never needs them.
  */
-class EpisodeLookup(private val db: DamaskDatabase) {
+class EpisodeRepository(private val db: DamaskDatabase) {
     /** The notes as the feed wrote them; null when it has none or has left its feed. */
     fun notes(key: EpisodeKey): String? =
         db.feedQueries.selectNotes(key.showId.value, key.guid).executeAsOneOrNull()?.notes_html

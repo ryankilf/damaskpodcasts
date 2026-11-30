@@ -40,7 +40,7 @@ something, look for the thing that already does it, and reuse or extend that.
 
 ## Keep it SOLID-ish
 
-- One job per class. ViewModels shape state and forward intents; stores write; `Rotation` orders;
+- One job per class. ViewModels shape state and forward intents; repositories read and write; `Rotation` orders;
   engines only play.
 - Depend on the interface where a platform differs (`AudioEngine`, `DriverFactory`), not on the
   implementation.

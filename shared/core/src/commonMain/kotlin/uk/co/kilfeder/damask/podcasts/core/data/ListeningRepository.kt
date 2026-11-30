@@ -18,7 +18,7 @@ import uk.co.kilfeder.damask.podcasts.core.model.PlayedBy
  *
  * Not thread-safe: use from a single database dispatcher.
  */
-class UserStateStore(
+class ListeningRepository(
     private val db: DamaskDatabase,
     private val clock: DeviceClock,
 ) {

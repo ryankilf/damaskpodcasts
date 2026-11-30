@@ -27,7 +27,7 @@ internal data class PlaybackPlan(
             speed: Float,
         ): PlaybackPlan? {
             val episode = library.episode(key) ?: return null
-            val media = graph.onDb { graph.lookup.media(key) } ?: return null
+            val media = graph.onDb { graph.episodes.media(key) } ?: return null
             val show = library.showsById[key.showId]
             return PlaybackPlan(
                 request = MediaRequest(
