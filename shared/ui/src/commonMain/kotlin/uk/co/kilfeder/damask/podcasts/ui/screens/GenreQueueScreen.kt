@@ -27,6 +27,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
@@ -281,32 +285,40 @@ private fun GenreTopBar(
     ) { menu?.invoke() }
 }
 
-/** The header, then the button that plays through the genre from the start of its queue. */
+/** The header, with the button that plays through the genre from the start of its queue. */
 private fun LazyListScope.genreHeader(
     state: GenreQueueUiState,
     titleState: CollapsingTitleState,
     rowPlayer: RowPlayer,
     source: PlaySource,
 ) {
-    item(key = "header") { GenreHeader(state, Modifier, Modifier.collapsingTitle(titleState)) }
-    val next = state.nextUp ?: return
-    item(key = "play") {
-        PlayNextButton(
-            next = next,
-            playing = rowPlayer.isPlaying(next.id),
-            onPlayPause = { rowPlayer.playPause(it, source) },
-            modifier = Modifier.padding(Spacing.Space4),
+    item(key = "header") {
+        GenreHeader(
+            state = state,
+            play = state.nextUp?.let { next ->
+                {
+                    PlayNextButton(
+                        next = next,
+                        playing = rowPlayer.isPlaying(next.id),
+                        onPlayPause = { rowPlayer.playPause(it, source) },
+                        showTime = false,
+                    )
+                }
+            },
+            titleModifier = Modifier.collapsingTitle(titleState),
         )
     }
 }
 
 /**
- * The genre's page header (like a show's): its next shows' covers stacked, its name, and "Last
- * played today · 4 shows". Back is in the bar above ([CollapsingTopBar]).
+ * The genre's page header (like a show's, but compact: GenreQueuePane): its next shows' covers
+ * stacked, and beside them its name, "Last played today · 4 shows" and, at the foot of the
+ * covers, [play] (Resume or Play). Back is in the bar above ([CollapsingTopBar]).
  */
 @Composable
 private fun GenreHeader(
     state: GenreQueueUiState,
+    play: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
 ) {
@@ -314,11 +326,17 @@ private fun GenreHeader(
     Column(modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Space4),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = Spacing.Space4, end = Spacing.Space4),
+            verticalAlignment = Alignment.Top,
+            // As tall as the covers, or the text and button if they need more.
+            modifier = Modifier.height(IntrinsicSize.Min).padding(horizontal = Spacing.Space4),
         ) {
             CoverStack(state.covers, COVER_COUNT, size = Sizes.ShowHeaderArtwork, shape = MaterialTheme.shapes.medium)
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space1), modifier = Modifier.weight(1f)) {
+            // Without a button, the name and line sit in the middle of the covers, as before.
+            val textAlignment = if (play == null) Alignment.CenterVertically else Alignment.Top
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Spacing.Space1, textAlignment),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.Space2),
                     verticalAlignment = Alignment.CenterVertically,
@@ -337,6 +355,10 @@ private fun GenreHeader(
                     )
                 }
                 LastPlayedText(state.lastListened, after = shows)
+                if (play != null) {
+                    Spacer(Modifier.weight(1f))
+                    play()
+                }
             }
         }
     }

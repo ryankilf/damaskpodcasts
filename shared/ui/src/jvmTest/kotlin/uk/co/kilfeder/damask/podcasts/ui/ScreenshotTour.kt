@@ -18,12 +18,13 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.create
 import java.io.File
+import kotlin.time.Duration.Companion.minutes
 import javax.imageio.ImageIO
 import kotlin.test.Test
 
 /**
- * Opt-in tour of the real app at phone size: empty states, then Home and Genres after an import. Renders offscreen
- * and writes PNGs; uses a throwaway database and (with an OPML file) real network fetches.
+ * Opt-in tour of the real app at phone size: empty states, then Home, Genres and a genre after an
+ * import. Renders offscreen and writes PNGs; uses a throwaway database and (with an OPML file) real network fetches.
  *
  *     ./gradlew :shared:ui:jvmTest --tests '*ScreenshotTour*' \
  *         -Pdamask.screenshots=llm-scrapbook/screens -Pdamask.opml=llm-scrapbook/podcasts_opml.xml
@@ -39,11 +40,12 @@ class ScreenshotTour {
         val owner = object : ViewModelStoreOwner {
             override val viewModelStore = ViewModelStore()
         }
-        runDesktopComposeUiTest(width = PHONE_WIDTH, height = PHONE_HEIGHT) {
+        // A real import fetches every feed, so the whole tour gets longer than the usual minute.
+        runDesktopComposeUiTest(width = PHONE_WIDTH, height = PHONE_HEIGHT, testTimeout = TOUR_TIMEOUT) {
             setContent {
                 CompositionLocalProvider(LocalViewModelStoreOwner provides owner) { App(graph) }
             }
-            waitForText("No podcasts yet")
+            waitForText("No shows yet")
             shoot(out, "1-home-empty")
             onNodeWithText("Genres").performClick()
             waitForText("No genres yet")
@@ -57,14 +59,20 @@ class ScreenshotTour {
                 import.uiState.value is uk.co.kilfeder.damask.podcasts.presentation.importer.ImportUiState.Review
             }
             import.onConfirm()
-            waitForText("Up Next", IMPORT_TIMEOUT_MS)
+            waitForText("Up next", IMPORT_TIMEOUT_MS)
             settle(ARTWORK_SETTLE_MS) // let artwork arrive
             shoot(out, "3-home")
 
             onNodeWithText("Genres").performClick()
-            waitForText("shows")
+            waitForText("History")
             settle(ARTWORK_SETTLE_MS)
             shoot(out, "4-genres")
+
+            // A genre's page: the compact header (covers, name, Resume beside them), then its queue.
+            onNodeWithText("History").performClick()
+            waitForText("Up next")
+            settle(ARTWORK_SETTLE_MS)
+            shoot(out, "5-genre-queue")
         }
         db.delete()
     }
@@ -97,6 +105,7 @@ class ScreenshotTour {
     }
 
     private companion object {
+        val TOUR_TIMEOUT = 5.minutes
         const val PHONE_WIDTH = 412
         const val PHONE_HEIGHT = 900
         const val UI_TIMEOUT_MS = 10_000L

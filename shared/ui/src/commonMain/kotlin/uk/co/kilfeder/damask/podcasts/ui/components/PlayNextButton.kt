@@ -39,7 +39,8 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.NextUpUi
 private const val BUTTON_TIME_ALPHA = 0.8f
 
 /**
- * "Resume · 32 min left" or "Play · 47 min", and "Pause" while it plays. It plays in place; it
+ * "Resume · 32 min left" or "Play · 47 min", and "Pause" while it plays; just the word when
+ * [showTime] is off (beside a genre's covers, where it's narrow). It plays in place; it
  * doesn't open the episode. Never the episode's name (feed titles aren't reliable enough for a
  * button); that's in the label read out, and on long press.
  */
@@ -49,6 +50,7 @@ internal fun PlayNextButton(
     playing: Boolean,
     onPlayPause: (EpisodeId) -> Unit,
     modifier: Modifier = Modifier,
+    showTime: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     val time = next.length
@@ -78,7 +80,7 @@ internal fun PlayNextButton(
             style = DamaskTextStyles.Label,
             color = colors.onPrimary,
         )
-        time?.let {
+        time?.takeIf { showTime }?.let {
             ExactValueText(
                 value = Summarised(it.summary, "${next.title} · ${it.exact}"),
                 display = stringResource(Res.string.show_button_time, it.summary),
