@@ -41,6 +41,8 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.show_unsubscribed_untitled
 import uk.co.kilfeder.damask.podcasts.ui.resources.undo
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppMessage
+import uk.co.kilfeder.damask.podcasts.ui.resources.cast_resume_here
+import uk.co.kilfeder.damask.podcasts.ui.resources.cast_stopped
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppUiState
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.app.Stage
@@ -103,7 +105,7 @@ fun App(
                         onOpenGenre = viewModel::onOpenGenre,
                         onOpenShow = viewModel::onOpenShow,
                         onUnsubscribe = viewModel::onUnsubscribe,
-                        onUndoUnsubscribe = viewModel::onUndoUnsubscribe,
+                        onMessageAction = viewModel::onMessageAction,
                         onBack = viewModel::onBack,
                         onImportFinish = viewModel::onImportFinished,
                         onMessageShow = viewModel::onMessageShown,
@@ -123,7 +125,8 @@ private class AppIntents(
     val onOpenGenre: (String) -> Unit,
     val onOpenShow: (String) -> Unit,
     val onUnsubscribe: (String, String) -> Unit,
-    val onUndoUnsubscribe: (String) -> Unit,
+    /** A snackbar's button (Undo, Resume here). */
+    val onMessageAction: (AppMessage) -> Unit,
     val onBack: () -> Boolean,
     val onImportFinish: (Int) -> Unit,
     val onMessageShow: () -> Unit,
@@ -138,7 +141,7 @@ private class AppIntents(
 private fun Shell(state: AppUiState, graph: AppGraph, intents: AppIntents, modifier: Modifier = Modifier) {
     val top = state.nav.top
     val snackbars = remember { SnackbarHostState() }
-    ShowMessages(state.message, snackbars, intents.onMessageShow, intents.onUndoUnsubscribe)
+    ShowMessages(state.message, snackbars, intents)
     BackHandler(enabled = top != null) { intents.onBack() }
     val scope = rememberCoroutineScope()
     val showMessage: (String) -> Unit = remember(snackbars, scope) {
@@ -206,11 +209,10 @@ private fun ShellLayout(
 private fun ShowMessages(
     message: AppMessage?,
     snackbars: SnackbarHostState,
-    onMessageShow: () -> Unit,
-    onUndoUnsubscribe: (String) -> Unit,
+    intents: AppIntents,
 ) {
-    val messageShown by rememberUpdatedState(onMessageShow)
-    val undoUnsubscribe by rememberUpdatedState(onUndoUnsubscribe)
+    val messageShown by rememberUpdatedState(intents.onMessageShow)
+    val messageAction by rememberUpdatedState(intents.onMessageAction)
     message ?: return
     val text = when (message) {
         is AppMessage.ShowsAdded -> pluralStringResource(Res.plurals.shows_added, message.count, message.count)
@@ -219,17 +221,19 @@ private fun ShowMessages(
         } else {
             stringResource(Res.string.show_unsubscribed, message.title)
         }
+        is AppMessage.CastStopped -> stringResource(Res.string.cast_stopped, message.at)
     }
-    val undo = stringResource(Res.string.undo)
+    val action = when (message) {
+        is AppMessage.ShowsAdded -> null
+        is AppMessage.Unsubscribed -> stringResource(Res.string.undo)
+        is AppMessage.CastStopped -> stringResource(Res.string.cast_resume_here)
+    }
     LaunchedEffect(message) {
         messageShown()
-        when (message) {
-            is AppMessage.ShowsAdded -> snackbars.showSnackbar(text)
-            is AppMessage.Unsubscribed -> {
-                val result = snackbars.showSnackbar(text, actionLabel = undo, duration = SnackbarDuration.Long)
-                if (result == SnackbarResult.ActionPerformed) undoUnsubscribe(message.showId)
-            }
-        }
+        // A message with a button stays long enough to use it.
+        val duration = if (action == null) SnackbarDuration.Short else SnackbarDuration.Long
+        val result = snackbars.showSnackbar(text, actionLabel = action, duration = duration)
+        if (result == SnackbarResult.ActionPerformed) messageAction(message)
     }
 }
 

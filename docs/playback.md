@@ -44,6 +44,17 @@ iOS has no engine yet (`NoAudioEngine`), so its controls show disabled.
 - **System media controls** (the player in Quick Settings, the lock screen) show back 10 s, play/pause and forward 30 s, with the artwork and a seek bar. Headphones, cars and Bluetooth "next" and "previous" skip forward 30 s and back 10 s (`SkipsForNextAndPrevious`), since there's no next track within an episode.
 - Errors reach the UI in plain English (`androidApp` string resources).
 
+## Chromecast
+
+Design: the "Chromecast" row on the design canvas (Now Playing casting and connecting, the mini-player). The TV screen there (a branded receiver) isn't built: casting uses Google's default receiver for now.
+
+- **The cast button** is on Now Playing only: in the top bar on phones, at the top of the player pane on wide layouts. It's hidden when there's nothing around to cast to (devices are looked for only while it's on screen) and on platforms without casting (desktop, iOS for now). Tapping it opens the system's device picker; while casting, the system's dialog to change or stop it.
+- **While connecting**, "Connecting…" sits beside the pulsing cast icon. **While casting**, the device's name ("Living room", cut short past 160dp) sits beside the filled cast icon, in the primary colour, and the mini-player says "Playing on Living room" in place of the show.
+- **Playback moves to the device** (Media3's `CastPlayer` around ExoPlayer in `PlaybackService`), and the app's rules carry on as before: positions save, finishing and autoplay work, and the notification, lock screen and car still control it. The device fetches the audio itself, over HTTPS, and the show's cover from the web (`CastMediaItems`).
+- **When casting ends** (the speaker drops off, or it's stopped), the episode comes back to the phone **paused** at its place, never suddenly out loud; a snackbar says "Stopped casting. Paused at 22:06" with **Resume here** (`PausesWhenCastingEnds`, `PlaybackController.castEnded`). A connection that never completed says nothing.
+- **Status** comes from the Cast SDK's sessions (`CastSessions`) through `AudioEngine.castTarget`; engines without casting never change it.
+- **Not yet:** the branded receiver (the TV screen in the design); downloaded episodes, which a Chromecast can't reach on the phone (downloads aren't built yet either). Without Google Play services there's no cast button.
+
 ## Android Auto
 
 Design: "Damask for Android Auto" (a doc beside the design canvas). The car draws every screen; we decide what's listed, the words and the buttons. Browse and play only.

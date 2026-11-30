@@ -260,3 +260,11 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 
 - **Devices will sync through a server** (the user's call). This reverses "No sync for now" above. The server, sign-in and how sync is paid for are still open.
 - **What the server does, and what the app does.** Reconciling data between devices, such as merging duplicate shows, is the server's job, so the app's alias code is gone (see Data). The app keeps what it needs to take part: HLC stamps on every write, `HlcClock.receive()` so its writes order after anything it has pulled (protection against a device whose clock runs fast), the outbox, and the upserts that apply pulled rows, `listen_stats.upsert` among them.
+
+## Chromecast (30 Nov)
+
+- **Built to the design's Chromecast row, with Google's default receiver** (the user's call: the branded TV screen can wait). A branded receiver means hosting a small web app and registering it with Google; the default one needs neither.
+- **The Cast SDK is allowed despite its licence** (the user's call). It's closed source under the Android SDK terms, against the spec's permissive-or-LGPL rule, so Licensee allows exactly its six artifacts at their versions; anything else under those terms still fails the build.
+- **Our own button, the system's picker.** Media3's Compose cast button can't show the device's name or "Connecting…" beside it, and the pieces to build on are internal to Media3, so the button is drawn to the design (`CastButton`) and opens the Cast SDK's own device dialogs (`CastPickerHost`, Android only).
+- **Casting ends paused, here** (design: "paused, never switched to the phone"). Media3 would carry on playing on the phone; `PausesWhenCastingEnds` pauses it, and "Resume here" is the snackbar's action. A failed connection isn't a stop, so it shows nothing.
+- **Audio and covers for the device:** `http://` enclosures go over HTTPS (the receiver is a secure page), the content type comes from the file's extension (feeds rarely give one; MP3 otherwise), and the cover is the web address, since the device can't reach the phone's artwork provider. Back on the phone the provider's cover returns.

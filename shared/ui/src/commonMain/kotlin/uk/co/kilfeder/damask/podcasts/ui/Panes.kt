@@ -159,8 +159,8 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
                     val fill = Modifier.fillMaxSize()
                     when (shown) {
                         is Destination.ShowNotes -> ShowNotesScreen(graph, shown.id, actions.onBack, fill)
-                        is Destination.Episode -> PlayingPane(shown.id, graph, actions, fill, shown.source)
-                        is EpisodeId -> PlayingPane(shown, graph, actions, fill)
+                        is Destination.Episode -> PlayingPane(shown.id, graph, actions, fill, shown.source, state.cast)
+                        is EpisodeId -> PlayingPane(shown, graph, actions, fill, cast = state.cast)
                         else -> PlayingPane(null, graph, actions, fill)
                     }
                 }

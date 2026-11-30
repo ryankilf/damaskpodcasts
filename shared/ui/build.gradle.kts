@@ -45,6 +45,10 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
+            // The cast button's device picker (Android only).
+            implementation(libs.media3.cast)
+            // The device dialogs are AppCompat dialogs.
+            implementation(libs.androidx.appcompat)
         }
         commonMain.dependencies {
             api(projects.shared.presentation)

@@ -1,7 +1,12 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -28,6 +33,7 @@ private class FakeEngine : AudioEngine {
     var emit: (EngineEvent) -> Unit = {}
     val loads = mutableListOf<MediaRequest>()
     var cleared = 0
+    override val castTarget = MutableStateFlow<CastTarget?>(null)
 
     override fun setListener(listener: (EngineEvent) -> Unit) {
         emit = listener
@@ -201,5 +207,32 @@ class PlaybackControllerTest {
         playback.onMarkedPlayed(EpisodeId("hist", "h1"))
         awaitThat("stopped") { playback.state.value == null }
         assertNull(position("hist", "h1"))
+    }
+
+    @Test
+    fun castingEndingWithAnEpisodeLoadedOffersResumeHereAtItsPosition() = runBlocking {
+        seed()
+        startPlaying(EpisodeId("hist", "h1"), PlayContext.None)
+        val ended = async(start = CoroutineStart.UNDISPATCHED) { playback.castEnded.first() }
+        engine.castTarget.value = CastTarget("Living room", connecting = true)
+        engine.castTarget.value = CastTarget("Living room", connecting = false)
+        delay(50)
+        engine.positionMs = 22 * MINUTE
+        engine.castTarget.value = null
+        assertEquals(22 * MINUTE, withTimeout(5_000) { ended.await() })
+    }
+
+    @Test
+    fun aConnectionThatNeverCompletedIsNotAStop() = runBlocking {
+        seed()
+        startPlaying(EpisodeId("hist", "h1"), PlayContext.None)
+        val stops = mutableListOf<Long>()
+        val watching = launch(start = CoroutineStart.UNDISPATCHED) { playback.castEnded.collect { stops += it } }
+        engine.castTarget.value = CastTarget("Living room", connecting = true)
+        delay(50)
+        engine.castTarget.value = null
+        delay(200)
+        watching.cancel()
+        assertTrue(stops.isEmpty(), "a failed connection says nothing")
     }
 }

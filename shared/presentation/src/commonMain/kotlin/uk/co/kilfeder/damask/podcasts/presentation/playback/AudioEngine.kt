@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
 /** One episode for the platform engine to play. */
 data class MediaRequest(
     /** Stable per episode ("showId/guid"); the engine echoes it in the media session. */
@@ -12,6 +15,17 @@ data class MediaRequest(
     val artworkUrl: String?,
     val speed: Float,
 )
+
+/** A device the audio is going to instead of this one: a Chromecast, a speaker or a group. */
+data class CastTarget(
+    /** Its name, as its owner set it ("Living room"). */
+    val device: String,
+    /** Still connecting: the audio hasn't moved yet. */
+    val connecting: Boolean,
+)
+
+/** Where casting isn't supported: never anywhere but here. */
+private val NotCasting: StateFlow<CastTarget?> = MutableStateFlow(null)
 
 /** What the engine reports, whoever caused it (the app, a notification, headphones, the car). */
 sealed interface EngineEvent {
@@ -45,6 +59,12 @@ interface AudioEngine {
 
     /** null until known. */
     val durationMs: Long?
+
+    /**
+     * Where the audio is going when it isn't this device; null = here. When casting ends, the
+     * engine carries on here paused, never out loud (the listener may be in another room).
+     */
+    val castTarget: StateFlow<CastTarget?> get() = NotCasting
 
     fun setListener(listener: (EngineEvent) -> Unit)
 

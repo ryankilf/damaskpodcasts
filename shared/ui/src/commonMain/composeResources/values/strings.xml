@@ -58,6 +58,13 @@
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="mini_player_open">Open %1$s</string>
+    <string name="mini_player_casting">Playing on %1$s</string>
+    <string name="cast_button">Cast</string>
+    <string name="cast_connecting">Connecting…</string>
+    <string name="cast_connecting_to">Connecting to %1$s</string>
+    <string name="cast_casting_to">Casting to %1$s. Change or stop casting</string>
+    <string name="cast_stopped">Stopped casting. Paused at %1$s</string>
+    <string name="cast_resume_here">Resume here</string>
     <string name="skip_back">Back 10 seconds</string>
     <string name="skip_forward">Forward 30 seconds</string>
     <string name="playback_speed">Playback speed %1$s</string>

@@ -25,6 +25,8 @@ data class MiniPlayerUi(
     val buffering: Boolean,
     /** 0..1; null when the length isn't known. */
     val progress: Float?,
+    /** The device it's playing on when casting ("Living room"); null = here, or still connecting. */
+    val castDevice: String? = null,
 )
 
 data class MiniPlayerUiState(
@@ -34,7 +36,11 @@ data class MiniPlayerUiState(
 
 class MiniPlayerViewModel internal constructor(private val graph: AppGraph) : ViewModel() {
     /** What's playing, with its show's genre colour for the artwork placeholder. */
-    val uiState: StateFlow<MiniPlayerUiState> = combine(graph.playback.state, graph.rotation) { now, rotation ->
+    val uiState: StateFlow<MiniPlayerUiState> = combine(
+        graph.playback.state,
+        graph.rotation,
+        graph.playback.castTarget,
+    ) { now, rotation, cast ->
         val library = rotation.library
         MiniPlayerUiState(
             now?.let {
@@ -52,6 +58,7 @@ class MiniPlayerViewModel internal constructor(private val graph: AppGraph) : Vi
                     isPlaying = it.isPlaying,
                     buffering = it.buffering,
                     progress = fraction(it.positionMs, it.durationMs),
+                    castDevice = cast?.takeUnless { target -> target.connecting }?.device,
                 )
             },
         )

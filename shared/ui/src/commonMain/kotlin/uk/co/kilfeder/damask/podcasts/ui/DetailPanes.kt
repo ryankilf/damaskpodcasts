@@ -4,6 +4,9 @@ import uk.co.kilfeder.damask.podcasts.presentation.navigation.Tab
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
@@ -20,7 +23,10 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppUiState
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Destination
+import uk.co.kilfeder.damask.podcasts.presentation.playback.CastTarget
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
+import uk.co.kilfeder.damask.podcasts.ui.components.CastButton
+import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 import uk.co.kilfeder.damask.podcasts.ui.components.FadeThrough
 import uk.co.kilfeder.damask.podcasts.ui.components.MiniPlayer
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
@@ -44,6 +50,7 @@ internal fun PlayingPane(
     actions: ShellActions,
     modifier: Modifier = Modifier,
     source: PlaySource? = null,
+    cast: CastTarget? = null,
 ) {
     if (playing == null) {
         EmptyState(
@@ -54,7 +61,12 @@ internal fun PlayingPane(
         )
         return
     }
-    Box(contentAlignment = Alignment.TopCenter, modifier = modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
+        // The cast button at the pane's top end (NowPlayingPane, wide); nothing when it's hidden.
+        Row(
+            horizontalArrangement = Arrangement.End,
+            modifier = Modifier.widthIn(max = Sizes.PlayerPaneMaxWidth).fillMaxWidth().padding(end = Spacing.Space3),
+        ) { CastButton(cast) }
         EpisodeScreen(playing, graph, actions, Modifier.widthIn(max = Sizes.PlayerPaneMaxWidth).fillMaxSize(), source)
     }
 }

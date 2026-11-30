@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
+import uk.co.kilfeder.damask.podcasts.presentation.format.Formats
+import uk.co.kilfeder.damask.podcasts.presentation.playback.CastTarget
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Destination
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
@@ -28,8 +30,14 @@ enum class Stage {
 sealed interface AppMessage {
     data class ShowsAdded(val count: Int) : AppMessage
 
-    /** Offers Undo ([AppViewModel.onUndoUnsubscribe]). [title] is blank for a show never read. */
+    /** Offers Undo ([AppViewModel.onMessageAction]). [title] is blank for a show never read. */
     data class Unsubscribed(val showId: String, val title: String) : AppMessage
+
+    /**
+     * Casting ended (the speaker dropped off, or it was stopped): paused here at [at] ("22:06"),
+     * never playing out loud. Offers "Resume here" ([AppViewModel.onMessageAction]).
+     */
+    data class CastStopped(val at: String) : AppMessage
 }
 
 data class AppUiState(
@@ -44,6 +52,8 @@ data class AppUiState(
     val playing: EpisodeId? = null,
     /** It's playing rather than paused (rows show pause for it). */
     val playingNow: Boolean = false,
+    /** Where the audio is going when it isn't this device (a Chromecast), for the cast button. */
+    val cast: CastTarget? = null,
 )
 
 /** Top-level state: navigation and appearance. Every launch opens on Home. */
@@ -56,7 +66,8 @@ class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel
         nav,
         message,
         graph.playback.state.map { it?.id to (it?.isPlaying == true) }.distinctUntilChanged(),
-    ) { settings, nav, message, (playing, playingNow) ->
+        graph.playback.castTarget,
+    ) { settings, nav, message, (playing, playingNow), cast ->
         AppUiState(
             stage = Stage.MAIN,
             nav = nav,
@@ -65,8 +76,15 @@ class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel
             message = message,
             playing = playing,
             playingNow = playingNow,
+            cast = cast,
         )
     }.stateInUi(viewModelScope, AppUiState())
+
+    init {
+        viewModelScope.launch {
+            graph.playback.castEnded.collect { message.value = AppMessage.CastStopped(Formats.clock(it)) }
+        }
+    }
 
     fun onSelectTab(tab: Tab) = nav.update { it.select(tab) }
 
@@ -113,8 +131,17 @@ class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel
         message.value = AppMessage.Unsubscribed(showId, title)
     }
 
-    fun onUndoUnsubscribe(showId: String) {
-        viewModelScope.launch { graph.onDb { graph.shows.setSubscribed(ShowId(showId), true) } }
+    /**
+     * A snackbar's button: Undo after unsubscribing (subscribes again), or "Resume here" after
+     * casting stopped (plays on this device from where it paused).
+     */
+    fun onMessageAction(message: AppMessage) {
+        when (message) {
+            is AppMessage.Unsubscribed ->
+                viewModelScope.launch { graph.onDb { graph.shows.setSubscribed(ShowId(message.showId), true) } }
+            is AppMessage.CastStopped -> graph.playback.resume()
+            is AppMessage.ShowsAdded -> Unit
+        }
     }
 
     /** Returns false when there was nothing to go back to, so the platform can handle back. */

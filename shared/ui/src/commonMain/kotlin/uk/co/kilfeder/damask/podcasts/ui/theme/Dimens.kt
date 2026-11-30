@@ -125,6 +125,12 @@ object Sizes {
     val MiniPlayerHeight = 64.dp
     val MiniPlayerArtwork = 44.dp
 
+    /** The cast icon before "Playing on …" in the mini-player (CastMiniPlayer artboard). */
+    val MiniPlayerCastIcon = 16.dp
+
+    /** The longest a casting device's name runs beside the cast button before it's cut short. */
+    val CastDeviceNameMaxWidth = 160.dp
+
     /** The cover in a collapsed page bar (show and genre pages). */
     val BarArtwork = 32.dp
     val MiniPlayerProgressHeight = 3.dp

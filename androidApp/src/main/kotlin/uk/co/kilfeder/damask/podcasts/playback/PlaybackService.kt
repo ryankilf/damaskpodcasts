@@ -8,6 +8,8 @@ import android.content.Intent
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.cast.CastPlayer
+import androidx.media3.cast.RemoteCastPlayer
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -50,13 +52,24 @@ class PlaybackService : MediaLibraryService() {
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
             .build()
-        val player = ExoPlayer.Builder(this)
+        val local = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(AudioCache.dataSourceFactory(this)))
             .setAudioAttributes(attributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .setSeekBackIncrementMs(PlaybackController.SKIP_BACK_MS)
             .setSeekForwardIncrementMs(PlaybackController.SKIP_FORWARD_MS)
+            .build()
+        // Plays here, or on a Chromecast while one is connected; Media3 moves the episode between them.
+        val remote = RemoteCastPlayer.Builder(this)
+            .setMediaItemConverter(CastMediaItems(this))
+            .setSeekBackIncrementMs(PlaybackController.SKIP_BACK_MS)
+            .setSeekForwardIncrementMs(PlaybackController.SKIP_FORWARD_MS)
+            .build()
+        val player = CastPlayer.Builder(this)
+            .setLocalPlayer(local)
+            .setRemotePlayer(remote)
+            .setTransferCallback(PausesWhenCastingEnds(local))
             .build()
         val openApp = PendingIntent.getActivity(
             this,
@@ -98,6 +111,18 @@ class PlaybackService : MediaLibraryService() {
         }
         session = null
         super.onDestroy()
+    }
+}
+
+/**
+ * When casting ends (the speaker dropped off, or it was stopped), the episode comes back here
+ * paused at its place: never suddenly out loud on the phone, which may be in another room.
+ */
+@OptIn(UnstableApi::class)
+private class PausesWhenCastingEnds(private val local: Player) : CastPlayer.TransferCallback {
+    override fun transferState(sourcePlayer: Player, targetPlayer: Player) {
+        CastPlayer.TransferCallback.DEFAULT.transferState(sourcePlayer, targetPlayer)
+        if (targetPlayer === local) targetPlayer.playWhenReady = false
     }
 }
 

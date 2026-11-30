@@ -16,7 +16,7 @@ Every build is local-only with no account. The private build is for dogfooding; 
 
 | Release | In scope |
 | --- | --- |
-| Private build (Android, desktop) | OPML import from Pocket Casts; genre assignment; Up Next, Genres, genre queues; In Progress, Now Playing, Played; stream and download; resume position; search Apple's podcast directory; local storage with SQLDelight; Android Auto (Media3 browse tree: Up Next, In progress, Genres, Shows; see playback.md › Android Auto) |
+| Private build (Android, desktop) | OPML import from Pocket Casts; genre assignment; Up Next, Genres, genre queues; In Progress, Now Playing, Played; stream and download; resume position; search Apple's podcast directory; local storage with SQLDelight; Android Auto (Media3 browse tree: Up Next, In progress, Genres, Shows; see playback.md › Android Auto); Chromecast from Android, to Google's default receiver (see playback.md › Chromecast) |
 | v1: first public release | Everything in the private build, free, with no account; 18+ store rating with store age signals; UK launch first |
 | v2 | Android Automotive OS (standalone); iOS player and CarPlay (requires Apple's CarPlay audio entitlement). iOS platform pieces (audio, CarPlay) are written in Swift behind small Kotlin interfaces |
 | Later | Chapters; skip-silence; perhaps sync through Supabase as a paid add-on |
@@ -446,7 +446,7 @@ Each platform's mapping gets its own tests.
 
 ## Licences
 
-Every library is under a permissive licence or the LGPL; nothing is GPL.
+Every library is under a permissive licence or the LGPL; nothing is GPL. The one exception is Google's Cast SDK on Android (below).
 
 | Component | Licence | Notes |
 | --- | --- | --- |
@@ -456,6 +456,7 @@ Every library is under a permissive licence or the LGPL; nothing is GPL.
 | Kotlin, Compose Multiplatform, AndroidX (Media3, WorkManager, ViewModel), SQLDelight, Ktor, OkHttp, Coil, kotlinx.serialization, xmlutil, Okio, moko-resources, SKIE | Apache 2.0 |  |
 | KMP-NativeCoroutines | MIT |  |
 | sqlite-jdbc | Apache 2.0 (SQLite: public domain) |  |
+| Google Cast SDK (`play-services-cast-framework` and the Play services it needs), Android only | Android SDK terms (closed source) | The one exception to the rule above, for Chromecast (decided 30 Nov). Allowed in Licensee artifact by artifact and version by version, so an upgrade is a reviewed change |
 
 **FFmpeg's LGPL obligations**
 

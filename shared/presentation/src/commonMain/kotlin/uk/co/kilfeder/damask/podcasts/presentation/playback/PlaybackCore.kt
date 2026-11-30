@@ -3,7 +3,10 @@ package uk.co.kilfeder.damask.podcasts.presentation.playback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -44,9 +47,21 @@ internal class PlaybackCore(
         private set
     private val ticker = Ticker(scope, TICK_MS) { locked { tick() } }
     private var speed = 1f
+    private val _castEnded = MutableSharedFlow<Long>(extraBufferCapacity = 1)
+
+    /** Casting ended with an episode loaded: it's paused here, at this position (ms). */
+    val castEnded: SharedFlow<Long> = _castEnded.asSharedFlow()
 
     init {
         engine.setListener { event -> scope.launch { locked { onEvent(event) } } }
+        scope.launch {
+            var before: CastTarget? = null
+            engine.castTarget.collect { now ->
+                val ended = before?.connecting == false && now == null
+                before = now
+                if (ended) locked { if (session != null) _castEnded.tryEmit(engine.positionMs) }
+            }
+        }
     }
 
     suspend fun locked(block: suspend PlaybackCore.() -> Unit) = mutex.withLock { block() }

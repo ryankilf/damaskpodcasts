@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CastConnected
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +34,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.playback.MiniPlayerUi
 import uk.co.kilfeder.damask.podcasts.presentation.playback.MiniPlayerViewModel
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
+import uk.co.kilfeder.damask.podcasts.ui.resources.mini_player_casting
 import uk.co.kilfeder.damask.podcasts.ui.resources.mini_player_open
 import uk.co.kilfeder.damask.podcasts.ui.resources.pause
 import uk.co.kilfeder.damask.podcasts.ui.resources.play
@@ -88,18 +93,44 @@ private fun MiniPlayerBar(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = player.showTitle,
-                style = DamaskTextStyles.BodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Subtitle(player)
             Progress(player, Modifier.padding(top = Spacing.Space1))
         }
         IconButton(onClick = onPlayPause) {
             PlayPauseIcon(player.isPlaying)
         }
+    }
+}
+
+/** The show, or while casting, where it's playing (CastMiniPlayer artboard). */
+@Composable
+private fun Subtitle(player: MiniPlayerUi) {
+    val device = player.castDevice
+    if (device == null) {
+        Text(
+            text = player.showTitle,
+            style = DamaskTextStyles.BodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        return
+    }
+    val colour = MaterialTheme.colorScheme.primary
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Space1), verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Rounded.CastConnected,
+            contentDescription = null,
+            tint = colour,
+            modifier = Modifier.size(Sizes.MiniPlayerCastIcon),
+        )
+        Text(
+            text = stringResource(Res.string.mini_player_casting, device),
+            style = DamaskTextStyles.BodySmall,
+            color = colour,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

@@ -3,6 +3,7 @@ package uk.co.kilfeder.damask.podcasts.presentation.playback
 import uk.co.kilfeder.damask.podcasts.presentation.app.freshRotation
 import uk.co.kilfeder.damask.podcasts.core.playback.Autoplay
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.PlayContext
@@ -39,6 +40,12 @@ class PlaybackController internal constructor(
 
     val state: StateFlow<NowPlaying?> = core.state
 
+    /** Where the audio is going when it isn't this device (a Chromecast); null = here. */
+    val castTarget: StateFlow<CastTarget?> get() = engine.castTarget
+
+    /** Casting ended with an episode loaded, now paused here at this position (ms). */
+    val castEnded: SharedFlow<Long> get() = core.castEnded
+
     /** false where the platform has no engine yet: controls show disabled. */
     val available: Boolean get() = engine.available
 
@@ -55,6 +62,11 @@ class PlaybackController internal constructor(
     fun togglePlayPause() {
         val now = state.value ?: return
         if (now.isPlaying) engine.pause() else engine.play()
+    }
+
+    /** Plays the loaded episode if it's paused ("Resume here" after casting stops). */
+    fun resume() {
+        if (state.value?.isPlaying == false) engine.play()
     }
 
     fun seekTo(positionMs: Long) {

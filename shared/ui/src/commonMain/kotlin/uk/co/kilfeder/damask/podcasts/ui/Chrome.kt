@@ -5,6 +5,7 @@ import uk.co.kilfeder.damask.podcasts.ui.components.ManageGenresButton
 import uk.co.kilfeder.damask.podcasts.ui.resources.manage_genres
 import uk.co.kilfeder.damask.podcasts.ui.components.SettingsButton
 import uk.co.kilfeder.damask.podcasts.ui.components.BackButton
+import uk.co.kilfeder.damask.podcasts.ui.components.CastButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -187,6 +188,8 @@ internal fun topLevelAction(
     onSettings: () -> Unit,
     onManageGenres: () -> Unit,
 ): (@Composable () -> Unit)? {
+    // Now Playing (an episode's screen) has the cast button (Chromecast artboards).
+    if (state.nav.top is Destination.Episode) return { CastButton(state.cast) }
     if (state.nav.top != null) return null
     return when {
         state.nav.tab == Tab.HOME && compact -> {

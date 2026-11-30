@@ -127,6 +127,19 @@ shippingModules.forEach { modulePath ->
             // LICENSE files; both read and confirmed MIT, 27 Nov 2026.
             allowUrl("https://github.com/vinceglb/FileKit/blob/main/LICENSE") { because("MIT (FileKit)") }
             allowUrl("https://github.com/hypfvieh/dbus-java/blob/master/LICENSE") { because("MIT (dbus-java)") }
+            // Chromecast needs Google's Cast SDK, which is closed source under the Android SDK terms.
+            // Allowed deliberately (the user's call, 30 Nov 2026), artifact by artifact and version by
+            // version, so nothing else under those terms slips in and an upgrade is a reviewed change.
+            listOf(
+                "play-services-base" to "18.7.2",
+                "play-services-basement" to "18.9.0",
+                "play-services-cast" to "22.3.1",
+                "play-services-cast-framework" to "22.3.1",
+                "play-services-flags" to "18.1.0",
+                "play-services-tasks" to "18.3.2",
+            ).forEach { (name, version) ->
+                allowDependency("com.google.android.gms", name, version) { because("Cast SDK (spec › Licences)") }
+            }
         }
 
         val verifyBanned = tasks.register("verifyNoBannedArtifacts") {
