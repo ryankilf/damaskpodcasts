@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.min
 import coil3.SingletonImageLoader
@@ -47,8 +48,10 @@ private const val CYCLE_MS = 2_500L
 /**
  * The newest show's cover (no caption) on an elevated card with an ambient glow, a companion
  * to the import progress bar. A newer show slides in from the end edge and pushes the current
- * one out towards the start, at most
- * once per [CYCLE_MS]; covers in between are skipped. Each image is downloaded before
+ * one out towards the start, at most once per [CYCLE_MS]; covers in between are skipped. Both
+ * travel the window's full width, so a cover always enters and leaves beyond the edge (on a
+ * tablet, sliding only its own width left it vanishing mid-screen); the caller clips at its
+ * edges. Each image is downloaded before
  * it slides in. The slide uses the OS's standard duration ([platformMediumAnimationMillis]).
  *
  * Decorative for screen readers apart from its label ("Latest: …"); it never announces itself,
@@ -59,6 +62,8 @@ internal fun LatestShowCard(latest: LatestShowUi?, modifier: Modifier = Modifier
     val slideMs = platformMediumAnimationMillis()
     val shown = rememberPacedLatest(latest, slideMs)
     val fromEnd = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    // Past both edges of any pane, wherever the cover sits in it.
+    val travel = LocalWindowInfo.current.containerSize.width
     BoxWithConstraints(contentAlignment = Alignment.Center, modifier = modifier) {
         // Leave room for the ambient glow around the card.
         val glow = Sizes.AmbientGlowInset * 2
@@ -68,8 +73,8 @@ internal fun LatestShowCard(latest: LatestShowUi?, modifier: Modifier = Modifier
             transitionSpec = {
                 // No size animation (`using null`), so the first cover slides in like the rest
                 // instead of growing out of an empty container.
-                slideInHorizontally(tween(slideMs)) { width -> width * fromEnd } togetherWith
-                    slideOutHorizontally(tween(slideMs)) { width -> -width * fromEnd } using null
+                slideInHorizontally(tween(slideMs)) { travel * fromEnd } togetherWith
+                    slideOutHorizontally(tween(slideMs)) { -travel * fromEnd } using null
             },
             label = "latest-show",
         ) { show ->
