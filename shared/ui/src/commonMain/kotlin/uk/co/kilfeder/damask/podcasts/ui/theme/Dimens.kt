@@ -150,6 +150,13 @@ object Sizes {
 
     /** The list pane on wide layouts (TabletHome, TabletGenres artboards), and a pane's heading. */
     val ListPaneWidth = 440.dp
+
+    /**
+     * The detail card at its narrowest: the player's transport row (speed, back, play, forward,
+     * Played) at full size, plus its padding. Narrow two-pane windows (an open foldable) take the
+     * difference from the list pane instead.
+     */
+    val DetailPaneMinWidth = 368.dp
     val PaneHeaderHeight = 64.dp
 
     /** A show row in Shows (ShowListPane artboard), and its artwork. */

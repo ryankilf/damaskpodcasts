@@ -3,6 +3,7 @@ package uk.co.kilfeder.damask.podcasts.ui
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -29,8 +30,10 @@ internal fun widthClassOf(width: Dp): WidthClass = when {
 }
 
 /**
- * The list pane (fixed width) beside the detail pane, which sits on a rounded, lightly tinted card
- * inset from the window's edges (TabletHome, TabletGenres artboards).
+ * The list pane beside the detail pane, which sits on a rounded, lightly tinted card inset from the
+ * window's edges (TabletHome, TabletGenres artboards). The list is [Sizes.ListPaneWidth] unless that
+ * would squeeze the card under [Sizes.DetailPaneMinWidth] (an open foldable); then the list gives
+ * way, as lists work at phone widths and the player's controls don't fit any narrower.
  */
 @Composable
 internal fun TwoPanes(
@@ -38,17 +41,28 @@ internal fun TwoPanes(
     right: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier) {
-        left(Modifier.width(Sizes.ListPaneWidth).fillMaxHeight())
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .padding(start = Spacing.Space2, top = Spacing.Space4, end = Spacing.Space4, bottom = Spacing.Space4)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow),
-        ) { right(Modifier.fillMaxSize()) }
+    BoxWithConstraints(modifier) {
+        val listWidth = minOf(Sizes.ListPaneWidth, maxWidth - Sizes.DetailPaneMinWidth - CardInset)
+        Row(Modifier.fillMaxSize()) {
+            left(Modifier.width(listWidth).fillMaxHeight())
+            DetailCard(right)
+        }
     }
+}
+
+/** The card's gaps beside it: to the list, and to the window's edge. */
+private val CardInset = Spacing.Space2 + Spacing.Space4
+
+@Composable
+private fun RowScope.DetailCard(content: @Composable (Modifier) -> Unit) {
+    Box(
+        Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .padding(start = Spacing.Space2, top = Spacing.Space4, end = Spacing.Space4, bottom = Spacing.Space4)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow),
+    ) { content(Modifier.fillMaxSize()) }
 }
 
 /** A list pane with its own heading, as wide layouts have no app bar. */

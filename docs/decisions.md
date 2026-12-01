@@ -274,3 +274,7 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 
 - **On screen they're "Categories"** (the user's call), reversing 28 Nov's "Genres, not categories, on screen". It's podcasting's own word: the feed tag is `<itunes:category>`, and Apple Podcasts, Spotify and Podcast Index all say categories; "genre" is music's. Ours start as Apple's categories on import, so the word matches what people see elsewhere. The tab, Manage categories, the category sheet, the car's tab and every label changed; the code's names (`GenreQueueScreen`, `CarNode.Genre`, `GENRE:` in saved play contexts) stay for now, and saved data is untouched.
 
+
+## Open foldables: the list gives way to the player (1 Dec)
+
+- **An unfolded foldable (about 850dp) left the player card too narrow** for its controls: with the rail and a fixed 440dp list, the card had about 265dp inside, and the Played tick was squashed. It stays two panes. The detail card now has a floor (`Sizes.DetailPaneMinWidth`, 368dp) and the list takes whatever is left, up to 440dp. Lists are built for phone widths, so about 390dp is fine for them; the player's row isn't. Rejected: shrinking the controls (they'd stop matching the design) or moving speed and the tick onto a second row (a different layout for one device). Tablets and desktop are unchanged, as they have room to spare.
