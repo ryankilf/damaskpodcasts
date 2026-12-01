@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -188,20 +189,22 @@ private fun Player(
 }
 
 
-/** The artwork fills the space left over, square, at most [Sizes.NowPlayingArtworkMax]. */
+/**
+ * The artwork fills the space left over, square, at most [Sizes.NowPlayingArtworkMax]. Its glow
+ * needs a margin across, but may spill over the gaps above and below: a long title then shrinks
+ * the artwork (still square) instead of squashing it. Too small to make out, it's left out.
+ */
 @Composable
 private fun PlayerArtwork(url: String?, fallback: ArtworkFallback, modifier: Modifier = Modifier) {
-    BoxWithConstraints(
-        contentAlignment = Alignment.Center,
-        modifier = modifier.heightIn(min = Sizes.NowPlayingArtworkMin),
-    ) {
+    BoxWithConstraints(contentAlignment = Alignment.Center, modifier = modifier) {
         val glow = Sizes.AmbientGlowInset * 2
-        // The glow's margin comes off both ways: leaving it out of the width made the artwork wider
-        // than its space in narrow panes, so it was squeezed into a tall frame and cropped.
-        val side = min(min(maxWidth - glow, maxHeight - glow), Sizes.NowPlayingArtworkMax)
-            .coerceAtLeast(Sizes.NowPlayingArtworkMin - glow)
-        AmbientGlow(artworkUrl = url, shape = MaterialTheme.shapes.medium) {
-            Artwork(url, fallback, size = side, shape = MaterialTheme.shapes.medium)
+        // The glow's margin comes off the width: leaving it out made the artwork wider than its
+        // space in narrow panes, so it was squeezed into a tall frame and cropped.
+        val side = min(min(maxWidth - glow, maxHeight), Sizes.NowPlayingArtworkMax)
+        if (side >= Sizes.NowPlayingArtworkMin) {
+            AmbientGlow(artworkUrl = url, shape = MaterialTheme.shapes.medium, Modifier.requiredSize(side + glow)) {
+                Artwork(url, fallback, size = side, shape = MaterialTheme.shapes.medium)
+            }
         }
     }
 }

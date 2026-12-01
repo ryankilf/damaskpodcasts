@@ -278,3 +278,7 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 ## Open foldables: the list gives way to the player (1 Dec)
 
 - **An unfolded foldable (about 850dp) left the player card too narrow** for its controls: with the rail and a fixed 440dp list, the card had about 265dp inside, and the Played tick was squashed. It stays two panes. The detail card now has a floor (`Sizes.DetailPaneMinWidth`, 368dp) and the list takes whatever is left, up to 440dp. Lists are built for phone widths, so about 390dp is fine for them; the player's row isn't. Rejected: shrinking the controls (they'd stop matching the design) or moving speed and the tick onto a second row (a different layout for one device). Tablets and desktop are unchanged, as they have room to spare.
+
+## Now Playing artwork stays square (1 Dec)
+
+- **A three-line title on a phone squashed the artwork into a pill**: the box kept the glow's 80dp margin top and bottom out of the little height left, and the 160dp minimum fought the weight. Now the glow's margin only comes off the width; above and below, it spills into the gaps. The artwork shrinks, still square, to whatever height is left, and is left out below 64dp (`Sizes.NowPlayingArtworkMin`) rather than drawn as a smudge. No scrolling: the controls stay put.

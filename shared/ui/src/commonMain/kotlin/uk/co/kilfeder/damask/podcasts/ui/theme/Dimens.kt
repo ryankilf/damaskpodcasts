@@ -76,8 +76,8 @@ object Sizes {
     /** Now Playing artwork, at most (NowPlayingPane artboard); it shrinks on small screens. */
     val NowPlayingArtworkMax = 340.dp
 
-    /** Now Playing artwork, at least, before the screen scrolls instead. */
-    val NowPlayingArtworkMin = 160.dp
+    /** Now Playing artwork, at least: with less room than this (a long title), it's left out. */
+    val NowPlayingArtworkMin = 64.dp
 
     /** Now Playing's back 10 / forward 30 buttons, and their icons. */
     val NowPlayingSkipButton = 56.dp
