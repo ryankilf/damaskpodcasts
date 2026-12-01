@@ -60,7 +60,9 @@ internal fun PicturePanel(
     modifier: Modifier = Modifier,
     cover: (@Composable () -> Unit)? = null,
 ) {
-    var fullScreen by rememberSaveable { mutableStateOf(false) }
+    // Saved under one name, not by place: a rotation swaps portrait's panel for landscape's, and
+    // full screen must carry over between them.
+    var fullScreen by rememberSaveable(key = FULL_SCREEN_KEY) { mutableStateOf(false) }
     val reveal = rememberReveal(state.watching)
     // Beside a cover, the video sits a little lower with rounded corners, like the cover's card.
     val inset = if (cover == null) Modifier else Modifier.padding(top = Spacing.Space2)
@@ -86,6 +88,9 @@ internal fun PicturePanel(
     }
     if (fullScreen && state.watching) FullScreenVideo(state, controls, onExit = { fullScreen = false })
 }
+
+/** Where full screen is remembered, shared by every layout's picture panel. */
+private const val FULL_SCREEN_KEY = "now-playing-video-full-screen"
 
 /** The video over the whole window, edge to edge, its controls hidden until it's tapped. */
 @Composable
