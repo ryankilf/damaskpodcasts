@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import uk.co.kilfeder.damask.podcasts.ui.components.PositionBar
-import uk.co.kilfeder.damask.podcasts.ui.theme.overVideo
+import uk.co.kilfeder.damask.podcasts.ui.theme.OverVideo
+import uk.co.kilfeder.damask.podcasts.ui.theme.VIDEO_FADE_ALPHA
+import androidx.compose.ui.graphics.Brush
 import uk.co.kilfeder.damask.podcasts.ui.theme.VIDEO_DIM_ALPHA
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -104,7 +106,7 @@ private fun FullScreenVideo(state: EpisodeUiState, controls: PlayerActions, onEx
         ImmersiveWindow()
         val reveal = rememberReveal(watching = true)
         // Controls over video look like a video player's whatever the app's colours; they stay while paused.
-        MaterialTheme(colorScheme = MaterialTheme.colorScheme.overVideo()) {
+        OverVideo {
             val shown = reveal.shown || !state.isPlaying
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim)) {
                 VideoFrame(showing = true, reveal = reveal, dimmed = shown)
@@ -121,7 +123,7 @@ private fun FullScreenVideo(state: EpisodeUiState, controls: PlayerActions, onEx
     }
 }
 
-/** Full screen's player controls along the bottom (the picture dims behind them). */
+/** Full screen's player controls along the bottom, over a fade (and the dimmed picture). */
 @Composable
 private fun FullScreenTransport(
     state: EpisodeUiState,
@@ -130,9 +132,12 @@ private fun FullScreenTransport(
     modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(visible = shown, enter = fadeIn(), exit = fadeOut(), modifier = modifier) {
+        val scrim = MaterialTheme.colorScheme.scrim
+        val fade = Brush.verticalGradient(listOf(scrim.copy(alpha = 0f), scrim.copy(alpha = VIDEO_FADE_ALPHA)))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(fade)
                 .padding(horizontal = Spacing.Space6, vertical = Spacing.Space4),
         ) {
             state.position?.let {
@@ -186,8 +191,7 @@ private fun BoxScope.VideoControls(
     onScreenButton: () -> Unit,
 ) {
     // Over the video they look like a video player's; over the cover, like the app's.
-    val scheme = MaterialTheme.colorScheme.let { if (state.watching) it.overVideo() else it }
-    MaterialTheme(colorScheme = scheme) {
+    OverVideo(enabled = state.watching) {
         WatchToggle(
             visible = state.canWatch && shown,
             watching = state.watching,
