@@ -1,0 +1,5 @@
+-- Schema 10 -> 11: forget every feed's ETag and Last-Modified, so the next refresh reads each feed
+-- in full. Feeds fetched before schema 10 were never re-parsed (the host kept answering "not
+-- modified"), so their episodes' video versions were never seen. Do the same whenever the parser
+-- learns to read something new.
+UPDATE feed_fetch_state SET etag = NULL, last_modified = NULL;

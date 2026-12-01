@@ -72,6 +72,10 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 `migrations/9.sqm` adds `episode.video_url`: an episode's video version from `podcast:alternateEnclosure` (playback.md › Video). Feed cache only, never synced; null for audio-only episodes.
 
+## Schema 11: re-read every feed once
+
+`migrations/10.sqm` clears every feed's ETag and Last-Modified, so the next refresh fetches each feed in full. Feeds fetched before schema 10 kept being answered "not modified", so the new parser never saw their video versions. **Whenever the parser learns to read something new, add the same reset**, or existing shows won't get it until their feed happens to change.
+
 ## Changing the schema
 
 1. Edit the `.sq` files.
