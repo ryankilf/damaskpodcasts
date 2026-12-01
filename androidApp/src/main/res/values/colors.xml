@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Splash background: Damask's primary (light). -->
-    <color name="splash_background">#006A63</color>
+    <!-- Splash background: the app's own surface (light), so opening it isn't a wall of colour. -->
+    <color name="splash_background">#F4FBF8</color>
+    <!-- The circle behind the splash icon: the launcher icon's teal, in light and dark. -->
+    <color name="splash_icon_background">#006A63</color>
     <!-- Damask's primary (light theme). -->
     <color name="brand_primary">#006A63</color>
     <!-- Accent on dark surfaces such as a car's screen: the dark theme's primary. -->
