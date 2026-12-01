@@ -13,14 +13,15 @@ import androidx.activity.compose.LocalActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.PlayerSurface
-import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import androidx.media3.ui.compose.modifiers.resizeWithContentScale
 import androidx.media3.ui.compose.state.rememberPresentationState
 
 /**
  * The playing episode's video, from the playback session's player, fitted to the space. When the
  * picture leaves the screen for good ([onLeave]), the episode goes back to audio, so video never
- * streams unseen; a rotation, which rebuilds the screen, doesn't count.
+ * streams unseen; a rotation, which rebuilds the screen, doesn't count. A TextureView, not a
+ * SurfaceView, so the picture can turn over like a card when switching (Now Playing's flip).
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -36,7 +37,7 @@ internal fun PlayerVideo(engine: Media3Engine, onLeave: () -> Unit, modifier: Mo
     Box(modifier, contentAlignment = Alignment.Center) {
         PlayerSurface(
             player = current,
-            surfaceType = SURFACE_TYPE_SURFACE_VIEW,
+            surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
             modifier = Modifier.resizeWithContentScale(ContentScale.Fit, presentation.videoSizeDp),
         )
     }

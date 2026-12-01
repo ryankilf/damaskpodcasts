@@ -26,4 +26,15 @@ object Motion {
     /** The cast icon pulsing while it connects (design: 1.2 s a cycle, down to 30%). */
     const val CAST_PULSE_MS = 1200
     const val CAST_PULSE_MIN_ALPHA = 0.3f
+
+    /**
+     * Now Playing's picture turns over, like a card, between the cover and the video: half a turn,
+     * the other side showing from the halfway point. The watch toggle's icon crossfades alongside.
+     */
+    const val PICTURE_FLIP_MS = 500
+    const val PICTURE_FLIP_DEGREES = 180f
+    const val PICTURE_FLIP_HALFWAY = 90f
+
+    /** How far away the flip is seen from, in multiples of the screen density: less makes it bulge. */
+    const val PICTURE_FLIP_CAMERA_DISTANCE = 12f
 }

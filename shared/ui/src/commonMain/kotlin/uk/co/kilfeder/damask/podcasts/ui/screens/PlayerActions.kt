@@ -17,6 +17,11 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.watch_video_label
 import androidx.compose.material3.Icon
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import uk.co.kilfeder.damask.podcasts.ui.theme.Motion
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.material3.IconButton
@@ -141,13 +146,18 @@ internal fun WatchToggle(
 ) {
     if (LocalVideoSurface.current == null) return
     AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut(), modifier = modifier) {
-        FilledTonalIconToggleButton(checked = watching, onCheckedChange = onWatchChange) {
-            Icon(
-                imageVector = if (watching) Icons.Rounded.Headphones else Icons.Rounded.Videocam,
-                contentDescription = stringResource(
-                    if (watching) Res.string.listen_audio_label else Res.string.watch_video_label,
-                ),
-            )
+        val label = stringResource(if (watching) Res.string.listen_audio_label else Res.string.watch_video_label)
+        FilledTonalIconToggleButton(
+            checked = watching,
+            onCheckedChange = onWatchChange,
+            modifier = Modifier.semantics { contentDescription = label },
+        ) {
+            Crossfade(targetState = watching, animationSpec = tween(Motion.PICTURE_FLIP_MS)) { showing ->
+                Icon(
+                    imageVector = if (showing) Icons.Rounded.Headphones else Icons.Rounded.Videocam,
+                    contentDescription = null,
+                )
+            }
         }
     }
 }
