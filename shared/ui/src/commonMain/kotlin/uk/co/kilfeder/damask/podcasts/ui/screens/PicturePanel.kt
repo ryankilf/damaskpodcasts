@@ -9,6 +9,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.graphics.Brush
+import uk.co.kilfeder.damask.podcasts.ui.components.PositionBar
+import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTheme
+import uk.co.kilfeder.damask.podcasts.ui.theme.VIDEO_SCRIM_ALPHA
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -98,15 +104,45 @@ private fun FullScreenVideo(state: EpisodeUiState, controls: PlayerActions, onEx
     Dialog(onDismissRequest = onExit, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         ImmersiveWindow()
         val reveal = rememberReveal(watching = true)
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim)) {
-            VideoFrame(showing = true, reveal = reveal)
-            VideoControls(
-                state = state,
-                controls = controls,
-                shown = reveal.shown,
-                screenButton = ScreenButton.EXIT,
-                onScreenButton = onExit,
-            )
+        // Controls over video read light on dark whatever the app's theme; they stay while paused.
+        DamaskTheme(darkTheme = true) {
+            val shown = reveal.shown || !state.isPlaying
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim)) {
+                VideoFrame(showing = true, reveal = reveal)
+                FullScreenTransport(state, controls, shown, Modifier.align(Alignment.BottomCenter))
+                VideoControls(
+                    state = state,
+                    controls = controls,
+                    shown = shown,
+                    screenButton = ScreenButton.EXIT,
+                    onScreenButton = onExit,
+                )
+            }
+        }
+    }
+}
+
+/** Full screen's player controls along the bottom, over a fade so they read on any picture. */
+@Composable
+private fun FullScreenTransport(
+    state: EpisodeUiState,
+    controls: PlayerActions,
+    shown: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    AnimatedVisibility(visible = shown, enter = fadeIn(), exit = fadeOut(), modifier = modifier) {
+        val scrim = MaterialTheme.colorScheme.scrim
+        val fade = Brush.verticalGradient(listOf(scrim.copy(alpha = 0f), scrim.copy(alpha = VIDEO_SCRIM_ALPHA)))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(fade)
+                .padding(horizontal = Spacing.Space6, vertical = Spacing.Space4),
+        ) {
+            state.position?.let {
+                PositionBar(position = it, showThumb = true, onSeek = controls.onSeek.takeIf { state.isCurrent })
+            }
+            TransportRow(state, controls, Modifier.padding(top = Spacing.Space2), compact = true)
         }
     }
 }
@@ -152,11 +188,13 @@ private fun BoxScope.VideoControls(
         onWatchChange = controls.onWatchChange,
         modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.Space2),
     )
+    // Going in sits on the bottom corner; coming out, the top one (full screen's controls are below).
+    val corner = if (screenButton == ScreenButton.ENTER) Alignment.BottomEnd else Alignment.TopStart
     AnimatedVisibility(
         visible = state.watching && shown,
         enter = fadeIn(),
         exit = fadeOut(),
-        modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.Space2),
+        modifier = Modifier.align(corner).padding(Spacing.Space2),
     ) {
         val label = when (screenButton) {
             ScreenButton.ENTER -> Res.string.video_full_screen
