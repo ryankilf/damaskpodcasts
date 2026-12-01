@@ -106,19 +106,19 @@ internal fun NowPlayingScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val controls = playerActions(viewModel, source)
     BoxWithConstraints(modifier) {
-        // With room for both, the show notes sit beside the player instead of behind the peek.
-        val notesBeside = maxWidth >= Sizes.NotesBesideMinWidth
+        val layout = playerLayout(maxWidth, maxHeight)
         EpisodeLoaded(state) { episode ->
-            if (notesBeside) {
-                Row(
+            when (layout) {
+                PlayerLayout.STACKED -> Player(state, episode, links, controls, onOpenNotes)
+                PlayerLayout.NOTES_BESIDE -> Row(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.Space6),
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     Player(state, episode, links, controls, onOpenNotes = null, Modifier.weight(1f))
                     NotesSheet(state, onClose = null, modifier = Modifier.weight(1f).padding(top = Spacing.Space4))
                 }
-            } else {
-                Player(state, episode, links, controls, onOpenNotes)
+                // Short: the show notes view, its compact header over the notes, fits where the player can't.
+                PlayerLayout.LANDSCAPE -> ShowNotesContent(state, episode, controls, onClose = null)
             }
         }
     }

@@ -145,8 +145,14 @@ object Sizes {
     val MediumWidth = 600.dp
     val ExpandedWidth = 840.dp
 
+    /** Material's compact height: windows shorter than this (phones on their side) get one pane. */
+    val CompactHeight = 480.dp
+
     /** An episode screen this wide shows its notes beside the player. */
     val NotesBesideMinWidth = 720.dp
+
+    /** Now Playing shorter than this (a phone on its side) puts the artwork beside the controls. */
+    val PlayerStackMinHeight = 420.dp
 
     /** The list pane on wide layouts (TabletHome, TabletGenres artboards), and a pane's heading. */
     val ListPaneWidth = 440.dp

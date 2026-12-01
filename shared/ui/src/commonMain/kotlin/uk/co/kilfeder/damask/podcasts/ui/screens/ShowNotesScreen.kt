@@ -98,12 +98,16 @@ internal fun ShowNotesScreen(
     }
 }
 
+/**
+ * The compact header over the notes sheet: the show notes screen, and Now Playing where it's too
+ * short for the full player (a phone on its side), where there's nothing to close ([onClose] null).
+ */
 @Composable
-private fun ShowNotesContent(
+internal fun ShowNotesContent(
     state: EpisodeUiState,
     episode: EpisodeRowUi,
     controls: PlayerActions,
-    onClose: () -> Unit,
+    onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize()) {

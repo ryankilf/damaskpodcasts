@@ -282,3 +282,7 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 ## Now Playing artwork stays square (1 Dec)
 
 - **A three-line title on a phone squashed the artwork into a pill**: the box kept the glow's 80dp margin top and bottom out of the little height left, and the 160dp minimum fought the weight. Now the glow's margin only comes off the width; above and below, it spills into the gaps. The artwork shrinks, still square, to whatever height is left, and is left out below 64dp (`Sizes.NowPlayingArtworkMin`) rather than drawn as a smudge. No scrolling: the controls stay put.
+
+## Phones on their side (1 Dec)
+
+- **In landscape a phone's player lost its controls**: about 360dp tall, the stacked player clipped the transport row, and wide phones (over 840dp) even got two panes with a tiny player card. Now a window under Material's compact height (480dp) is never expanded, and Now Playing under 420dp tall shows the show notes view instead: its compact header (cover, title, progress bar, compact controls) over the scrolling notes. The user's call, as a compromise: a purpose-built side-by-side player (cover beside the details) didn't fit either without a second scroll. The layout choice lives in one place (`playerLayout`, tested), so video can take the picture's slot later without nested conditions; in landscape, video would go full screen on a tap.

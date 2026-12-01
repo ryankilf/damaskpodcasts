@@ -163,7 +163,7 @@ private fun ShellLayout(
 ) {
     val top = state.nav.top
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val width = widthClassOf(maxWidth)
+        val width = widthClassOf(maxWidth, maxHeight)
         val actions = ShellActions(
             onSelectTab = intents.onSelectTab,
             onNavigate = intents.onNavigate,
