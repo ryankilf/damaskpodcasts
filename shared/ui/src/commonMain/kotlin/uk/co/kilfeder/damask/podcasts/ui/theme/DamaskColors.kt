@@ -75,6 +75,3 @@ internal val DamaskDarkColors = darkColorScheme(
     surfaceVariant = Color(0xFF303635),
     surfaceTint = Color(0xFF51DBCE),
 )
-
-/** How dark the fade under full-screen video's controls gets, over the picture. */
-internal const val VIDEO_SCRIM_ALPHA = 0.6f
