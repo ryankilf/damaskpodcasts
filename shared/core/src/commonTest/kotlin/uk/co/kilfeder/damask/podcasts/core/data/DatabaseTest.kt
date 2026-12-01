@@ -58,6 +58,7 @@ class DatabaseTest {
             image_url = null,
             duration_ms = HOUR_MS,
             notes_html = "<p>Notes for $guid</p>",
+            video_url = null,
         )
     }
 

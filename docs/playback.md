@@ -55,6 +55,18 @@ Design: the "Chromecast" row on the design canvas (Now Playing casting and conne
 - **Status** comes from the Cast SDK's sessions (`CastSessions`) through `AudioEngine.castTarget`; engines without casting never change it.
 - **Not yet:** the branded receiver (the TV screen in the design); downloaded episodes, which a Chromecast can't reach on the phone (downloads aren't built yet either). Without Google Play services there's no cast button.
 
+## Video
+
+Video podcasts publish a video version of an episode as a Podcasting 2.0 `podcast:alternateEnclosure` beside the usual audio `enclosure`. Decided 1 Dec (the user's calls): audio first, with a Watch button; streamed only, never downloaded; a small badge on rows that have video.
+
+- **The feed:** `VideoEnclosures` picks one video version per episode: HLS first (it adapts to the connection), else the tallest MP4 up to 1080p. Its first web `podcast:source` is the address, kept in `episode.video_url` (schema 10). Audio-only alternates (Opus and the like) are ignored.
+- **Lists:** rows with video get a small video icon after their length (`EpisodeRowUi.hasVideo`).
+- **Playing:** every episode starts as audio, exactly as before: downloads, the car, the lock screen and casting don't change. While one with video is loaded, Now Playing shows **Watch** under the artwork; tapping it switches the same episode to its video stream at the same place, playing or paused as it was (`AudioEngine.watch`), and the video takes the artwork's place. **Listen** switches back.
+- **Back to audio by itself** when the video leaves the screen (another screen, or another episode) and when the app goes to the background or the screen turns off, so video never streams unseen. A rotation doesn't count. On its side while watching, the video fills the screen.
+- **Never cached:** video skips the audio's on-disk cache (`VideoStreams` routes by the item's MIME type), so it can't push episodes out of it.
+- **Where:** Android only (Media3's HLS module and Compose `PlayerSurface`, through the playback session's controller). Desktop and iOS play these episodes as audio; their engines report `playsVideo = false`, so there's no Watch button.
+- **Not yet:** full-screen controls while watching on its side (rotate back for them); picking a quality; casting a video to a TV deliberately (a Chromecast plays whatever's loaded, so casting while watching sends the video).
+
 ## Android Auto
 
 Design: "Damask for Android Auto" (a doc beside the design canvas). The car draws every screen; we decide what's listed, the words and the buttons. Browse and play only.

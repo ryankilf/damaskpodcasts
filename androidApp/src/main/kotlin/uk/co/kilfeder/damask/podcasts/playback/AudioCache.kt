@@ -21,8 +21,8 @@ private const val FREE_SPACE_SHARE = 0.05
 /** When the OS can't say how much cache it allows. */
 private const val FALLBACK_CACHE_BYTES = 500L * 1024 * 1024
 
-/** Sent to audio hosts, which count listeners by app. */
-private const val USER_AGENT = "Damask/1.0 (Android)"
+/** Sent to audio and video hosts, which count listeners by app. */
+internal const val USER_AGENT = "Damask/1.0 (Android)"
 
 /**
  * Streamed audio goes through one on-disk cache in `cacheDir` (the OS may clear it), so listening

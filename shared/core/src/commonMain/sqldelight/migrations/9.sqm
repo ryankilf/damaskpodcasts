@@ -1,0 +1,2 @@
+-- Schema 9 -> 10: an episode's video version (podcast:alternateEnclosure), streamed only.
+ALTER TABLE episode ADD COLUMN video_url TEXT;

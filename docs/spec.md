@@ -16,7 +16,7 @@ Every build is local-only with no account. The private build is for dogfooding; 
 
 | Release | In scope |
 | --- | --- |
-| Private build (Android, desktop) | OPML import from Pocket Casts; category assignment; Up Next, Categories, category queues; In Progress, Now Playing, Played; stream and download; resume position; search Apple's podcast directory; local storage with SQLDelight; Android Auto (Media3 browse tree: Up Next, In progress, Categories, Shows; see playback.md › Android Auto); Chromecast from Android, to Google's default receiver (see playback.md › Chromecast) |
+| Private build (Android, desktop) | OPML import from Pocket Casts; category assignment; Up Next, Categories, category queues; In Progress, Now Playing, Played; stream and download; resume position; search Apple's podcast directory; local storage with SQLDelight; Android Auto (Media3 browse tree: Up Next, In progress, Categories, Shows; see playback.md › Android Auto); Chromecast from Android, to Google's default receiver (see playback.md › Chromecast); video podcasts on Android, streamed only (see playback.md › Video) |
 | v1: first public release | Everything in the private build, free, with no account; 18+ store rating with store age signals; UK launch first |
 | v2 | Android Automotive OS (standalone); iOS player and CarPlay (requires Apple's CarPlay audio entitlement). iOS platform pieces (audio, CarPlay) are written in Swift behind small Kotlin interfaces |
 | Later | Chapters; skip-silence; perhaps sync through Supabase as a paid add-on |

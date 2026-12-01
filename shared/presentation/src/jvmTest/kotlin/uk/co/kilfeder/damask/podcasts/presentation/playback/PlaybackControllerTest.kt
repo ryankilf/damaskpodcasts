@@ -34,6 +34,12 @@ private class FakeEngine : AudioEngine {
     val loads = mutableListOf<MediaRequest>()
     var cleared = 0
     override val castTarget = MutableStateFlow<CastTarget?>(null)
+    override val playsVideo = true
+    val watches = mutableListOf<Boolean>()
+
+    override fun watch(video: Boolean) {
+        watches += video
+    }
 
     override fun setListener(listener: (EngineEvent) -> Unit) {
         emit = listener
@@ -90,7 +96,9 @@ class PlaybackControllerTest {
         listOf("hist" to "h1", "pol" to "p1").forEach { (show, guid) ->
             val published = START_MS - 86_400_000
             val audio = "https://cdn.example/$guid.mp3"
-            db.feedQueries.upsertEpisode(show, guid, "Episode $guid", published, audio, null, HOUR, null)
+            // p1 has a video version (podcast:alternateEnclosure); h1 is audio only.
+            val video = if (guid == "p1") "https://cdn.example/$guid.m3u8" else null
+            db.feedQueries.upsertEpisode(show, guid, "Episode $guid", published, audio, null, HOUR, null, video)
         }
     }
 
@@ -128,6 +136,30 @@ class PlaybackControllerTest {
         assertEquals("history", stats.category_id)
         assertEquals(10 * MINUTE, stats.wall_ms)
         assertEquals(10 * MINUTE, stats.content_ms)
+    }
+
+    @Test
+    fun anEpisodeWithVideoCanBeWatchedAndSwitchedBack() = runBlocking {
+        seed()
+        startPlaying(EpisodeId("pol", "p1"), PlayContext.None)
+        assertEquals("https://cdn.example/p1.m3u8", engine.loads.single().videoUri)
+        assertTrue(playback.state.value?.canWatch == true)
+        playback.watch(true)
+        awaitThat("watching") { playback.state.value?.watching == true }
+        playback.watch(false)
+        awaitThat("listening again") { playback.state.value?.watching == false }
+        assertEquals(listOf(true, false), engine.watches)
+    }
+
+    @Test
+    fun anAudioOnlyEpisodeCantBeWatched() = runBlocking {
+        seed()
+        startPlaying(EpisodeId("hist", "h1"), PlayContext.None)
+        playback.watch(true)
+        playback.togglePlayPause()
+        awaitThat("paused") { playback.state.value?.isPlaying == false }
+        assertEquals(false, playback.state.value?.canWatch)
+        assertEquals(emptyList(), engine.watches)
     }
 
     @Test

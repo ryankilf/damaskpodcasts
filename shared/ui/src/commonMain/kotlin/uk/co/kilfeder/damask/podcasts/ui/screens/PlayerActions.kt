@@ -9,6 +9,20 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Forward30
 import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import uk.co.kilfeder.damask.podcasts.ui.components.LocalVideoSurface
+import uk.co.kilfeder.damask.podcasts.ui.resources.listen_audio
+import uk.co.kilfeder.damask.podcasts.ui.resources.listen_audio_label
+import uk.co.kilfeder.damask.podcasts.ui.resources.watch_video
+import uk.co.kilfeder.damask.podcasts.ui.resources.watch_video_label
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +52,8 @@ internal class PlayerActions(
     val onCycleSpeed: () -> Unit,
     val onSeek: (Float) -> Unit,
     val onPlayedChange: (Boolean) -> Unit,
+    /** Watch the video (true) or back to audio (false). */
+    val onWatchChange: (Boolean) -> Unit,
 )
 
 /**
@@ -51,6 +67,7 @@ internal fun playerActions(viewModel: EpisodeViewModel, source: PlaySource? = nu
     onCycleSpeed = viewModel::onCycleSpeed,
     onSeek = viewModel::onSeek,
     onPlayedChange = viewModel::onPlayedChange,
+    onWatchChange = viewModel::onWatchChange,
 )
 
 /**
@@ -111,6 +128,30 @@ internal fun PlayedToggle(isPlayed: Boolean, onPlayedChange: (Boolean) -> Unit, 
             imageVector = if (isPlayed) Icons.Rounded.CheckCircle else Icons.Outlined.CheckCircle,
             contentDescription = stringResource(if (isPlayed) Res.string.mark_unplayed else Res.string.mark_played),
             tint = if (isPlayed) colors.primary else colors.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * Watch (the episode's video takes the artwork's place) or Listen (back to audio only), under the
+ * artwork while an episode with video is loaded. Hidden where the platform can't show video.
+ */
+@Composable
+internal fun WatchToggle(watching: Boolean, onWatchChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    if (LocalVideoSurface.current == null) return
+    val label = stringResource(if (watching) Res.string.listen_audio_label else Res.string.watch_video_label)
+    FilledTonalButton(
+        onClick = { onWatchChange(!watching) },
+        modifier = modifier.semantics { contentDescription = label },
+    ) {
+        Icon(
+            imageVector = if (watching) Icons.Rounded.Headphones else Icons.Rounded.Videocam,
+            contentDescription = null,
+            modifier = Modifier.size(ButtonDefaults.IconSize),
+        )
+        Text(
+            text = stringResource(if (watching) Res.string.listen_audio else Res.string.watch_video),
+            modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
         )
     }
 }

@@ -61,6 +61,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeUiState
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 import uk.co.kilfeder.damask.podcasts.ui.components.AmbientGlow
+import uk.co.kilfeder.damask.podcasts.ui.components.EpisodeVideo
 import uk.co.kilfeder.damask.podcasts.ui.components.Artwork
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreChip
 import uk.co.kilfeder.damask.podcasts.ui.components.PlayButton
@@ -118,7 +119,12 @@ internal fun NowPlayingScreen(
                     NotesSheet(state, onClose = null, modifier = Modifier.weight(1f).padding(top = Spacing.Space4))
                 }
                 // Short: the show notes view, its compact header over the notes, fits where the player can't.
-                PlayerLayout.LANDSCAPE -> ShowNotesContent(state, episode, controls, onClose = null)
+                // On its side while watching, the video fills the screen; else the show notes view.
+                PlayerLayout.LANDSCAPE -> if (state.watching) {
+                    EpisodeVideo(Modifier.fillMaxSize())
+                } else {
+                    ShowNotesContent(state, episode, controls, onClose = null)
+                }
             }
         }
     }
@@ -160,7 +166,21 @@ private fun Player(
 ) {
     Column(modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).padding(horizontal = Spacing.Space6)) {
-            PlayerArtwork(episode.artworkUrl, episode.fallback, Modifier.weight(1f).fillMaxWidth())
+            // While watching, the video takes the artwork's place.
+            if (state.watching) {
+                EpisodeVideo(
+                    Modifier.weight(1f).fillMaxWidth().padding(top = Spacing.Space2).clip(MaterialTheme.shapes.medium),
+                )
+            } else {
+                PlayerArtwork(episode.artworkUrl, episode.fallback, Modifier.weight(1f).fillMaxWidth())
+            }
+            if (state.canWatch) {
+                WatchToggle(
+                    watching = state.watching,
+                    onWatchChange = controls.onWatchChange,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.Space2),
+                )
+            }
             Details(state, episode, links, Modifier.padding(top = Spacing.Space6))
             state.position?.let {
                 PositionBar(

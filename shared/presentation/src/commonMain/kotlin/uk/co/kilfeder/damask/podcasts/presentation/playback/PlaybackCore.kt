@@ -66,8 +66,6 @@ internal class PlaybackCore(
 
     suspend fun locked(block: suspend PlaybackCore.() -> Unit) = mutex.withLock { block() }
 
-    fun isCurrent(key: EpisodeKey) = session?.key == key
-
     fun setSpeed(value: Float) {
         speed = value
         engine.setSpeed(value)
@@ -98,7 +96,15 @@ internal class PlaybackCore(
             positionMs = plan.request.startMs,
             durationMs = plan.durationMs,
             speed = speed,
+            canWatch = plan.request.videoUri != null && engine.playsVideo,
         )
+    }
+
+    fun setWatching(video: Boolean) {
+        val now = _state.value ?: return
+        if (!now.canWatch || now.watching == video) return
+        engine.watch(video)
+        _state.value = now.copy(watching = video)
     }
 
     fun stopWithoutSaving() {

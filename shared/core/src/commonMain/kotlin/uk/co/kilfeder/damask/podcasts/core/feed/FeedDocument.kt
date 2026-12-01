@@ -16,6 +16,8 @@ data class FeedEpisode(
      * `description`, else `itunes:summary`. Capped at [FeedParser.MAX_NOTES_CHARS].
      */
     val notesHtml: String? = null,
+    /** A video version to stream (`podcast:alternateEnclosure`, see [VideoEnclosures]); null = audio only. */
+    val videoUrl: String? = null,
 )
 
 /** A parsed RSS podcast feed: just what the app stores (spec › Data model, local-only tables). */

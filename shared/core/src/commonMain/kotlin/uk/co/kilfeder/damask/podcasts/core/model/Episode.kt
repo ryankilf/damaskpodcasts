@@ -73,6 +73,8 @@ data class Episode(
     val title: String = "",
     /** The episode's artwork, falling back to the show's. */
     val imageUrl: String? = null,
+    /** It has a video version to watch (display only: the rules never read it). */
+    val hasVideo: Boolean = false,
 ) {
     /** duration(episode): the player's value when known, otherwise the feed's, otherwise unknown. */
     val durationMs: Long? get() = playerDurationMs ?: feedDurationMs

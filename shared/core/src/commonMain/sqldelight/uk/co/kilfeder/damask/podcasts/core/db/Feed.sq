@@ -28,6 +28,7 @@ CREATE TABLE episode (
   duration_ms    INTEGER,                -- feed value; episode_meta holds the player's
   download_path  TEXT,                   -- per device, never synced
   notes_html     TEXT,                   -- show notes as the feed wrote them; read only by the episode page
+  video_url      TEXT,                   -- podcast:alternateEnclosure video, streamed only; null = audio only
   PRIMARY KEY (show_id, guid)
 );
 
@@ -46,19 +47,20 @@ VALUES (:show_id, :position, :apple_category, :apple_subcategory);
 
 -- Feed refresh: keeps the local download path, refreshes everything else.
 upsertEpisode:
-INSERT INTO episode (show_id, guid, title, published_at, enclosure_url, image_url, duration_ms, download_path, notes_html)
-VALUES (:show_id, :guid, :title, :published_at, :enclosure_url, :image_url, :duration_ms, NULL, :notes_html)
+INSERT INTO episode (show_id, guid, title, published_at, enclosure_url, image_url, duration_ms, download_path, notes_html, video_url)
+VALUES (:show_id, :guid, :title, :published_at, :enclosure_url, :image_url, :duration_ms, NULL, :notes_html, :video_url)
 ON CONFLICT (show_id, guid) DO UPDATE SET
   title = excluded.title,
   published_at = excluded.published_at,
   enclosure_url = excluded.enclosure_url,
   image_url = excluded.image_url,
   duration_ms = excluded.duration_ms,
-  notes_html = excluded.notes_html;
+  notes_html = excluded.notes_html,
+  video_url = excluded.video_url;
 
 -- Playback: where to get the audio (a downloaded file wins over the feed's address).
 selectMedia:
-SELECT enclosure_url, download_path FROM episode WHERE show_id = :show_id AND guid = :guid;
+SELECT enclosure_url, download_path, video_url FROM episode WHERE show_id = :show_id AND guid = :guid;
 
 -- The episode page: its show notes (kept out of the library snapshot, which never needs them).
 selectNotes:

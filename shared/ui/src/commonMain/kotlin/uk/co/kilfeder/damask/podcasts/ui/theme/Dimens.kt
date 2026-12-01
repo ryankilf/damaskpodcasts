@@ -154,6 +154,9 @@ object Sizes {
     /** Now Playing shorter than this (a phone on its side) puts the artwork beside the controls. */
     val PlayerStackMinHeight = 420.dp
 
+    /** The small video badge after an episode row's length. */
+    val RowVideoBadge = 14.dp
+
     /** The list pane on wide layouts (TabletHome, TabletGenres artboards), and a pane's heading. */
     val ListPaneWidth = 440.dp
 

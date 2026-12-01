@@ -15,6 +15,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import uk.co.kilfeder.damask.podcasts.ui.components.LocalVideoSurface
+import uk.co.kilfeder.damask.podcasts.ui.components.VideoSurface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.ui.components.LocalShowMessage
@@ -58,6 +61,7 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTheme
 /**
  * The whole app. Each platform entry point creates one [AppGraph] and passes it here. [onReady]
  * fires once the first real frame is ready (Android holds its splash screen until then).
+ * [videoSurface] is the platform's video picture, where it can show video podcasts.
  */
 @OptIn(ExperimentalCoilApi::class)
 @Composable
@@ -65,6 +69,7 @@ fun App(
     graph: AppGraph,
     modifier: Modifier = Modifier,
     onReady: () -> Unit = {},
+    videoSurface: VideoSurface? = null,
     viewModel: AppViewModel = viewModel { graph.appViewModel() },
 ) {
     setSingletonImageLoaderFactory { context ->
@@ -88,6 +93,7 @@ fun App(
         ThemeMode.AUTOMATIC -> isSystemInDarkTheme()
     }
     DamaskTheme(darkTheme = dark, useWallpaperColours = state.useWallpaperColours) {
+        CompositionLocalProvider(LocalVideoSurface provides videoSurface) {
         Surface(modifier.fillMaxSize()) {
             val ready by rememberUpdatedState(onReady)
             // The platform splash (Android) waits for this: the first frame with the app's state.
@@ -112,6 +118,7 @@ fun App(
                     ),
                 )
             }
+        }
         }
     }
 }

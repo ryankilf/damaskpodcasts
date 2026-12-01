@@ -68,6 +68,10 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 `migrations/8.sqm` drops `show_feed_url_norm`: no query on the device looks shows up by it. The column stays for the sync server, which spots duplicate shows by it.
 
+## Schema 10: video versions
+
+`migrations/9.sqm` adds `episode.video_url`: an episode's video version from `podcast:alternateEnclosure` (playback.md › Video). Feed cache only, never synced; null for audio-only episodes.
+
 ## Changing the schema
 
 1. Edit the `.sq` files.

@@ -34,6 +34,8 @@ data class EpisodeRowUi(
     val progress: Float?,
     /** Played and not being re-listened: shown dimmed, with a replay button. */
     val played: Boolean = false,
+    /** It has a video version: a small badge by its length. */
+    val hasVideo: Boolean = false,
 )
 
 internal fun EpisodeId.toKey() = EpisodeKey(ShowId(showId), guid)
@@ -60,6 +62,7 @@ internal fun Episode.toRow(library: Library, rotation: Rotation, nowMs: Long): E
         length = Formats.length(total, position),
         progress = fraction(position, total),
         played = isPlayed && !inProgress,
+        hasVideo = hasVideo,
     )
 }
 

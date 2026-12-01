@@ -25,6 +25,10 @@ data class NowPlaying(
     val speed: Float,
     /** Plain English, when the episode couldn't play. */
     val error: String? = null,
+    /** It has a video version this device can show. */
+    val canWatch: Boolean = false,
+    /** Showing its video rather than playing its audio. */
+    val watching: Boolean = false,
 )
 
 /**
@@ -64,11 +68,6 @@ class PlaybackController internal constructor(
         if (now.isPlaying) engine.pause() else engine.play()
     }
 
-    /** Plays the loaded episode if it's paused ("Resume here" after casting stops). */
-    fun resume() {
-        if (state.value?.isPlaying == false) engine.play()
-    }
-
     fun seekTo(positionMs: Long) {
         if (state.value == null) return
         engine.seekTo(positionMs.coerceAtLeast(0))
@@ -91,6 +90,11 @@ class PlaybackController internal constructor(
 
     fun setSpeed(value: Float) = core.setSpeed(value)
 
+    /** Watch the loaded episode's video, or go back to its audio (leaving Now Playing does). */
+    fun watch(video: Boolean) {
+        scope.launch { core.locked { setWatching(video) } }
+    }
+
     /**
      * The car's Next: the next episode in this context, as autoplay would choose it. The current
      * one isn't finished: it keeps its position and stays In Progress.
@@ -107,7 +111,7 @@ class PlaybackController internal constructor(
 
     /** Marking the playing episode played stops it without saving a position over the mark. */
     fun onMarkedPlayed(id: EpisodeId) {
-        scope.launch { core.locked { if (isCurrent(id.toKey())) stopWithoutSaving() } }
+        scope.launch { core.locked { if (session?.key == id.toKey()) stopWithoutSaving() } }
     }
 
     companion object {

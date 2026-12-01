@@ -18,8 +18,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Done
+import androidx.compose.material.icons.rounded.Videocam
+import uk.co.kilfeder.damask.podcasts.ui.resources.row_has_video
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
@@ -200,7 +203,7 @@ private fun MetaLine(row: EpisodeRowUi, modifier: Modifier = Modifier, played: B
     val time = row.length ?: row.published
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val first = if (played) stringResource(Res.string.row_played) else row.showTitle
-    Row(modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(Res.string.row_show_prefix, first),
             style = DamaskTextStyles.BodySmall,
@@ -210,6 +213,14 @@ private fun MetaLine(row: EpisodeRowUi, modifier: Modifier = Modifier, played: B
             modifier = Modifier.weight(1f, fill = false),
         )
         ExactValueText(value = time, style = DamaskTextStyles.Time, color = color)
+        if (row.hasVideo) {
+            Icon(
+                imageVector = Icons.Rounded.Videocam,
+                contentDescription = stringResource(Res.string.row_has_video),
+                tint = color,
+                modifier = Modifier.padding(start = Spacing.Space1).size(Sizes.RowVideoBadge),
+            )
+        }
     }
 }
 

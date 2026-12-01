@@ -5,7 +5,8 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.playback.Media3Engine
 import uk.co.kilfeder.damask.podcasts.presentation.app.create
 
-/** Holds the one [AppGraph] for the process. */
+/** Holds the one [AppGraph] for the process, and its player (the video picture draws from it). */
 class DamaskApplication : Application() {
-    val graph: AppGraph by lazy { AppGraph.create(this) { Media3Engine(this) } }
+    val engine: Media3Engine by lazy { Media3Engine(this) }
+    val graph: AppGraph by lazy { AppGraph.create(this) { engine } }
 }

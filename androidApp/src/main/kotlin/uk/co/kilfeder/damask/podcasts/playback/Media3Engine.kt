@@ -15,6 +15,9 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import uk.co.kilfeder.damask.podcasts.R
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import androidx.core.net.toUri
 import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioEngine
 import uk.co.kilfeder.damask.podcasts.presentation.playback.CastTarget
 import uk.co.kilfeder.damask.podcasts.presentation.playback.EngineEvent
@@ -43,12 +46,21 @@ class Media3Engine(private val context: Context) : AudioEngine {
     override val available = true
 
     private var controller: MediaController? = null
+    private val _player = MutableStateFlow<Player?>(null)
+
+    /** The session's player, once connected: what the video picture draws from. */
+    val player: StateFlow<Player?> = _player.asStateFlow()
+
+    /** The loaded episode, so [watch] can switch it between its audio and its video. */
+    private var current: MediaRequest? = null
     private val pending = mutableListOf<(MediaController) -> Unit>()
     private var emit: (EngineEvent) -> Unit = {}
     private var prepared = false
     private val castSessions = CastSessions(context)
 
     override val castTarget: StateFlow<CastTarget?> get() = castSessions.target
+
+    override val playsVideo = true
 
     override val positionMs: Long get() = controller?.currentPosition ?: 0
 
@@ -63,6 +75,7 @@ class Media3Engine(private val context: Context) : AudioEngine {
                 val connected = future.get()
                 connected.addListener(Events())
                 controller = connected
+                _player.value = connected
                 pending.forEach { it(connected) }
                 pending.clear()
             },
@@ -76,18 +89,8 @@ class Media3Engine(private val context: Context) : AudioEngine {
 
     override fun load(request: MediaRequest, playWhenReady: Boolean) {
         prepared = false
-        val metadata = MediaMetadata.Builder()
-            .setTitle(request.title)
-            .setArtist(request.showTitle)
-            .setArtworkUri(nowPlayingArtwork(context, request.mediaId))
-            // A Chromecast fetches the cover itself, from the web (CastMediaItems).
-            .setExtras(Bundle().apply { putString(WEB_ARTWORK_KEY, request.artworkUrl) })
-            .build()
-        val item = MediaItem.Builder()
-            .setMediaId(request.mediaId)
-            .setUri(AudioCache.uriOf(request.uri))
-            .setMediaMetadata(metadata)
-            .build()
+        current = request
+        val item = itemOf(request, video = false)
         withController {
             it.setMediaItem(item, request.startMs)
             it.setPlaybackSpeed(request.speed)
@@ -99,6 +102,35 @@ class Media3Engine(private val context: Context) : AudioEngine {
         }
     }
 
+    override fun watch(video: Boolean) = withController {
+        val request = current ?: return@withController
+        if (video && request.videoUri == null) return@withController
+        // Same episode, same place, playing or paused as it was; only the stream changes.
+        val position = it.currentPosition
+        val playing = it.playWhenReady
+        it.setMediaItem(itemOf(request, video), position)
+        it.prepare()
+        it.playWhenReady = playing
+    }
+
+    /** The episode as a media item: its audio, or ([video]) its video stream, never cached. */
+    private fun itemOf(request: MediaRequest, video: Boolean): MediaItem {
+        val metadata = MediaMetadata.Builder()
+            .setTitle(request.title)
+            .setArtist(request.showTitle)
+            .setArtworkUri(nowPlayingArtwork(context, request.mediaId))
+            // A Chromecast fetches the cover itself, from the web (CastMediaItems).
+            .setExtras(Bundle().apply { putString(WEB_ARTWORK_KEY, request.artworkUrl) })
+            .build()
+        val videoUri = request.videoUri?.takeIf { video }
+        return MediaItem.Builder()
+            .setMediaId(request.mediaId)
+            .setUri(videoUri?.toUri() ?: AudioCache.uriOf(request.uri))
+            .setMimeType(videoUri?.let(::videoMimeType))
+            .setMediaMetadata(metadata)
+            .build()
+    }
+
     override fun play() = withController { it.play() }
 
     override fun pause() = withController { it.pause() }
@@ -108,6 +140,7 @@ class Media3Engine(private val context: Context) : AudioEngine {
     override fun setSpeed(speed: Float) = withController { it.setPlaybackSpeed(speed) }
 
     override fun clear() = withController {
+        current = null
         it.stop()
         it.clearMediaItems()
     }

@@ -44,6 +44,7 @@ internal fun episodeRow(
     playedHlc: Long?,
     title: String,
     imageUrl: String?,
+    hasVideo: Boolean,
 ): Episode = Episode(
     key = EpisodeKey(ShowId(showId), guid),
     publishedAt = publishedAt,
@@ -52,6 +53,7 @@ internal fun episodeRow(
     isDownloaded = downloaded,
     title = title,
     imageUrl = imageUrl,
+    hasVideo = hasVideo,
     position = positionMs?.let { ms ->
         PositionState(
             positionMs = ms,

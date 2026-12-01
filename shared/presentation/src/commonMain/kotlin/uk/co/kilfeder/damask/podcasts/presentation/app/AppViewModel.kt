@@ -139,7 +139,8 @@ class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel
         when (message) {
             is AppMessage.Unsubscribed ->
                 viewModelScope.launch { graph.onDb { graph.shows.setSubscribed(ShowId(message.showId), true) } }
-            is AppMessage.CastStopped -> graph.playback.resume()
+            // "Resume here": playing the loaded episode carries on where it is.
+            is AppMessage.CastStopped -> graph.playback.state.value?.let { graph.playback.play(it.id, context = null) }
             is AppMessage.ShowsAdded -> Unit
         }
     }

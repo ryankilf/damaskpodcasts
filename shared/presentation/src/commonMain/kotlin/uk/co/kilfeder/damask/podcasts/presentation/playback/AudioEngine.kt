@@ -14,6 +14,8 @@ data class MediaRequest(
     val showTitle: String,
     val artworkUrl: String?,
     val speed: Float,
+    /** Its video version, streamed only when watching ([AudioEngine.watch]); null = audio only. */
+    val videoUri: String? = null,
 )
 
 /** A device the audio is going to instead of this one: a Chromecast, a speaker or a group. */
@@ -66,6 +68,9 @@ interface AudioEngine {
      */
     val castTarget: StateFlow<CastTarget?> get() = NotCasting
 
+    /** It can show video (Android). Where it can't, episodes with video play as audio only. */
+    val playsVideo: Boolean get() = false
+
     fun setListener(listener: (EngineEvent) -> Unit)
 
     /** Loads [request]. Must then report [EngineEvent.PlayingChanged], even if nothing changed. */
@@ -78,6 +83,12 @@ interface AudioEngine {
     fun seekTo(positionMs: Long)
 
     fun setSpeed(speed: Float)
+
+    /**
+     * Switches the loaded episode to its video stream ([MediaRequest.videoUri]) or back to its
+     * audio, at the same position, playing or paused as it was. Video is streamed, never cached.
+     */
+    fun watch(video: Boolean) = Unit
 
     /** Stops and forgets the current media. */
     fun clear()

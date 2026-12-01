@@ -53,6 +53,7 @@ object FeedParser {
             imageUrl = child("image", Namespace.ITUNES)?.attr("href"),
             durationMs = childText("duration", Namespace.ITUNES)?.let(ItunesDuration::parseMs),
             notesHtml = notes(),
+            videoUrl = VideoEnclosures.pick(children("alternateEnclosure", Namespace.PODCAST)),
         )
     }
 

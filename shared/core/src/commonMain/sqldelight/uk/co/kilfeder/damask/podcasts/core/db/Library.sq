@@ -19,7 +19,8 @@ SELECT
   pl.played_by,
   pl.hlc AS played_hlc,
   e.title,
-  COALESCE(e.image_url, sf.image_url) AS image_url
+  COALESCE(e.image_url, sf.image_url) AS image_url,
+  e.video_url IS NOT NULL AS has_video
 FROM episode e
 LEFT JOIN show_feed sf ON sf.show_id = e.show_id
 LEFT JOIN episode_meta m ON m.show_id = e.show_id AND m.guid = e.guid
@@ -41,7 +42,8 @@ SELECT
   pl.played_by,
   pl.hlc,
   m.title,
-  sf.image_url
+  sf.image_url,
+  0
 FROM episode_meta m
 LEFT JOIN show_feed sf ON sf.show_id = m.show_id
 LEFT JOIN episode_position p ON p.show_id = m.show_id AND p.guid = m.guid
@@ -65,7 +67,8 @@ SELECT
   pl.played_by,
   pl.hlc AS played_hlc,
   e.title,
-  COALESCE(e.image_url, sf.image_url) AS image_url
+  COALESCE(e.image_url, sf.image_url) AS image_url,
+  e.video_url IS NOT NULL AS has_video
 FROM episode e
 LEFT JOIN show_feed sf ON sf.show_id = e.show_id
 LEFT JOIN episode_meta m ON m.show_id = e.show_id AND m.guid = e.guid

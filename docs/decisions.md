@@ -294,3 +294,7 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 ## The artwork's glow runs up under the app bar (1 Dec)
 
 - **The glow stopped in a hard line under the app bar**: the single pane was clipped to its bounds (for the import covers), so a glow spilling upwards was cut off. It's now clipped at its sides only (`SidesOnly` in `Panes.kt`), which is all the covers need, and the glow fades out over the bar. The user's idea was a transparent bar; the pane is drawn after the bar, so not clipping it gives the same result without changing the bar.
+
+## Video podcasts (1 Dec)
+
+- **Supported on Android, through `podcast:alternateEnclosure`**: the open, in-the-feed way for a show to offer video that any app can play, and the alternative to video podcasts living only on YouTube (the user's reasoning). The user's calls: **audio first with a Watch button** (not video whenever it's there, nor a setting), **streamed only, never downloaded**, and **a badge on rows** with video. Video takes the artwork's slot (which `PlayerLayout` keeps as one place) and switches back to audio when it leaves the screen or the app goes to the background, so it never streams unseen. HLS is preferred over MP4; video bypasses the audio cache. Desktop (FFmpeg frames into Compose, A/V sync) and iOS (AVPlayer) come later, if at all.

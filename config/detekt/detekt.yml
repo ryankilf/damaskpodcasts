@@ -79,7 +79,9 @@ Compose:
     active: true
     # LocalShowMessage: the app's snackbar, so rememberSafeIntent() can say "no app for that"
     # from anywhere without threading a callback through every screen.
-    allowedCompositionLocals: ['LocalShowMessage']
+    # LocalVideoSurface: the platform's video picture (Android's player), set once by App, so the
+    # episode screen can show video without threading it through every pane.
+    allowedCompositionLocals: ['LocalShowMessage', 'LocalVideoSurface']
   CompositionLocalNaming:
     active: true
   ContentEmitterReturningValues:

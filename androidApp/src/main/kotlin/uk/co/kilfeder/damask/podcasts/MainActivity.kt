@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import uk.co.kilfeder.damask.podcasts.ui.App
+import uk.co.kilfeder.damask.podcasts.playback.PlayerVideo
 
 /** The splash exit (design hand-off › Splash): the icon shrinks to 90% and fades as Home shows. */
 private const val SPLASH_EXIT_MS = 200L
@@ -32,8 +33,23 @@ class MainActivity : ComponentActivity() {
                 ?.start()
             splash.animate().alpha(0f).setDuration(SPLASH_EXIT_MS).withEndAction { splash.remove() }.start()
         }
-        val graph = (application as DamaskApplication).graph
-        setContent { App(graph, onReady = { ready = true }) }
+        val app = application as DamaskApplication
+        val graph = app.graph
+        setContent {
+            App(
+                graph = graph,
+                onReady = { ready = true },
+                videoSurface = { modifier ->
+                    PlayerVideo(app.engine, onLeave = { graph.playback.watch(false) }, modifier)
+                },
+            )
+        }
+    }
+
+    /** Leaving the app (or the screen going off) goes back to audio: video never streams unseen. */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) (application as DamaskApplication).graph.playback.watch(false)
     }
 
     /** Keeps the splash up until [ready], never for the network (Home draws from the database). */

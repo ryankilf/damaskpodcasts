@@ -17,6 +17,9 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.session)
     implementation(libs.media3.cast)
+    // Video podcasts (podcast:alternateEnclosure): HLS streams, and the picture in Compose.
+    implementation(libs.media3.hls)
+    implementation(libs.media3.uiCompose)
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)

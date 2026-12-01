@@ -38,6 +38,7 @@ internal data class PlaybackPlan(
                     showTitle = show?.title.orEmpty(),
                     artworkUrl = episode.imageUrl,
                     speed = speed,
+                    videoUri = media.videoUrl,
                 ),
                 context = requested ?: episode.position?.context ?: PlayContext.None,
                 categoryId = show?.let(library::effectiveCategory),

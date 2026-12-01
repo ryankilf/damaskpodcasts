@@ -88,6 +88,7 @@ class FeedRepository(
                 image_url = episode.imageUrl,
                 duration_ms = episode.durationMs,
                 notes_html = episode.notesHtml,
+                video_url = episode.videoUrl,
             )
         }
         prune(id, ShowType.fromItunesType(doc.itunesType))

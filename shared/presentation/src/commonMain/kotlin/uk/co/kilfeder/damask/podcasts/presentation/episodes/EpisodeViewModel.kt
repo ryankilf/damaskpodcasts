@@ -60,6 +60,10 @@ data class EpisodeUiState(
     /** The first line of the notes, for the peek under the controls. */
     val notesPreview: String? = null,
     val links: List<NotesLink> = emptyList(),
+    /** Loaded, with a video version this device can show: the Watch button. */
+    val canWatch: Boolean = false,
+    /** Showing the video, in the artwork's place. */
+    val watching: Boolean = false,
 )
 
 class EpisodeViewModel internal constructor(
@@ -100,17 +104,13 @@ class EpisodeViewModel internal constructor(
         graph.playback.setSpeed(next)
     }
 
-    fun onMarkPlayed() {
-        viewModelScope.launch { graph.markPlayed(id) }
+    /** The Played tick: marks played, or unplayed (which also resets the position, per the spec). */
+    fun onPlayedChange(played: Boolean) {
+        viewModelScope.launch { if (played) graph.markPlayed(id) else graph.markUnplayed(id) }
     }
 
-    /** Also resets the position, per the spec. */
-    fun onMarkUnplayed() {
-        viewModelScope.launch { graph.markUnplayed(id) }
-    }
-
-    /** The Played tick: marks played or unplayed. */
-    fun onPlayedChange(played: Boolean) = if (played) onMarkPlayed() else onMarkUnplayed()
+    /** Watch this episode's video, or back to audio. Only while it's the one loaded. */
+    fun onWatchChange(video: Boolean) = whenCurrent { graph.playback.watch(video) }
 
     private fun stateFor(
         episode: Episode,
@@ -147,6 +147,8 @@ class EpisodeViewModel internal constructor(
             error = now.error,
             position = position(now.positionMs, now.durationMs),
             speed = speedLabel(now.speed),
+            canWatch = now.canWatch,
+            watching = now.watching,
         )
     }
 
