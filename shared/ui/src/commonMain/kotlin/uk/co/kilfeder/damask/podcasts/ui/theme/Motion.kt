@@ -37,4 +37,7 @@ object Motion {
 
     /** How far away the flip is seen from, in multiples of the screen density: less makes it bulge. */
     const val PICTURE_FLIP_CAMERA_DISTANCE = 12f
+
+    /** How long a video's controls stay after a tap (or after watching starts) before fading. */
+    const val VIDEO_CONTROLS_SHOWN_MS = 3_000L
 }

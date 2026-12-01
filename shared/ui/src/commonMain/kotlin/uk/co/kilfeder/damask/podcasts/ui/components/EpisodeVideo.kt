@@ -25,3 +25,7 @@ internal fun EpisodeVideo(modifier: Modifier = Modifier) {
     // Material's scrim is black in every scheme: letterboxing, as video players show it.
     Box(modifier.background(MaterialTheme.colorScheme.scrim)) { surface(Modifier.fillMaxSize()) }
 }
+
+/** While shown, the window goes edge to edge with the system bars hidden (a swipe brings them back). */
+@Composable
+internal expect fun ImmersiveWindow()

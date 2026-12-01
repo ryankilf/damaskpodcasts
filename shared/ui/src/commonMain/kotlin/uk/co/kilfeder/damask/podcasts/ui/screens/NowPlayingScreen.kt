@@ -9,12 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.graphics.graphicsLayer
-import uk.co.kilfeder.damask.podcasts.ui.theme.Motion
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,7 +61,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeUiState
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 import uk.co.kilfeder.damask.podcasts.ui.components.AmbientGlow
-import uk.co.kilfeder.damask.podcasts.ui.components.EpisodeVideo
 import uk.co.kilfeder.damask.podcasts.ui.components.Artwork
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreChip
 import uk.co.kilfeder.damask.podcasts.ui.components.PlayButton
@@ -127,10 +120,7 @@ internal fun NowPlayingScreen(
                 // Short: the show notes view, its compact header over the notes, fits where the player
                 // can't. On its side while watching, the video fills the screen, with its toggle.
                 PlayerLayout.LANDSCAPE -> if (state.watching) {
-                    Box(Modifier.fillMaxSize()) {
-                        EpisodeVideo(Modifier.fillMaxSize())
-                        WatchCorner(state, controls)
-                    }
+                    PicturePanel(state, controls, Modifier.fillMaxSize())
                 } else {
                     ShowNotesContent(state, episode, controls, onClose = null)
                 }
@@ -175,19 +165,13 @@ private fun Player(
 ) {
     Column(modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).padding(horizontal = Spacing.Space6)) {
-            // While watching, the video takes the artwork's place. The watch toggle sits on the
-            // panel's top corner either way, in the same spot, and never takes space from the picture.
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                PictureFlip(
-                    showBack = state.watching,
-                    front = { PlayerArtwork(episode.artworkUrl, episode.fallback, Modifier.fillMaxSize()) },
-                    back = {
-                        val frame = Modifier.fillMaxSize().padding(top = Spacing.Space2)
-                        EpisodeVideo(frame.clip(MaterialTheme.shapes.medium))
-                    },
-                )
-                WatchCorner(state, controls, Modifier.padding(top = Spacing.Space2))
-            }
+            // While watching, the video takes the artwork's place (PicturePanel).
+            PicturePanel(
+                state = state,
+                controls = controls,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                cover = { PlayerArtwork(episode.artworkUrl, episode.fallback, Modifier.fillMaxSize()) },
+            )
             Details(state, episode, links, Modifier.padding(top = Spacing.Space6))
             state.position?.let {
                 PositionBar(
@@ -317,48 +301,5 @@ private fun NotesPeek(preview: String?, onOpen: () -> Unit, modifier: Modifier =
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-/** The watch toggle on the panel's top corner, fading in once the episode can be watched. */
-@Composable
-private fun BoxScope.WatchCorner(state: EpisodeUiState, controls: PlayerActions, modifier: Modifier = Modifier) {
-    WatchToggle(
-        visible = state.canWatch,
-        watching = state.watching,
-        onWatchChange = controls.onWatchChange,
-        modifier = modifier.align(Alignment.TopEnd).padding(Spacing.Space2),
-    )
-}
-
-/**
- * The cover turning over, like a card, to show the video on its back ([showBack]), and back again.
- * Past halfway the other side shows, itself turned so it doesn't read mirrored.
- */
-@Composable
-private fun PictureFlip(
-    showBack: Boolean,
-    front: @Composable () -> Unit,
-    back: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val turn by animateFloatAsState(
-        targetValue = if (showBack) Motion.PICTURE_FLIP_DEGREES else 0f,
-        animationSpec = tween(Motion.PICTURE_FLIP_MS, easing = FastOutSlowInEasing),
-    )
-    val backShowing = turn > Motion.PICTURE_FLIP_HALFWAY
-    Box(
-        modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                rotationY = turn
-                cameraDistance = Motion.PICTURE_FLIP_CAMERA_DISTANCE * density
-            },
-    ) {
-        if (backShowing) {
-            Box(Modifier.fillMaxSize().graphicsLayer { rotationY = Motion.PICTURE_FLIP_DEGREES }) { back() }
-        } else {
-            front()
-        }
     }
 }
