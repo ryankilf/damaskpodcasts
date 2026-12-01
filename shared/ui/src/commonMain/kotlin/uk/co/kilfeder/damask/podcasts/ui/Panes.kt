@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppUiState
@@ -175,9 +178,10 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
 @Composable
 private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions, modifier: Modifier = Modifier) {
     val top = state.nav.top
-    // Clipped at the content area's edges: what moves sideways (import's covers) can cross a
-    // narrower, centred screen but never the navigation rail.
-    Box(contentAlignment = Alignment.TopCenter, modifier = modifier.clipToBounds()) {
+    // Clipped at the content area's sides: what moves sideways (import's covers) can cross a
+    // narrower, centred screen but never the navigation rail. Not top and bottom, so the artwork's
+    // glow on Now Playing fades out over the app bar instead of stopping in a hard line.
+    Box(contentAlignment = Alignment.TopCenter, modifier = modifier.clip(SidesOnly)) {
         val readable = Modifier.widthIn(max = Sizes.MaxContentWidth).fillMaxSize()
         when (top) {
             is Destination.GenreQueue -> GenreQueueScreen(
@@ -275,4 +279,13 @@ internal fun EpisodeScreen(
         modifier = modifier,
         source = source,
     )
+}
+
+/** A clip at the left and right edges only: above and below, drawing carries on. */
+private object SidesOnly : Shape {
+    override fun createOutline(
+        size: androidx.compose.ui.geometry.Size,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        density: androidx.compose.ui.unit.Density,
+    ) = Outline.Rectangle(Rect(0f, -size.height, size.width, size.height * 2))
 }

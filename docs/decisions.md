@@ -290,3 +290,7 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 ## Open-source licences screen (1 Dec)
 
 - **Settings › About › Open-source licences**, a plain list (name, version · licence; tap to open the licence). It "just has to exist" (the user). The list is Licensee's `artifacts.json`, which the build already produces and checks: bundled as an Android asset, copied into desktop resources, parsed in presentation (`parseLicences`). Rejected: Google's oss-licenses plugin (Android only, another Play services artifact, its own activity) and AboutLibraries (a second source of truth beside Licensee, and another plugin). iOS shows an empty state until there's an iOS app to bundle it into.
+
+## The artwork's glow runs up under the app bar (1 Dec)
+
+- **The glow stopped in a hard line under the app bar**: the single pane was clipped to its bounds (for the import covers), so a glow spilling upwards was cut off. It's now clipped at its sides only (`SidesOnly` in `Panes.kt`), which is all the covers need, and the glow fades out over the bar. The user's idea was a transparent bar; the pane is drawn after the bar, so not clipping it gives the same result without changing the bar.
