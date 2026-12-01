@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -118,10 +119,13 @@ internal fun NowPlayingScreen(
                     Player(state, episode, links, controls, onOpenNotes = null, Modifier.weight(1f))
                     NotesSheet(state, onClose = null, modifier = Modifier.weight(1f).padding(top = Spacing.Space4))
                 }
-                // Short: the show notes view, its compact header over the notes, fits where the player can't.
-                // On its side while watching, the video fills the screen; else the show notes view.
+                // Short: the show notes view, its compact header over the notes, fits where the player
+                // can't. On its side while watching, the video fills the screen, with its toggle.
                 PlayerLayout.LANDSCAPE -> if (state.watching) {
-                    EpisodeVideo(Modifier.fillMaxSize())
+                    Box(Modifier.fillMaxSize()) {
+                        EpisodeVideo(Modifier.fillMaxSize())
+                        WatchCorner(state, controls)
+                    }
                 } else {
                     ShowNotesContent(state, episode, controls, onClose = null)
                 }
@@ -166,20 +170,18 @@ private fun Player(
 ) {
     Column(modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).padding(horizontal = Spacing.Space6)) {
-            // While watching, the video takes the artwork's place.
+            // While watching, the video takes the artwork's place. The watch toggle sits on its
+            // top corner either way, so it never takes space from the picture.
             if (state.watching) {
-                EpisodeVideo(
-                    Modifier.weight(1f).fillMaxWidth().padding(top = Spacing.Space2).clip(MaterialTheme.shapes.medium),
-                )
+                val frame = Modifier.weight(1f).fillMaxWidth().padding(top = Spacing.Space2)
+                Box(frame.clip(MaterialTheme.shapes.medium)) {
+                    EpisodeVideo(Modifier.fillMaxSize())
+                    WatchCorner(state, controls)
+                }
             } else {
-                PlayerArtwork(episode.artworkUrl, episode.fallback, Modifier.weight(1f).fillMaxWidth())
-            }
-            if (state.canWatch) {
-                WatchToggle(
-                    watching = state.watching,
-                    onWatchChange = controls.onWatchChange,
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.Space2),
-                )
+                PlayerArtwork(episode.artworkUrl, episode.fallback, Modifier.weight(1f).fillMaxWidth()) {
+                    WatchCorner(state, controls)
+                }
             }
             Details(state, episode, links, Modifier.padding(top = Spacing.Space6))
             state.position?.let {
@@ -215,7 +217,12 @@ private fun Player(
  * the artwork (still square) instead of squashing it. Too small to make out, it's left out.
  */
 @Composable
-private fun PlayerArtwork(url: String?, fallback: ArtworkFallback, modifier: Modifier = Modifier) {
+private fun PlayerArtwork(
+    url: String?,
+    fallback: ArtworkFallback,
+    modifier: Modifier = Modifier,
+    overlay: @Composable BoxScope.() -> Unit = {},
+) {
     BoxWithConstraints(contentAlignment = Alignment.Center, modifier = modifier) {
         val glow = Sizes.AmbientGlowInset * 2
         // The glow's margin comes off the width: leaving it out made the artwork wider than its
@@ -224,6 +231,7 @@ private fun PlayerArtwork(url: String?, fallback: ArtworkFallback, modifier: Mod
         if (side >= Sizes.NowPlayingArtworkMin) {
             AmbientGlow(artworkUrl = url, shape = MaterialTheme.shapes.medium, Modifier.requiredSize(side + glow)) {
                 Artwork(url, fallback, size = side, shape = MaterialTheme.shapes.medium)
+                overlay()
             }
         }
     }
@@ -311,4 +319,15 @@ private fun NotesPeek(preview: String?, onOpen: () -> Unit, modifier: Modifier =
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+/** The watch toggle on the picture's top corner, fading in once the episode can be watched. */
+@Composable
+private fun BoxScope.WatchCorner(state: EpisodeUiState, controls: PlayerActions) {
+    WatchToggle(
+        visible = state.canWatch,
+        watching = state.watching,
+        onWatchChange = controls.onWatchChange,
+        modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.Space2),
+    )
 }

@@ -187,9 +187,7 @@
     <string name="settings_group_library">Library</string>
     <string name="settings_group_search">Search</string>
     <string name="settings_group_about">About</string>
-    <string name="watch_video">Watch</string>
     <string name="watch_video_label">Watch the video</string>
-    <string name="listen_audio">Listen</string>
     <string name="listen_audio_label">Back to audio only</string>
     <string name="row_has_video">Has video</string>
     <string name="licences_title">Open-source licences</string>
