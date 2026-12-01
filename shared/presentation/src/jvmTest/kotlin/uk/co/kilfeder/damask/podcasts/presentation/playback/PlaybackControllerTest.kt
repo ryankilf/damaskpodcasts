@@ -152,6 +152,14 @@ class PlaybackControllerTest {
     }
 
     @Test
+    fun watchingAnEpisodeThatIsntPlayingStartsItOnItsVideo() = runBlocking {
+        seed()
+        playback.play(EpisodeId("pol", "p1"), PlayContext.None, watch = true)
+        awaitThat("playing, watching") { playback.state.value?.let { it.isPlaying && it.watching } == true }
+        assertEquals(listOf(true), engine.watches)
+    }
+
+    @Test
     fun anAudioOnlyEpisodeCantBeWatched() = runBlocking {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.None)

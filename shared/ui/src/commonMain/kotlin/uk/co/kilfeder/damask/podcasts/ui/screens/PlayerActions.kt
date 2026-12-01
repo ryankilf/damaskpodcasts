@@ -67,7 +67,7 @@ internal fun playerActions(viewModel: EpisodeViewModel, source: PlaySource? = nu
     onCycleSpeed = viewModel::onCycleSpeed,
     onSeek = viewModel::onSeek,
     onPlayedChange = viewModel::onPlayedChange,
-    onWatchChange = viewModel::onWatchChange,
+    onWatchChange = { viewModel.onWatchChange(it, source) },
 )
 
 /**

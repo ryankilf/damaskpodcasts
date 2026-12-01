@@ -60,7 +60,7 @@ data class EpisodeUiState(
     /** The first line of the notes, for the peek under the controls. */
     val notesPreview: String? = null,
     val links: List<NotesLink> = emptyList(),
-    /** Loaded, with a video version this device can show: the Watch button. */
+    /** It has a video version this device can show: the watch toggle (pressing it plays it). */
     val canWatch: Boolean = false,
     /** Showing the video, in the artwork's place. */
     val watching: Boolean = false,
@@ -109,8 +109,17 @@ class EpisodeViewModel internal constructor(
         viewModelScope.launch { if (played) graph.markPlayed(id) else graph.markUnplayed(id) }
     }
 
-    /** Watch this episode's video, or back to audio. Only while it's the one loaded. */
-    fun onWatchChange(video: Boolean) = whenCurrent { graph.playback.watch(video) }
+    /**
+     * Watch this episode's video, or back to audio. If it isn't the one playing, watching starts it
+     * (from [source], like play), straight onto its video.
+     */
+    fun onWatchChange(video: Boolean, source: PlaySource? = null) {
+        val current = graph.playback.state.value?.id == id
+        when {
+            current -> graph.playback.watch(video)
+            video -> graph.playback.play(id, source?.toContext(), watch = true)
+        }
+    }
 
     private fun stateFor(
         episode: Episode,
@@ -130,6 +139,7 @@ class EpisodeViewModel internal constructor(
             notes = notes,
             notesPreview = notes.firstOrNull()?.spans?.joinToString("") { it.text }?.lineSequence()?.firstOrNull(),
             links = ShowNotes.links(notes),
+            canWatch = episode.hasVideo && graph.playback.playsVideo,
         )
     }
 

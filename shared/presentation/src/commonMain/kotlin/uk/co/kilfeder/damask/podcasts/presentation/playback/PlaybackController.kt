@@ -53,14 +53,23 @@ class PlaybackController internal constructor(
     /** false where the platform has no engine yet: controls show disabled. */
     val available: Boolean get() = engine.available
 
+    /** The platform can show an episode's video (Android). */
+    val playsVideo: Boolean get() = engine.playsVideo
+
     /**
      * Plays [id]: resumes it if it's already loaded, otherwise stops the current episode (which
      * stays In Progress at its position) and starts this one. [context] null = the context saved
-     * with the episode (resuming from In Progress), else [PlayContext.None].
+     * with the episode (resuming from In Progress), else [PlayContext.None]. [watch] starts it on
+     * its video (the watch toggle pressed before playing).
      */
-    fun play(id: EpisodeId, context: PlayContext?) {
+    fun play(id: EpisodeId, context: PlayContext?, watch: Boolean = false) {
         if (!engine.available) return
-        scope.launch { core.locked { start(id.toKey(), context) } }
+        scope.launch {
+            core.locked {
+                start(id.toKey(), context)
+                if (watch) setWatching(true)
+            }
+        }
     }
 
     fun togglePlayPause() {
