@@ -41,6 +41,14 @@ dependencies {
     testImplementation(libs.kotlin.test)
 }
 
+// The open-source licences screen reads Licensee's report of what this app ships, from resources.
+val copyLicences = tasks.register<Copy>("copyLicences") {
+    from(tasks.named("licensee")) { include("artifacts.json") }
+    rename { "licences.json" }
+    into(layout.buildDirectory.dir("generated/licences"))
+}
+sourceSets.main { resources.srcDir(copyLicences) }
+
 // Development runs log every HTTP request (see HttpClients.logRequests); packaged apps don't.
 tasks.withType<JavaExec>().configureEach {
     if (name == "run") systemProperty("damask.httpLog", "true")

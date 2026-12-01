@@ -33,6 +33,7 @@ import uk.co.kilfeder.damask.podcasts.ui.screens.NowPlayingScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.PlayedScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.DiscoverScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.SettingsScreen
+import uk.co.kilfeder.damask.podcasts.ui.screens.LicencesScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.ShowPageActions
 import uk.co.kilfeder.damask.podcasts.ui.screens.ShowScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.ShowsScreen
@@ -201,8 +202,13 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
             Destination.InProgress ->
                 InProgressScreen(graph, actions.onOpenEpisode, actions.rowPlayer, modifier = readable)
             is Destination.ShowNotes -> ShowNotesScreen(graph, top.id, onClose = actions.onBack, modifier = readable)
-            Destination.Settings ->
-                SettingsScreen(graph, onImport = { actions.onNavigate(Destination.Import) }, modifier = readable)
+            Destination.Settings -> SettingsScreen(
+                graph = graph,
+                onImport = { actions.onNavigate(Destination.Import) },
+                onLicences = { actions.onNavigate(Destination.Licences) },
+                modifier = readable,
+            )
+            Destination.Licences -> LicencesScreen(graph, modifier = readable)
             Destination.Import -> ImportScreen(graph, onFinish = actions.onImportFinish, modifier = readable)
             Destination.ManageGenres -> ManageGenresScreen(graph, modifier = readable)
             Destination.AddFeed -> AddFeedScreen(

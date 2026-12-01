@@ -26,6 +26,9 @@ sealed interface Destination {
 
     data object Settings : Destination
 
+    /** Open-source licences, from Settings. */
+    data object Licences : Destination
+
     /** Recolour, rename, delete and add genres (from the Genres header). */
     data object ManageGenres : Destination
 

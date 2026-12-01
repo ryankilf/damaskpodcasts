@@ -186,6 +186,13 @@
     <string name="settings_group_appearance">Appearance</string>
     <string name="settings_group_library">Library</string>
     <string name="settings_group_search">Search</string>
+    <string name="settings_group_about">About</string>
+    <string name="licences_title">Open-source licences</string>
+    <string name="settings_licences_body">The libraries Damask is built with</string>
+    <string name="licences_intro">Damask is built with these open-source libraries. Tap one to read its licence.</string>
+    <string name="licences_open">Read the licence for %1$s</string>
+    <string name="licences_none_title">No licence list here</string>
+    <string name="licences_none_body">This build doesn’t include its list of libraries yet.</string>
     <string name="settings_import_body">From an OPML file exported by another app</string>
     <string name="settings_hide_explicit">Hide explicit</string>
     <string name="settings_hide_explicit_body">Hide shows and episodes marked as explicit.</string>

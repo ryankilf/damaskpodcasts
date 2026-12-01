@@ -286,3 +286,7 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 ## Phones on their side (1 Dec)
 
 - **In landscape a phone's player lost its controls**: about 360dp tall, the stacked player clipped the transport row, and wide phones (over 840dp) even got two panes with a tiny player card. Now a window under Material's compact height (480dp) is never expanded, and Now Playing under 420dp tall shows the show notes view instead: its compact header (cover, title, progress bar, compact controls) over the scrolling notes. The user's call, as a compromise: a purpose-built side-by-side player (cover beside the details) didn't fit either without a second scroll. The layout choice lives in one place (`playerLayout`, tested), so video can take the picture's slot later without nested conditions; in landscape, video would go full screen on a tap.
+
+## Open-source licences screen (1 Dec)
+
+- **Settings › About › Open-source licences**, a plain list (name, version · licence; tap to open the licence). It "just has to exist" (the user). The list is Licensee's `artifacts.json`, which the build already produces and checks: bundled as an Android asset, copied into desktop resources, parsed in presentation (`parseLicences`). Rejected: Google's oss-licenses plugin (Android only, another Play services artifact, its own activity) and AboutLibraries (a second source of truth beside Licensee, and another plugin). iOS shows an empty state until there's an iOS app to bundle it into.

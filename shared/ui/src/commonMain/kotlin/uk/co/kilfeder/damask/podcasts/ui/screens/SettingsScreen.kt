@@ -23,6 +23,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Info
+import uk.co.kilfeder.damask.podcasts.ui.resources.settings_group_about
+import uk.co.kilfeder.damask.podcasts.ui.resources.licences_title
+import uk.co.kilfeder.damask.podcasts.ui.resources.settings_licences_body
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Explicit
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -63,6 +67,7 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.supportsWallpaperColours
 internal fun SettingsScreen(
     graph: AppGraph,
     onImport: () -> Unit,
+    onLicences: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = viewModel { graph.settingsViewModel() },
 ) {
@@ -72,6 +77,7 @@ internal fun SettingsScreen(
         state = state,
         onHideExplicitChange = viewModel::onHideExplicitChanged,
         onImport = onImport,
+        onLicences = onLicences,
         onOpenTheme = { themeOpen = true },
         modifier = modifier,
     )
@@ -88,14 +94,15 @@ internal fun SettingsScreen(
 
 /**
  * Settings in groups (design hand-off › Settings): Appearance (Theme and colours, a sheet),
- * Library, Search; then the footer, pinned to the bottom while Settings fits on one screen.
- * Account (sync, subscription) and About (licences, version) join when those exist.
+ * Library, Search, About (open-source licences); then the footer, pinned to the bottom while
+ * Settings fits on one screen. Account (sync, subscription) joins when that exists.
  */
 @Composable
 private fun SettingsContent(
     state: SettingsUiState,
     onHideExplicitChange: (Boolean) -> Unit,
     onImport: () -> Unit,
+    onLicences: () -> Unit,
     onOpenTheme: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -126,6 +133,13 @@ private fun SettingsContent(
                     body = stringResource(Res.string.settings_hide_explicit_body),
                     checked = state.hideExplicit,
                     onCheckedChange = onHideExplicitChange,
+                )
+                GroupHeading(stringResource(Res.string.settings_group_about))
+                LinkRow(
+                    icon = Icons.Rounded.Info,
+                    title = stringResource(Res.string.licences_title),
+                    body = stringResource(Res.string.settings_licences_body),
+                    onClick = onLicences,
                 )
             }
             Footer()

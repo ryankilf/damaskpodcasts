@@ -458,6 +458,8 @@ Every library is under a permissive licence or the LGPL; nothing is GPL. The one
 | sqlite-jdbc | Apache 2.0 (SQLite: public domain) |  |
 | Google Cast SDK (`play-services-cast-framework` and the Play services it needs), Android only | Android SDK terms (closed source) | The one exception to the rule above, for Chromecast (decided 30 Nov). Allowed in Licensee artifact by artifact and version by version, so an upgrade is a reviewed change |
 
+**In the app.** Settings › About › Open-source licences lists every library the build ships, with its version and licence; tapping one opens its licence (or its source, where the POM gives no licence link). The list is Licensee's own report from the build, the same one `check` validates, so it can't drift from what ships: bundled as an Android asset (`bundleAndroidAsset`) and copied into the desktop app's resources. iOS shows "No licence list here" until its app exists. Decided 1 Dec: Licensee's report rather than Google's oss-licenses plugin, which is Android-only and adds another Play services artifact.
+
 **FFmpeg's LGPL obligations**
 
 - Ship it as separate dynamic libraries, as JavaCPP does by default.

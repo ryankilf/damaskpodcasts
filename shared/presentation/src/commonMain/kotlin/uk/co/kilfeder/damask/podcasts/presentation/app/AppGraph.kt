@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.app
 
+import uk.co.kilfeder.damask.podcasts.presentation.settings.LicencesViewModel
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import uk.co.kilfeder.damask.podcasts.presentation.genres.ManageGenresViewModel
@@ -78,6 +80,8 @@ class AppGraph internal constructor(
     internal val directory: AppleDirectory = AppleDirectory.create(),
     engineFactory: () -> AudioEngine = { NoAudioEngine },
     mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
+    /** Licensee's list of the libraries this build ships (JSON), or null where there's none. */
+    internal val licencesJson: () -> String? = { null },
 ) {
     internal val dbDispatcher = Dispatchers.IO.limitedParallelism(1)
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -168,6 +172,8 @@ class AppGraph internal constructor(
     fun discoverViewModel() = DiscoverViewModel(this)
 
     fun addFeedViewModel() = AddFeedViewModel(this)
+
+    fun licencesViewModel() = LicencesViewModel(this)
 
     /** Android Auto: what the car lists, what it can do, and its pictures. */
     val carLibrary: CarLibrary by lazy { CarLibrary(this) }

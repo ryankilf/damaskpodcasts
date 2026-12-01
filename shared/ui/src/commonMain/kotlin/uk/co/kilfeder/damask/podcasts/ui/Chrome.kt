@@ -43,6 +43,7 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.episode_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_in_progress
 import uk.co.kilfeder.damask.podcasts.ui.resources.import_screen_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.settings
+import uk.co.kilfeder.damask.podcasts.ui.resources.licences_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_notes
 import uk.co.kilfeder.damask.podcasts.ui.resources.tab_genres
 import uk.co.kilfeder.damask.podcasts.ui.resources.tab_home
@@ -145,6 +146,7 @@ internal fun TabRail(selected: Tab, onSelectTab: (Tab) -> Unit, onSettings: () -
 
 internal fun titleOf(state: AppUiState): StringResource = when (state.nav.top) {
     Destination.Settings -> Res.string.settings
+    Destination.Licences -> Res.string.licences_title
     Destination.ManageGenres -> Res.string.manage_genres
     Destination.Import -> Res.string.import_screen_title
     Destination.AddFeed -> Res.string.add_feed
