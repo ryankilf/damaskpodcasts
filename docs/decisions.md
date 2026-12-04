@@ -327,4 +327,7 @@ Settled in conversation with the user, then in the design brief ("Damask downloa
 - **"Download episodes…" is a button by the list's heading, not a menu item.** Home has no menu, and system genres have none either, so a menu item would have meant three different places. One component (`DownloadEpisodesButton`) in the same place on all three lists keeps it findable and the same everywhere.
 - **The mobile-data dialog and its snackbar live in the shell.** Whoever asked (the player or Download episodes), the question and the "We won't ask again" Undo are the same, so they're shown once, by the app, from `DownloadRequests`.
 - **Settings rows are shared.** Download settings uses Settings' own rows (`SettingRows.kt`) and a radio-button `ChoiceDialog` for its pickers.
+- **Android keeps downloads alive with a foreground service, not WorkManager.** The queue is shared Kotlin and already runs whenever the process does; all Android needs to add is "don't kill me while this runs". A data sync foreground service does exactly that with no new dependency. A periodic background sweep (WorkManager) can come later.
+- **"After playing" counts from the later of finishing and downloading.** Keeping an episode you'd finished weeks ago was undone at the very next sweep. Downloading or keeping one you've heard says you want it again, so it gets its full days from then.
+- **The banner sits above the list, not in it.** As the list's first item it appeared above the top when you went offline, because a list keeps its place when items arrive above it.
 

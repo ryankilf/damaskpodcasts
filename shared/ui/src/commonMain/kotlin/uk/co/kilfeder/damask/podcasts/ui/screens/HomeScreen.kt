@@ -1,12 +1,13 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.rememberLazyListState
 import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import androidx.compose.foundation.lazy.LazyListScope
 import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
 import uk.co.kilfeder.damask.podcasts.ui.components.tapOr
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadEpisodesButton
-import uk.co.kilfeder.damask.podcasts.ui.components.DownloadBannerBar
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadSelectionFrame
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_checked
@@ -168,40 +169,71 @@ private fun HomeContent(
             HomeEmpty(state.hasSubscriptions, state.lastChecked, onSearch, onImport, onRefresh, Modifier.fillMaxSize())
             return@Loadable
         }
-        val markPlayed = stringResource(Res.string.mark_played)
-        val selecting = state.selecting != null
         DownloadSelectionFrame(
             state.selecting,
             selection,
             Modifier.fillMaxSize(),
             subtitle = stringResource(Res.string.home_up_next),
+            banner = state.banner,
+            onManageDownloads = onManageDownloads,
         ) { listModifier ->
-            PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = listModifier) {
-                LazyColumn {
-                    item(key = "banner") { DownloadBannerBar(state.banner, onManageDownloads) }
-                    // While choosing downloads, only Up Next shows: it's the list being counted.
-                    if (!selecting) inProgressPanel(state.inProgress, onOpenEpisode, onSeeAllInProgress, rowPlayer)
-                    sectionHeader(
-                        key = "up-next",
-                        stringResourceKey = Res.string.home_up_next,
-                        action = selection.headingButton(state.canDownload, selecting),
-                    )
-                    if (state.upNext.isEmpty()) {
-                        item(key = "empty") { EmptyMessage(stringResource(Res.string.home_empty)) }
-                    }
-                    items(state.upNext, key = { "u-${it.id.key}" }) { row ->
-                        EpisodeRow(
-                            row = row,
-                            player = rowPlayer,
-                            source = PlaySource.UpNext,
-                            onClick = selection.tapOr(selecting, row.id) { onOpenEpisode(row.id, PlaySource.UpNext) },
-                            swipeLabel = markPlayed.takeIf { !selecting },
-                            onSwipe = { onDismissEpisode(row.id) },
-                        )
-                    }
-                    loadMore(state.canLoadMore, onLoadMore)
-                }
+            HomeList(
+                state = state,
+                onRefresh = onRefresh,
+                onDismissEpisode = onDismissEpisode,
+                onLoadMore = onLoadMore,
+                onOpenEpisode = onOpenEpisode,
+                onSeeAllInProgress = onSeeAllInProgress,
+                rowPlayer = rowPlayer,
+                selection = selection,
+                modifier = listModifier,
+            )
+        }
+    }
+}
+
+/** In Progress and Up Next, pulled to refresh; while choosing downloads, Up Next alone. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HomeList(
+    state: HomeUiState,
+    onRefresh: () -> Unit,
+    onDismissEpisode: (EpisodeId) -> Unit,
+    onLoadMore: () -> Unit,
+    onOpenEpisode: (EpisodeId, PlaySource) -> Unit,
+    onSeeAllInProgress: () -> Unit,
+    rowPlayer: RowPlayer,
+    selection: DownloadSelecting,
+    modifier: Modifier = Modifier,
+) {
+    val markPlayed = stringResource(Res.string.mark_played)
+    val selecting = state.selecting != null
+    val list = rememberLazyListState()
+    // Back from choosing downloads, In Progress returns above the top: show it again.
+    LaunchedEffect(selecting) { if (!selecting) list.scrollToItem(0) }
+    PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = modifier) {
+        LazyColumn(state = list) {
+            // While choosing downloads, only Up Next shows: it's the list being counted.
+            if (!selecting) inProgressPanel(state.inProgress, onOpenEpisode, onSeeAllInProgress, rowPlayer)
+            sectionHeader(
+                key = "up-next",
+                stringResourceKey = Res.string.home_up_next,
+                action = selection.headingButton(state.canDownload, selecting),
+            )
+            if (state.upNext.isEmpty()) {
+                item(key = "empty") { EmptyMessage(stringResource(Res.string.home_empty)) }
             }
+            items(state.upNext, key = { "u-${it.id.key}" }) { row ->
+                EpisodeRow(
+                    row = row,
+                    player = rowPlayer,
+                    source = PlaySource.UpNext,
+                    onClick = selection.tapOr(selecting, row.id) { onOpenEpisode(row.id, PlaySource.UpNext) },
+                    swipeLabel = markPlayed.takeIf { !selecting },
+                    onSwipe = { onDismissEpisode(row.id) },
+                )
+            }
+            loadMore(state.canLoadMore, onLoadMore)
         }
     }
 }

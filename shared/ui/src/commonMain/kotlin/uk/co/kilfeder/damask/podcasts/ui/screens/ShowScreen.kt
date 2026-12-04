@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
 import uk.co.kilfeder.damask.podcasts.ui.components.tapOr
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadEpisodesButton
-import uk.co.kilfeder.damask.podcasts.ui.components.DownloadBannerBar
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadSelectionFrame
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_episodes_loading
@@ -80,8 +79,8 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.shows_untitled
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 
-/** Items above the first episode: details, the button and description, the banner, the Episodes heading. */
-private const val ITEMS_BEFORE_EPISODES = 4
+/** Items above the first episode: details, the button and description, the Episodes heading. */
+private const val ITEMS_BEFORE_EPISODES = 3
 
 /**
  * A show's page (design hand-off › Show, ShowMenu): back and a ⋮ menu (Copy feed URL,
@@ -138,7 +137,14 @@ private fun ShowContent(
             if (show == null) {
                 ShowMissing(stringResource(Res.string.episode_gone_body))
             } else {
-                DownloadSelectionFrame(state.selecting, selection, Modifier.fillMaxSize(), subtitle = show.title) {
+                DownloadSelectionFrame(
+                    state.selecting,
+                    selection,
+                    Modifier.fillMaxSize(),
+                    subtitle = show.title,
+                    banner = state.banner,
+                    onManageDownloads = actions.onManageDownloads,
+                ) {
                     ShowList(
                         state = state,
                         show = show,
@@ -195,7 +201,7 @@ private fun ShowList(
             )
         }
         val download = selection.headingButton(state.canDownload && show.subscribed, selecting)
-        episodesHeading(state, actions, intents, download)
+        episodesHeading(state, intents, download)
         if (state.episodesLoading) {
             item(key = "loading") {
                 SkeletonRows(
@@ -224,14 +230,12 @@ private fun ShowList(
     }
 }
 
-/** The banner (always an item, so the count above the episodes stays put), then the heading. */
+/** The Episodes heading, with its order and Download episodes…. */
 private fun LazyListScope.episodesHeading(
     state: ShowUiState,
-    actions: ShowPageActions,
     intents: ShowIntents,
     download: (@Composable () -> Unit)?,
 ) {
-    item(key = "banner") { DownloadBannerBar(state.banner, actions.onManageDownloads) }
     item(key = "heading") {
         OrderedHeading(
             title = stringResource(Res.string.show_episodes_heading),

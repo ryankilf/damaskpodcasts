@@ -153,8 +153,12 @@ object DownloadRules {
             episode == null || show == null -> true
             auto && (!show.subscribed || rules.hasExpiredInProgress(episode, show, nowMs)) -> true
             record.state != DownloadState.DONE -> false
-            episode.isPlayed -> policy.deleteAfterPlayedDays
-                ?.let { days -> nowMs - (episode.played?.hlc?.wallMs ?: nowMs) >= days.days() } == true
+            // From the later of finishing it and downloading it: one downloaded or kept after it
+            // was played was wanted again, so it gets its full days too.
+            episode.isPlayed -> policy.deleteAfterPlayedDays?.let { days ->
+                val since = maxOf(episode.played?.hlc?.wallMs ?: nowMs, record.completedAtMs ?: nowMs)
+                nowMs - since >= days.days()
+            } == true
             else -> policy.deleteUnplayedAfterDays
                 ?.let { days -> nowMs - (record.completedAtMs ?: nowMs) >= days.days() } == true
         }

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadBanner
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,7 +58,8 @@ internal fun DownloadEpisodesButton(onClick: () -> Unit, modifier: Modifier = Mo
 }
 
 /**
- * A list in Download episodes (spec › Storage › Downloading): above it, close, the title and
+ * A list, with the offline or storage-full banner over it ([banner]); in Download episodes
+ * (spec › Storage › Downloading), above it close, the title and
  * "Next [− n +] episodes | hours"; below it, how much that is against what's free, and the button.
  * Back leaves it. With [selecting] null, just the list.
  */
@@ -68,10 +70,14 @@ internal fun DownloadSelectionFrame(
     actions: DownloadSelecting,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    banner: DownloadBanner? = null,
+    onManageDownloads: () -> Unit = {},
     list: @Composable ColumnScope.(Modifier) -> Unit,
 ) {
     BackHandler(enabled = selecting != null) { actions.onStopSelecting() }
     Column(modifier) {
+        // Above the list, not in it: a list keeps its place when an item appears above it.
+        DownloadBannerBar(banner, onManageDownloads)
         selecting?.let { SelectionHeader(it, actions, subtitle) }
         list(Modifier.weight(1f))
         selecting?.let { SelectionFooter(it, actions::onDownloadSelected) }

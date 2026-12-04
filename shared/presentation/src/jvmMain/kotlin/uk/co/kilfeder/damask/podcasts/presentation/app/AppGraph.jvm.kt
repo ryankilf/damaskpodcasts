@@ -13,6 +13,7 @@ fun AppGraph.Companion.create(engineFactory: () -> AudioEngine): AppGraph {
     return AppGraph(
         desktopDriverFactory(desktopDataDirectory().resolve("damask.db")),
         engineFactory = engineFactory,
+        downloadPlatform = DesktopDownloads,
         licencesJson = { AppGraph::class.java.getResource(LICENCES_RESOURCE)?.readText() },
     )
 }

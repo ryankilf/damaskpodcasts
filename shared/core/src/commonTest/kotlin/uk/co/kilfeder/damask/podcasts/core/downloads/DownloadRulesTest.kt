@@ -158,6 +158,14 @@ class DownloadRulesTest {
     }
 
     @Test
+    fun keepingOneYouveHeardCountsFromTheKeep() {
+        val heard = episode("s", "heard").finished(daysAgo(30))
+        val records = listOf(record(heard, DownloadOrigin.CHOSEN, completedDaysAgo = 0))
+        val deleted = DownloadRules.toDelete(records, library(heard), ListeningRules(), DownloadPolicy(), NOW_MS)
+        assertEquals(emptyList(), deleted)
+    }
+
+    @Test
     fun leavingAShowDeletesItsAutoDownloadsOnly() {
         val auto = episode("s", "auto")
         val mine = episode("s", "mine")

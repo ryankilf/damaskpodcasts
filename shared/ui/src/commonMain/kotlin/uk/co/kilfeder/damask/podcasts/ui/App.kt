@@ -229,6 +229,8 @@ private fun ShowMessages(
 ) {
     val messageShown by rememberUpdatedState(intents.onMessageShow)
     val messageAction by rememberUpdatedState(intents.onMessageAction)
+    // Above the return: it must stay when the message clears.
+    val scope = rememberCoroutineScope()
     message ?: return
     val text = when (message) {
         is AppMessage.ShowsAdded -> pluralStringResource(Res.plurals.shows_added, message.count, message.count)
@@ -248,11 +250,15 @@ private fun ShowMessages(
         is AppMessage.CastStopped -> stringResource(Res.string.cast_resume_here)
     }
     LaunchedEffect(message) {
+        // Shown in the shell's scope: marking it shown clears it, which ends this effect, and
+        // the snackbar (with its Undo) must outlive that.
+        scope.launch {
+            // A message with a button stays long enough to use it.
+            val duration = if (action == null) SnackbarDuration.Short else SnackbarDuration.Long
+            val result = snackbars.showSnackbar(text, actionLabel = action, duration = duration)
+            if (result == SnackbarResult.ActionPerformed) messageAction(message)
+        }
         messageShown()
-        // A message with a button stays long enough to use it.
-        val duration = if (action == null) SnackbarDuration.Short else SnackbarDuration.Long
-        val result = snackbars.showSnackbar(text, actionLabel = action, duration = duration)
-        if (result == SnackbarResult.ActionPerformed) messageAction(message)
     }
 }
 

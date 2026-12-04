@@ -429,7 +429,7 @@ One 16dp icon in the row's meta line, after the length and after the video badge
 ### Deleting
 
 - **Auto delete** (Download settings) applies to every download, yours and auto download's, by two rules, each a picker that starts with **Never**:
-  - **After playing:** _c_ days after the episode is played (Never, 1, 3 or 7 days; default 1). Played means finished or marked played, here or on another device (played state syncs, so finishing elsewhere starts the clock here too). Finished is already late (stopped with 2 minutes or less left), so the 30% "counts as listened" line plays no part.
+  - **After playing:** _c_ days after the episode is played (Never, 1, 3 or 7 days; default 1). Played means finished or marked played, here or on another device (played state syncs, so finishing elsewhere starts the clock here too). Finished is already late (stopped with 2 minutes or less left), so the 30% "counts as listened" line plays no part. An episode downloaded or kept after it was played counts from the download instead, so keeping one you've heard doesn't lose it at the next sweep.
   - **If never played:** _d_ after it was downloaded (Never, 1 week, 1 month, 3 months, 6 months, 1 year; default 6 months).
 - **Retention, unsubscribing and In Progress expiry also remove auto downloads.** A download you asked for or kept survives them (see Retention and show type).
 - **App start and every sweep:** files are reconciled against the database, and strays left by crashes or killed downloads are deleted, as are downloads whose episode has gone.
@@ -462,7 +462,7 @@ Settings › Downloads › Download settings (the tune icon on the Downloads lis
 
 ### Polite background work
 
-- Downloads run while the app is open, and in a foreground worker (WorkManager, with a progress notification) while it's closed. A periodic worker runs auto download and auto delete about every six hours.
+- Downloads run while the app is open, and in a data sync foreground service (a quiet "Downloading episodes" notification) while it's in the background. If Android won't start the service (the app's already in the background), downloads carry on while the process lives and resume next time. Auto download and auto delete run when the app starts, ten seconds after the library or network settles, and every six hours while it runs. *Not built yet:* a periodic background worker for when the app hasn't been opened in a while.
 - Feed refreshes use conditional GETs (`ETag` / `If-Modified-Since`).
 - Media and caches are excluded from Android Auto Backup.
 

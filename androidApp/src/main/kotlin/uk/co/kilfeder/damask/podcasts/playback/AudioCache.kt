@@ -51,7 +51,8 @@ internal object AudioCache {
     fun uriOf(location: String): Uri =
         if (location.startsWith("/")) Uri.fromFile(File(location)) else Uri.parse(location)
 
-    private fun cache(context: Context): SimpleCache = cache ?: synchronized(this) {
+    /** The one cache (temporary copies are read from it: downloads/CachedAudio). */
+    fun cache(context: Context): SimpleCache = cache ?: synchronized(this) {
         cache ?: SimpleCache(
             File(context.cacheDir, "audio"),
             LeastRecentlyUsedCacheEvictor(maxBytes(context)),

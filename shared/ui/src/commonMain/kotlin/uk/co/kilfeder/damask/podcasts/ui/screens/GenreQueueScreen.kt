@@ -4,7 +4,6 @@ import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
 import uk.co.kilfeder.damask.podcasts.ui.components.tapOr
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadEpisodesButton
-import uk.co.kilfeder.damask.podcasts.ui.components.DownloadBannerBar
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadSelectionFrame
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.resources.genre_queue_find_more
@@ -175,7 +174,14 @@ private fun GenreQueueContent(
                     },
                 )
             }
-            DownloadSelectionFrame(state.selecting, selection, Modifier.weight(1f), subtitle = state.name) {
+            DownloadSelectionFrame(
+                state.selecting,
+                selection,
+                Modifier.weight(1f),
+                subtitle = state.name,
+                banner = state.banner,
+                onManageDownloads = onManageDownloads,
+            ) {
                 GenreQueueList(
                     state = state,
                     onDismissEpisode = onDismissEpisode,
@@ -189,7 +195,6 @@ private fun GenreQueueContent(
                     listBackground = listBackground,
                     onFindMore = onFindMore,
                     selection = selection,
-                    onManageDownloads = onManageDownloads,
                     modifier = it.collapsingListTop(titleState),
                 )
             }
@@ -211,7 +216,6 @@ private fun GenreQueueList(
     listBackground: Color,
     onFindMore: () -> Unit,
     selection: DownloadSelecting,
-    onManageDownloads: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val markPlayed = stringResource(Res.string.mark_played)
@@ -234,7 +238,6 @@ private fun GenreQueueList(
     }
     LazyColumn(modifier) {
         if (showHeader && !selecting) genreHeader(state, titleState, rowPlayer, source)
-        item(key = "banner") { DownloadBannerBar(state.banner, onManageDownloads) }
         if (state.inProgress.isNotEmpty() && !selecting) {
             item(key = "in-progress") {
                 PrimaryPanel(stringResource(Res.string.home_in_progress), Modifier.padding(top = Spacing.Space2)) {

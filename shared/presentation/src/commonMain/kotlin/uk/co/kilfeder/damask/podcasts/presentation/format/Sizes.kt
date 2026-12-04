@@ -12,6 +12,8 @@ object Sizes {
     fun bytes(bytes: Long): String = when {
         bytes >= GB -> "${tenths(bytes / GB)} GB"
         bytes >= MB -> "${(bytes / MB).roundToLong()} MB"
+        // Nothing reads as "0 MB", as a storage screen says it.
+        bytes <= 0 -> "0 MB"
         else -> "${(bytes / KB).roundToLong().coerceAtLeast(1)} KB"
     }
 

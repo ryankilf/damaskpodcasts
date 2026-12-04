@@ -18,4 +18,7 @@
     <string name="car_not_played">Not played yet</string>
     <string name="car_mark_played">Mark played</string>
     <string name="car_speed">Speed %1$s×</string>
+    <!-- Downloads -->
+    <string name="downloads_channel">Downloads</string>
+    <string name="downloads_notification">Downloading episodes</string>
 </resources>
