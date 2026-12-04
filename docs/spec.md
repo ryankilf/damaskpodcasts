@@ -65,6 +65,8 @@ An unplayed episode can also be marked played directly. Marking an episode unpla
 | A show's page | The show's next episode in its own order (oldest-first for serial shows, newest-first otherwise) |
 | Search, Played, a shared link | Nothing; playback stops |
 
+Offline, autoplay skips to the next episode in the context that can play (see Storage › Offline).
+
 - A global autoplay switch: off means playback always stops.
 - "Stop after this episode" on Now Playing, which also works as a sleep option.
 - Serial shows don't override the context: a serial heard via Up Next continues with Up Next. Serials are normally listened to from their show page anyway.
@@ -83,6 +85,7 @@ The home screen leads with what you've started, then the cross-category rotation
 | Shows | Every subscribed show, with its category and when it was last played; "Search your shows" filters by name as you type. A sort chip beside the count picks the order, remembered on the device. Each opens its page | A–Z (default), Z–A, Recently played, or Least recently played (never played first); names ignore a leading "The", unnamed shows go last, and played orders fall back to A–Z |
 | Show | Artwork, name, author, how often it publishes ("Weekly · Last played today", exact values on long press; no episode count, as we can't know it) and a category chip that moves it to another category. A patterned button resumes the episode in progress ("Resume · 32 min left") or plays the next unplayed one ("Play · 47 min"); it never names the episode, and that episode is highlighted in the list. The description shows three lines, and More opens the rest in place. Episodes carry an order chip (Newest first / Oldest first), which is also the order the show plays in; oldest first, the list opens at the first unplayed episode. Played episodes are dimmed, read "Played · 52 min" and have a replay button. The ⋮ menu has Copy feed URL and Unsubscribe | The show's order |
 | Now Playing | The current episode, held until it is played. Starting another episode leaves this one in In Progress at its saved position. Tapping an episode row opens it, as an ordinary screen with the top bar and tabs, without playing it; play buttons (on rows, the show page, the player) play in place and never open anything. Play on an episode's screen starts it from wherever it was opened (Up Next, its category, its show); while something is loaded, a mini-player sits above the tabs. Show notes open from the peek at the bottom as their own screen, with every link also listed under Links | — |
+| Downloads | Every downloaded episode, the space they use, a delete on each row and Clear all (asks first). Where it lives is still to settle (see Storage) | Most recently downloaded first |
 | Played | Log of every play session, finished episodes included; supports re-listening and undoing an accidental mark-played | Newest first |
 | Import | OPML file, then a confirm-or-change category list, one row per show | Alphabetical |
 | Discover | Search: results from Apple's podcast directory, with their artwork; "Hide explicit" applies. Tapping a show opens its page to listen first; Subscribe adds it in Apple's category for it | Apple's order |
@@ -367,36 +370,55 @@ This keeps iOS free to replace any Compose screen with SwiftUI, one screen at a 
 
 ## Storage
 
-Most of the app's footprint is disposable cache that the OS can reclaim. Audio is deleted as soon as it stops being useful.
+There is one kind of saved audio: a **download**. You ask for it, or auto download fetches it for you, and it stays until you delete it or an auto-delete rule does. Nothing is fetched in the background without one of those. Apart from downloads, the footprint is disposable cache that the OS can reclaim.
 
-| Kind | Location (Android) | Budget |
+| Kind | Location (Android) | Limit |
 | --- | --- | --- |
-| Prefetch audio: top of Up Next and each queue, plus Media3's streaming cache | `cacheDir`: the OS may delete it, and "Clear cache" wipes it | `min(getCacheQuotaBytes(), 5% of free space, user cap)`, LRU eviction |
-| Explicit downloads (user tapped download) | `getExternalFilesDir()`: app-specific, never shared Music or Downloads folders, removed on uninstall | Counts toward the user's total budget |
+| Downloads (yours, and auto download's) | `getExternalFilesDir()`: app-specific, never the shared Music or Downloads folders, removed on uninstall | Auto download stops at its own limit; downloads you ask for can go past it |
+| Streaming cache: what you've streamed, so seeking back or listening again doesn't fetch it twice | `cacheDir`: the OS may delete it, and "Clear cache" wipes it | `min(getCacheQuotaBytes(), 5% of free space)`, least recently used evicted first |
 | Artwork | `cacheDir`, Coil disk cache | `maxSizePercent(0.02)`, clamped to 10–250 MB |
 
-**One copy per device.** Each device fetches an episode's audio once. Streaming fills the cache, and a later download reuses those bytes rather than fetching again: on Android, Media3's `CacheDataSource` and `DownloadManager` share one cache, and the desktop proxy writes to disk as it streams. Playback always prefers the local copy.
+**One copy per device.** Each device fetches an episode's audio once. A download reuses whatever has already been streamed: an episode that's fully in the streaming cache downloads with no network at all (so it works offline), and one that's partly there fetches only the rest. On Android, Media3's `CacheDataSource` and `DownloadManager` share one cache, and the desktop proxy writes to disk as it streams. Playback always prefers the local copy.
 
 **Dynamic ad insertion.** Ad slots sit at fixed points in the content, but the ads that fill them vary in length with every fetch, so two devices' copies can be offset from each other by up to a couple of minutes. Nothing can line them up exactly. When resuming a position saved on a copy whose length differs from the local one by more than 5 seconds (`duration_at_save_ms`), rewind 30 seconds. That way you sometimes hear a little again, but never skip anything.
 
-**Deletion triggers**
+### Downloading
 
-- **Marked played:** the audio is deleted after a 24-hour grace period, so an accidental mark can be undone.
-- **Leaves the prefetch window:** prefetched audio is deleted; explicit downloads are kept.
-- **In-progress expiry, retention pruning, unsubscribing:** the audio is deleted.
+- **One episode:** a download button on the episode's screen and on Now Playing. Downloading an episode that's fully in the streaming cache just keeps that copy.
+- **Trip mode** ("getting ready for a trip"; name to be settled): a mode for picking what to take with you. While it's on, every row's play button becomes a download button (a downloaded row shows that it's downloaded, and tapping it removes the download). At the top of the list, a one-shot "Download the next _n_ episodes" or "the next _y_ MB" takes them from that list in its order.
+- **Auto download** (Settings, **off until switched on**): keeps the top of Up Next downloaded, up to _a_ episodes or _b_ MB, whichever comes first. It tops up as episodes are played or deleted. It only ever uses Wi-Fi. Later versions may weigh categories or shows; v1 just follows Up Next.
+- **Wi-Fi and mobile data.** Every download prefers Wi-Fi (Media3 `DownloadManager`: unmetered network, `DEVICE_STORAGE_NOT_LOW`). Asking for a download on mobile data warns first: "Download now on mobile data" or "Wait for Wi-Fi". A download that started on Wi-Fi pauses when the phone moves to mobile data and carries on when Wi-Fi is back; its row says "Waiting for Wi-Fi".
+- **Expiring links:** see Premium feeds › Signed audio links.
+- Video is never downloaded (see playback.md › Video).
+
+### Deleting
+
+- **Auto delete** (Settings) applies to every download, yours and auto download's, by two rules, each of which can be off:
+  - _c_ days after the episode is **played** (finished, or marked played by hand). Finished is already late: the end of the stream, or stopped with 2 minutes or less left (see Finishing and autoplay), about 97% of an hour-long show. The early 30% line ("counts as listened") is only for the rotation and plays no part here.
+  - _d_ days after it was **downloaded** (for example 6 months), played or not.
+- **Unsubscribing** deletes the show's downloads. Nothing else does: retention never prunes a downloaded episode (see Retention and show type), and an in-progress episode expiring leaves its download to the rules above.
+- **The Downloads list** shows every downloaded episode and the total space used, with Clear all (asks first) and a delete on each row.
 - **App start:** files are reconciled against the database, and orphans left by crashes or killed downloads are deleted.
+- Automotive OS uses smaller defaults.
 
-**Budget and visibility**
+### Offline
 
-- A total storage budget appears in settings. When it's exceeded, the oldest prefetched files go first, then the oldest explicit downloads, and the user is told before any explicit download is deleted.
-- A storage screen shows usage per show, with a "Clear downloads" button.
-- Automotive OS uses smaller default budgets.
+- **What can play offline:** a downloaded episode, or one that's fully in the streaming cache (it gets no badge, as the OS can clear the cache at any time; downloading it is how you keep it).
+- **Everything else is dimmed** in every list while offline, and its play button is off. A setting hides those episodes instead of dimming them.
+- **Autoplay skips** to the next episode in its context that can play, rather than stopping on one that can't.
 
-**Polite downloading**
+### Polite background work
 
-- Media3 `DownloadManager` requirements: unmetered network by default, `DEVICE_STORAGE_NOT_LOW`, optionally charging.
 - Feed refreshes run as WorkManager jobs and use conditional GETs (`ETag` / `If-Modified-Since`).
 - Media and caches are excluded from Android Auto Backup.
+
+### Still to settle
+
+- Where trip mode is switched on: one switch for the whole app, or per list (Up Next, a category queue, a show).
+- Where the Downloads list lives: Settings › Storage, or in the navigation.
+- How a row shows downloaded, downloading (with progress), waiting for Wi-Fi and failed. Suggested: a small icon on the meta line, like the video badge.
+- Whether auto delete starts on (say, 1 day after played) or off like auto download.
+- Trip mode's name.
 
 ## Premium feeds
 

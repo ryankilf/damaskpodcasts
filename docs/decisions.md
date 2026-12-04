@@ -303,3 +303,17 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 - **Switching turns the picture over like a card** (the user's idea, 1 Dec): cover on the front, video on the back, 500 ms, while the toggle's icon just crossfades. The video uses a TextureView so it can be turned; a SurfaceView ignores 3D transforms.
 - **Video controls hide until tapped, and video can go full screen** (the user's asks, 1 Dec): the toggle isn't left sitting on the picture; a tap shows the controls for three seconds. Full screen is a dialog over the whole window with the system bars hidden; the page's own picture goes black meanwhile, as a player can only draw in one place.
 - **Controls over video are all white, and the picture dims behind them** (the user's call, 1 Dec): they'd been mint, teal-grey and white, from the app's theme. A video colour scheme (`overVideo()`) gives every control the same white-on-translucent-black look, and the whole picture dims while they show rather than a fade at one edge.
+
+## Downloads and offline (3–4 Dec)
+
+Settled in conversation with the user before any code; the spec's Storage section has the behaviour.
+
+- **One kind of download, no prefetch.** The original spec quietly prefetched the top of Up Next and each queue into the cache and deleted it when it fell out of that window. The user never asked for that as a separate idea; what they want is downloads they can see, plus a set-and-forget **auto download** (the top of Up Next, up to _a_ episodes or _b_ MB) and **auto delete** (_c_ days after played, _d_ days after downloaded), which covers what prefetch was for. Auto download is off until switched on. The streaming cache stays, as it's what makes seeking back cheap.
+- **"Played" starts the auto-delete clock, not a new 90% line.** The user proposed "past 90%"; finished is already the end, or stopping with 2 minutes or less left, about 97% of an hour. One meaning of "played" everywhere beats two. The 30% "counts as listened" line is the rotation's only.
+- **Auto delete applies to downloads you asked for too** (the user's call): _d_ is long (around 6 months), so it's a sweep of forgotten files, not a surprise.
+- **Your own downloads can go past auto download's limit** (the user's call). That limit replaces the old spec's total storage budget, which deleted explicit downloads (after asking) when exceeded.
+- **Wi-Fi first, mobile data with a warning.** Auto download only uses Wi-Fi. Asking on mobile data warns ("Download now on mobile data" / "Wait for Wi-Fi"); a download that started on Wi-Fi waits for Wi-Fi if the phone moves to mobile data.
+- **Offline, unplayable episodes dim, with a setting to hide them, and autoplay skips to the next one that can play** (the user's calls). An episode fully in the streaming cache counts as playable, and downloading it keeps that copy without the network (the user's ask: "available" should be downloadable from the cache).
+- **Trip mode** (the user's idea, name to be settled): rows' play buttons become download buttons, with a one-shot "next _n_ episodes / next _y_ MB" at the top.
+- **A Downloads list with Clear all** replaces the spec's per-show storage screen.
+- **Only unsubscribing deletes a download outside the auto-delete rules.** The old spec also deleted audio on in-progress expiry and retention pruning; with auto delete under the user's control, a download they chose isn't removed by a rule they can't see.
