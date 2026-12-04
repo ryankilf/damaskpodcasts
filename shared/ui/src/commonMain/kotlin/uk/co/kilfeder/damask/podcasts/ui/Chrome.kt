@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings_title
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed
 import uk.co.kilfeder.damask.podcasts.ui.components.ManageGenresButton
 import uk.co.kilfeder.damask.podcasts.ui.resources.manage_genres
@@ -147,6 +149,8 @@ internal fun TabRail(selected: Tab, onSelectTab: (Tab) -> Unit, onSettings: () -
 internal fun titleOf(state: AppUiState): StringResource = when (state.nav.top) {
     Destination.Settings -> Res.string.settings
     Destination.Licences -> Res.string.licences_title
+    Destination.Downloads -> Res.string.dl_title
+    Destination.DownloadSettings -> Res.string.dl_settings_title
     Destination.ManageGenres -> Res.string.manage_genres
     Destination.Import -> Res.string.import_screen_title
     Destination.AddFeed -> Res.string.add_feed

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.EpisodeDownloadActions
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,8 @@ internal class PlayerActions(
     val onPlayedChange: (Boolean) -> Unit,
     /** Watch the video (true) or back to audio (false). */
     val onWatchChange: (Boolean) -> Unit,
+    /** The download button. */
+    val download: EpisodeDownloadActions,
 )
 
 /**
@@ -68,6 +71,7 @@ internal fun playerActions(viewModel: EpisodeViewModel, source: PlaySource? = nu
     onSeek = viewModel::onSeek,
     onPlayedChange = viewModel::onPlayedChange,
     onWatchChange = { viewModel.onWatchChange(it, source) },
+    download = viewModel,
 )
 
 /**

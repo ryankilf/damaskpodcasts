@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.presentation.episodes
 
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.RowSelection
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadUi
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsView
 import uk.co.kilfeder.damask.podcasts.presentation.genres.hueOf
 import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
 import uk.co.kilfeder.damask.podcasts.presentation.format.fraction
@@ -36,6 +39,12 @@ data class EpisodeRowUi(
     val played: Boolean = false,
     /** It has a video version: a small badge by its length. */
     val hasVideo: Boolean = false,
+    /** Its download: a small icon after the length (and after the video badge). */
+    val download: DownloadUi = DownloadUi.None,
+    /** Offline with no copy on the device: dimmed, its play button off. */
+    val unplayable: Boolean = false,
+    /** In Download episodes: its checkbox (or the mark of one already downloaded); null otherwise. */
+    val selection: RowSelection? = null,
 )
 
 internal fun EpisodeId.toKey() = EpisodeKey(ShowId(showId), guid)
@@ -43,7 +52,7 @@ internal fun EpisodeId.toKey() = EpisodeKey(ShowId(showId), guid)
 /** One string per episode: list keys, media IDs. */
 val EpisodeId.key: String get() = "$showId/$guid"
 
-internal fun Episode.toRow(library: Library, rotation: Rotation, nowMs: Long): EpisodeRowUi {
+internal fun Episode.toRow(library: Library, rotation: Rotation, nowMs: Long, downloads: DownloadsView): EpisodeRowUi {
     val inProgress = rotation.isInProgress(this)
     val position = position?.positionMs?.takeIf { inProgress }
     val total = durationMs
@@ -63,6 +72,8 @@ internal fun Episode.toRow(library: Library, rotation: Rotation, nowMs: Long): E
         progress = fraction(position, total),
         played = isPlayed && !inProgress,
         hasVideo = hasVideo,
+        download = downloads.status(this),
+        unplayable = !downloads.playable(this),
     )
 }
 

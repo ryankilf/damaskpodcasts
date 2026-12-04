@@ -320,3 +320,11 @@ Settled in conversation with the user, then in the design brief ("Damask downloa
 - **One banner slot; offline wins over storage full.**
 - **Our own downloader, not Media3's `DownloadManager`.** Downloads are plain files (HTTP range requests resume them), written by shared code (`core/downloads`), so desktop and iOS get the same rules and the same queue. Media3's manager keeps its downloads in a cache of its own, which would have meant a second cache beside the streaming one, and Android-only rules. Keep copies a temporary copy out of the streaming cache.
 - **Download progress isn't stored**, only each download's state: writing progress would reload the library snapshot several times a second.
+
+### Downloads: how the screens came out (4 Dec)
+
+- **One download button on the player.** The design drew an episode screen with Play beside the download button, and a second icon in Now Playing's header. Here the episode's screen *is* the player, so there's one button, level with the show's name, with the state on the line under it.
+- **"Download episodes…" is a button by the list's heading, not a menu item.** Home has no menu, and system genres have none either, so a menu item would have meant three different places. One component (`DownloadEpisodesButton`) in the same place on all three lists keeps it findable and the same everywhere.
+- **The mobile-data dialog and its snackbar live in the shell.** Whoever asked (the player or Download episodes), the question and the "We won't ask again" Undo are the same, so they're shown once, by the app, from `DownloadRequests`.
+- **Settings rows are shared.** Download settings uses Settings' own rows (`SettingRows.kt`) and a radio-button `ChoiceDialog` for its pickers.
+

@@ -1,5 +1,11 @@
 package uk.co.kilfeder.damask.podcasts.presentation.genres
 
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.selecting
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelectionUi
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadBanner
 import kotlinx.coroutines.flow.first
 import uk.co.kilfeder.damask.podcasts.presentation.app.refreshShows
 import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
@@ -47,25 +53,39 @@ data class GenreQueueUiState(
     /** The rest of the queue, in the genre's [order]. */
     val upNext: List<EpisodeRowUi> = emptyList(),
     val canLoadMore: Boolean = false,
+    /** Offline, or storage full: one banner over the list. */
+    val banner: DownloadBanner? = null,
+    /** This device can download (the list offers Download episodes…). */
+    val canDownload: Boolean = false,
+    /** Download episodes; null when not selecting. */
+    val selecting: DownloadSelectionUi? = null,
 )
 
 /** One category's queue: in progress first, then shows by LRP, round-robin. */
 class GenreQueueViewModel internal constructor(
     private val graph: AppGraph,
     categoryId: String,
-) : ViewModel(), GenreEdits by GenreEditor(graph) {
+    private val selection: DownloadSelection = DownloadSelection(graph.downloadRequests),
+) : ViewModel(), GenreEdits by GenreEditor(graph), DownloadSelecting by selection {
     private val id = CategoryId(categoryId)
     private val size = MutableStateFlow(PAGE_SIZE)
 
     val uiState: StateFlow<GenreQueueUiState> = combine(
         graph.rotation,
         size,
-    ) { rotation, size ->
+        graph.downloads.view,
+        selection.active,
+    ) { rotation, size, downloads, _ ->
         val library = rotation.library
         val now = graph.wallClockMs()
-        val (queue, more) = rotation.genreQueue(id).page(size)
+        val (queue, more) = rotation.genreQueue(id).filterNot(downloads::hidden).page(size)
         // Every row is this genre: no chip.
-        val rows = queue.map { it.toRow(library, rotation, now).copy(genre = null) }
+        val selecting = selection.ui(queue, downloads)
+        val rows = queue.map {
+            it.toRow(library, rotation, now, downloads)
+                .copy(genre = null)
+                .selecting(selection.rowSelection(it, downloads))
+        }
         val (inProgress, upNext) = rows.partition { it.progress != null }
         GenreQueueUiState(
             loading = false,
@@ -80,6 +100,9 @@ class GenreQueueViewModel internal constructor(
             inProgress = inProgress,
             upNext = upNext,
             canLoadMore = more,
+            banner = downloads.banner(),
+            selecting = selecting,
+            canDownload = downloads.available,
         )
     }.stateInUi(viewModelScope, GenreQueueUiState())
 

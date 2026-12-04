@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
+import uk.co.kilfeder.damask.podcasts.ui.screens.DownloadSettingsScreen
+import uk.co.kilfeder.damask.podcasts.ui.screens.DownloadsScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.AddFeedScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.EpisodeLinks
 import uk.co.kilfeder.damask.podcasts.ui.components.ManageGenresButton
@@ -194,12 +196,18 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
                 onBack = actions.onBack,
                 onLeave = actions.onBack,
                 onFindShows = { actions.onSelectTab(Tab.SEARCH) },
+                onManageDownloads = { actions.onNavigate(Destination.Downloads) },
             )
             is Destination.Episode -> EpisodeScreen(top.id, graph, actions, Modifier.fillMaxSize(), top.source)
             is Destination.Show -> ShowScreen(
                 graph = graph,
                 showId = top.showId,
-                actions = ShowPageActions(actions.onOpenEpisode, actions.onUnsubscribe, onBack = actions.onBack),
+                actions = ShowPageActions(
+                    actions.onOpenEpisode,
+                    actions.onUnsubscribe,
+                    onBack = actions.onBack,
+                    onManageDownloads = { actions.onNavigate(Destination.Downloads) },
+                ),
                 rowPlayer = actions.rowPlayer,
                 modifier = readable,
             )
@@ -210,9 +218,17 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
                 graph = graph,
                 onImport = { actions.onNavigate(Destination.Import) },
                 onLicences = { actions.onNavigate(Destination.Licences) },
+                onDownloads = { actions.onNavigate(Destination.Downloads) },
                 modifier = readable,
             )
             Destination.Licences -> LicencesScreen(graph, modifier = readable)
+            Destination.Downloads -> DownloadsScreen(
+                graph = graph,
+                onSettings = { actions.onNavigate(Destination.DownloadSettings) },
+                onOpenEpisode = { actions.onOpenEpisode(it, null) },
+                modifier = readable,
+            )
+            Destination.DownloadSettings -> DownloadSettingsScreen(graph, modifier = readable)
             Destination.Import -> ImportScreen(graph, onFinish = actions.onImportFinish, modifier = readable)
             Destination.ManageGenres -> ManageGenresScreen(graph, modifier = readable)
             Destination.AddFeed -> AddFeedScreen(
@@ -237,6 +253,7 @@ private fun TabContent(tab: Tab, graph: AppGraph, actions: ShellActions, modifie
             onOpenEpisode = actions.onOpenEpisode,
             onSeeAllInProgress = { actions.onNavigate(Destination.InProgress) },
             rowPlayer = actions.rowPlayer,
+            onManageDownloads = { actions.onNavigate(Destination.Downloads) },
             modifier = modifier,
         )
         Tab.GENRES -> GenresScreen(graph, onOpenGenre = actions.onOpenGenre, modifier = modifier)

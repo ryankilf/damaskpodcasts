@@ -1,5 +1,14 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
+import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
+import androidx.compose.foundation.lazy.LazyListScope
+import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
+import uk.co.kilfeder.damask.podcasts.ui.components.tapOr
+import uk.co.kilfeder.damask.podcasts.ui.components.DownloadEpisodesButton
+import uk.co.kilfeder.damask.podcasts.ui.components.DownloadBannerBar
+import uk.co.kilfeder.damask.podcasts.ui.components.DownloadSelectionFrame
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_checked
 import androidx.compose.material3.MaterialTheme
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
@@ -53,6 +62,7 @@ internal fun HomeScreen(
     onOpenEpisode: (EpisodeId, PlaySource) -> Unit,
     onSeeAllInProgress: () -> Unit,
     rowPlayer: RowPlayer,
+    onManageDownloads: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel { graph.homeViewModel() },
 ) {
@@ -67,6 +77,8 @@ internal fun HomeScreen(
         onOpenEpisode = onOpenEpisode,
         onSeeAllInProgress = onSeeAllInProgress,
         rowPlayer = rowPlayer,
+        selection = downloadSelecting(viewModel),
+        onManageDownloads = onManageDownloads,
         modifier = modifier,
     )
 }
@@ -117,6 +129,24 @@ private fun HomeEmpty(
     }
 }
 
+private fun LazyListScope.inProgressPanel(
+    rows: List<EpisodeRowUi>,
+    onOpenEpisode: (EpisodeId, PlaySource) -> Unit,
+    onSeeAll: () -> Unit,
+    rowPlayer: RowPlayer,
+) {
+    if (rows.isEmpty()) return
+    item(key = "in-progress") {
+        InProgressPanel(
+            rows = rows,
+            onOpenEpisode = onOpenEpisode,
+            onSeeAll = onSeeAll,
+            rowPlayer = rowPlayer,
+            modifier = Modifier.padding(top = Spacing.Space4),
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeContent(
@@ -129,6 +159,8 @@ private fun HomeContent(
     onOpenEpisode: (EpisodeId, PlaySource) -> Unit,
     onSeeAllInProgress: () -> Unit,
     rowPlayer: RowPlayer,
+    selection: DownloadSelecting,
+    onManageDownloads: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Loadable(state.loading, modifier) {
@@ -137,34 +169,38 @@ private fun HomeContent(
             return@Loadable
         }
         val markPlayed = stringResource(Res.string.mark_played)
-        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
-            LazyColumn {
-                if (state.inProgress.isNotEmpty()) {
-                    item(key = "in-progress") {
-                        InProgressPanel(
-                            rows = state.inProgress,
-                            onOpenEpisode = onOpenEpisode,
-                            onSeeAll = onSeeAllInProgress,
-                            rowPlayer = rowPlayer,
-                            modifier = Modifier.padding(top = Spacing.Space4),
+        val selecting = state.selecting != null
+        DownloadSelectionFrame(
+            state.selecting,
+            selection,
+            Modifier.fillMaxSize(),
+            subtitle = stringResource(Res.string.home_up_next),
+        ) { listModifier ->
+            PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = listModifier) {
+                LazyColumn {
+                    item(key = "banner") { DownloadBannerBar(state.banner, onManageDownloads) }
+                    // While choosing downloads, only Up Next shows: it's the list being counted.
+                    if (!selecting) inProgressPanel(state.inProgress, onOpenEpisode, onSeeAllInProgress, rowPlayer)
+                    sectionHeader(
+                        key = "up-next",
+                        stringResourceKey = Res.string.home_up_next,
+                        action = selection.headingButton(state.canDownload, selecting),
+                    )
+                    if (state.upNext.isEmpty()) {
+                        item(key = "empty") { EmptyMessage(stringResource(Res.string.home_empty)) }
+                    }
+                    items(state.upNext, key = { "u-${it.id.key}" }) { row ->
+                        EpisodeRow(
+                            row = row,
+                            player = rowPlayer,
+                            source = PlaySource.UpNext,
+                            onClick = selection.tapOr(selecting, row.id) { onOpenEpisode(row.id, PlaySource.UpNext) },
+                            swipeLabel = markPlayed.takeIf { !selecting },
+                            onSwipe = { onDismissEpisode(row.id) },
                         )
                     }
+                    loadMore(state.canLoadMore, onLoadMore)
                 }
-                sectionHeader("up-next", stringResourceKey = Res.string.home_up_next)
-                if (state.upNext.isEmpty()) {
-                    item(key = "empty") { EmptyMessage(stringResource(Res.string.home_empty)) }
-                }
-                items(state.upNext, key = { "u-${it.id.key}" }) { row ->
-                    EpisodeRow(
-                        row = row,
-                        player = rowPlayer,
-                        source = PlaySource.UpNext,
-                        onClick = { onOpenEpisode(row.id, PlaySource.UpNext) },
-                        swipeLabel = markPlayed,
-                        onSwipe = { onDismissEpisode(row.id) },
-                    )
-                }
-                loadMore(state.canLoadMore, onLoadMore)
             }
         }
     }

@@ -87,7 +87,12 @@ internal fun ShowPane(showId: String?, graph: AppGraph, actions: ShellActions, m
         ShowScreen(
             graph = graph,
             showId = showId,
-            actions = ShowPageActions(actions.onOpenEpisode, actions.onUnsubscribe, onBack = null),
+            actions = ShowPageActions(
+                actions.onOpenEpisode,
+                actions.onUnsubscribe,
+                onBack = null,
+                onManageDownloads = { actions.onNavigate(Destination.Downloads) },
+            ),
             rowPlayer = actions.rowPlayer,
             modifier = Modifier.widthIn(max = Sizes.MaxContentWidth).fillMaxSize(),
             background = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -136,6 +141,7 @@ private fun GenreDetail(categoryId: String?, actions: ShellActions, graph: AppGr
             showHeader = true,
             onLeave = actions.onBack,
             onFindShows = { actions.onSelectTab(Tab.SEARCH) },
+            onManageDownloads = { actions.onNavigate(Destination.Downloads) },
         )
     }
 }

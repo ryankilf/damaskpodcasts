@@ -1,5 +1,9 @@
 package uk.co.kilfeder.damask.podcasts.presentation.app
 
+import uk.co.kilfeder.damask.podcasts.core.downloads.AudioTransfer
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsViewModel
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSettingsViewModel
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadRequests
 import uk.co.kilfeder.damask.podcasts.presentation.settings.LicencesViewModel
 
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +31,10 @@ import uk.co.kilfeder.damask.podcasts.core.data.CategoryPrefill
 import uk.co.kilfeder.damask.podcasts.core.data.DeviceClock
 import uk.co.kilfeder.damask.podcasts.core.data.DriverFactory
 import uk.co.kilfeder.damask.podcasts.core.data.EpisodeRepository
+import uk.co.kilfeder.damask.podcasts.core.data.DownloadRepository
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadPlatform
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.Downloads
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.NoDownloads
 import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.LibraryRepository
 import uk.co.kilfeder.damask.podcasts.core.data.ListeningRepository
@@ -82,6 +90,8 @@ class AppGraph internal constructor(
     mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
     /** Licensee's list of the libraries this build ships (JSON), or null where there's none. */
     internal val licencesJson: () -> String? = { null },
+    downloadPlatform: DownloadPlatform = NoDownloads,
+    audioTransfer: () -> AudioTransfer = { AudioTransfer() },
 ) {
     internal val dbDispatcher = Dispatchers.IO.limitedParallelism(1)
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -95,6 +105,7 @@ class AppGraph internal constructor(
     internal val genres = GenreRepository(db, clock)
     internal val preferences = UserPreferencesRepository(db)
     internal val episodes = EpisodeRepository(db)
+    internal val downloadRepository = DownloadRepository(db)
     internal val libraryRepository = LibraryRepository(db)
     internal val importer = OpmlImporter(fetcher, feeds, CategoryPrefill(db))
     internal val refresher = FeedRefresher(fetcher, feeds)
@@ -139,6 +150,15 @@ class AppGraph internal constructor(
         PlaybackController(this, engineFactory(), CoroutineScope(SupervisorJob() + mainDispatcher))
     }
 
+    /** Downloads on this device: the queue, the sweeps, and what screens show of them. */
+    internal val downloads: Downloads by lazy { Downloads(this, downloadPlatform, scope, audioTransfer()) }
+
+    /** Asking for downloads (with the mobile-data question) and deletes that can be undone. */
+    internal val downloadRequests: DownloadRequests by lazy { DownloadRequests(downloads, scope) }
+
+    /** The periodic worker (Android) runs auto download and auto delete through this. */
+    suspend fun sweepDownloads() = downloads.sweepNow()
+
     /** A rotation over the current snapshot, computed off the main thread. */
     internal val rotation: Flow<Rotation> = library
         .mapLatest { withContext(Dispatchers.Default) { Rotation(it, rules, wallClockMs()) } }
@@ -175,10 +195,18 @@ class AppGraph internal constructor(
 
     fun licencesViewModel() = LicencesViewModel(this)
 
+    fun downloadsViewModel() = DownloadsViewModel(this)
+
+    fun downloadSettingsViewModel() = DownloadSettingsViewModel(this)
+
     /** Android Auto: what the car lists, what it can do, and its pictures. */
     val carLibrary: CarLibrary by lazy { CarLibrary(this) }
     val carControls: CarControls by lazy { CarControls(this) }
     val carArtwork: CarArtworkSource by lazy { CarArtworkSource(this) }
+
+    init {
+        downloads.start()
+    }
 
     /** Each platform adds its own `create` (it knows how to open the database). */
     companion object

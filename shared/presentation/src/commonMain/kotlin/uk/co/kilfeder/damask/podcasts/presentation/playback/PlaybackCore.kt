@@ -156,7 +156,10 @@ internal class PlaybackCore(
     private suspend fun onEnded(current: ListeningSession) {
         stopTicker()
         current.finish(current.durationMs ?: engine.positionMs)
-        val next = Autoplay.next(graph.freshRotation(), current.context, current.key)
+        val downloads = graph.downloads.view.value
+        val next = Autoplay.next(graph.freshRotation(), current.context, current.key, playable = downloads::playable)
+        // A copy left whole by streaming this episode is now a temporary copy.
+        graph.downloads.platform.cache.refresh()
         session = null
         if (next == null) stopWithoutSaving() else start(next.key, current.context)
     }

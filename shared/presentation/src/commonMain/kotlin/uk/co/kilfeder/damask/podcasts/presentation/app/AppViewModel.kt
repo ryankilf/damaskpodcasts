@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.presentation.app
 
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.MobileDataAnswers
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.MobileDataPromptUi
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadEvent
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -38,6 +41,14 @@ sealed interface AppMessage {
      * never playing out loud. Offers "Resume here" ([AppViewModel.onMessageAction]).
      */
     data class CastStopped(val at: String) : AppMessage
+
+    /** "We won't ask about mobile data again…", with Undo (asks again, pausing what started). */
+    data class StoppedAskingAboutMobileData internal constructor(internal val event: DownloadEvent.StoppedAsking) :
+        AppMessage
+
+    /** Downloads deleted from the Downloads list, with Undo. */
+    data class DownloadsDeleted internal constructor(val count: Int, internal val event: DownloadEvent.Deleted) :
+        AppMessage
 }
 
 data class AppUiState(
@@ -54,10 +65,14 @@ data class AppUiState(
     val playingNow: Boolean = false,
     /** Where the audio is going when it isn't this device (a Chromecast), for the cast button. */
     val cast: CastTarget? = null,
+    /** "You're on mobile data": the dialog, while a download waits on the answer. */
+    val mobileDataPrompt: MobileDataPromptUi? = null,
 )
 
 /** Top-level state: navigation and appearance. Every launch opens on Home. */
-class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel() {
+class AppViewModel internal constructor(private val graph: AppGraph) :
+    ViewModel(),
+    MobileDataAnswers by graph.downloadRequests {
     private val nav = MutableStateFlow(NavState())
     private val message = MutableStateFlow<AppMessage?>(null)
 
@@ -66,8 +81,8 @@ class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel
         nav,
         message,
         graph.playback.state.map { it?.id to (it?.isPlaying == true) }.distinctUntilChanged(),
-        graph.playback.castTarget,
-    ) { settings, nav, message, (playing, playingNow), cast ->
+        combine(graph.playback.castTarget, graph.downloadRequests.prompt, ::Pair),
+    ) { settings, nav, message, (playing, playingNow), (cast, prompt) ->
         AppUiState(
             stage = Stage.MAIN,
             nav = nav,
@@ -77,12 +92,21 @@ class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel
             playing = playing,
             playingNow = playingNow,
             cast = cast,
+            mobileDataPrompt = prompt,
         )
     }.stateInUi(viewModelScope, AppUiState())
 
     init {
         viewModelScope.launch {
             graph.playback.castEnded.collect { message.value = AppMessage.CastStopped(Formats.clock(it)) }
+        }
+        viewModelScope.launch {
+            graph.downloadRequests.events.collect { event ->
+                message.value = when (event) {
+                    is DownloadEvent.StoppedAsking -> AppMessage.StoppedAskingAboutMobileData(event)
+                    is DownloadEvent.Deleted -> AppMessage.DownloadsDeleted(event.keys.size, event)
+                }
+            }
         }
     }
 
@@ -141,6 +165,8 @@ class AppViewModel internal constructor(private val graph: AppGraph) : ViewModel
                 viewModelScope.launch { graph.onDb { graph.shows.setSubscribed(ShowId(message.showId), true) } }
             // "Resume here": playing the loaded episode carries on where it is.
             is AppMessage.CastStopped -> graph.playback.state.value?.let { graph.playback.play(it.id, context = null) }
+            is AppMessage.StoppedAskingAboutMobileData -> graph.downloadRequests.undoStoppedAsking(message.event)
+            is AppMessage.DownloadsDeleted -> graph.downloadRequests.undoDelete(message.event)
             is AppMessage.ShowsAdded -> Unit
         }
     }

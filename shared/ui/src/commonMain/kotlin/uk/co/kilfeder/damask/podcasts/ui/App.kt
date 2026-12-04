@@ -1,5 +1,10 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
+import uk.co.kilfeder.damask.podcasts.ui.components.mobileDataAnswers
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_deleted
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_stopped_asking
+import uk.co.kilfeder.damask.podcasts.ui.components.MobileDataDialog
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.MobileDataAnswers
 import uk.co.kilfeder.damask.podcasts.ui.components.ArtworkKeyInterceptor
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.annotation.ExperimentalCoilApi
@@ -115,6 +120,7 @@ fun App(
                         onBack = viewModel::onBack,
                         onImportFinish = viewModel::onImportFinished,
                         onMessageShow = viewModel::onMessageShown,
+                        mobileData = mobileDataAnswers(viewModel),
                     ),
                 )
             }
@@ -137,6 +143,8 @@ private class AppIntents(
     val onBack: () -> Boolean,
     val onImportFinish: (Int) -> Unit,
     val onMessageShow: () -> Unit,
+    /** The mobile-data dialog's two answers. */
+    val mobileData: MobileDataAnswers,
 )
 
 /**
@@ -149,6 +157,7 @@ private fun Shell(state: AppUiState, graph: AppGraph, intents: AppIntents, modif
     val top = state.nav.top
     val snackbars = remember { SnackbarHostState() }
     ShowMessages(state.message, snackbars, intents)
+    state.mobileDataPrompt?.let { MobileDataDialog(it, intents.mobileData) }
     BackHandler(enabled = top != null) { intents.onBack() }
     val scope = rememberCoroutineScope()
     val showMessage: (String) -> Unit = remember(snackbars, scope) {
@@ -229,10 +238,13 @@ private fun ShowMessages(
             stringResource(Res.string.show_unsubscribed, message.title)
         }
         is AppMessage.CastStopped -> stringResource(Res.string.cast_stopped, message.at)
+        is AppMessage.StoppedAskingAboutMobileData -> stringResource(Res.string.dl_stopped_asking)
+        is AppMessage.DownloadsDeleted -> pluralStringResource(Res.plurals.dl_deleted, message.count, message.count)
     }
     val action = when (message) {
         is AppMessage.ShowsAdded -> null
-        is AppMessage.Unsubscribed -> stringResource(Res.string.undo)
+        is AppMessage.Unsubscribed, is AppMessage.StoppedAskingAboutMobileData, is AppMessage.DownloadsDeleted ->
+            stringResource(Res.string.undo)
         is AppMessage.CastStopped -> stringResource(Res.string.cast_resume_here)
     }
     LaunchedEffect(message) {

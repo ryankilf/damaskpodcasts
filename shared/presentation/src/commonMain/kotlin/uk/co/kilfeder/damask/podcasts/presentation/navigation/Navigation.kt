@@ -26,6 +26,12 @@ sealed interface Destination {
 
     data object Settings : Destination
 
+    /** Settings › Downloads: what's downloading, every download, and temporary copies. */
+    data object Downloads : Destination
+
+    /** Download settings, from the Downloads list. */
+    data object DownloadSettings : Destination
+
     /** Open-source licences, from Settings. */
     data object Licences : Destination
 

@@ -12,6 +12,8 @@ internal class ShowPageActions(
     val onUnsubscribe: (showId: String, title: String) -> Unit,
     /** null beside the Shows list on wide layouts, where there's nothing to go back to. */
     val onBack: (() -> Unit)?,
+    /** Storage full's Manage: the Downloads list. */
+    val onManageDownloads: () -> Unit,
 )
 
 /** What the show page's own controls change (handled by its ViewModel). */

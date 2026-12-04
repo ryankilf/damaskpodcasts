@@ -1,5 +1,12 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
+import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
+import uk.co.kilfeder.damask.podcasts.ui.components.tapOr
+import uk.co.kilfeder.damask.podcasts.ui.components.DownloadEpisodesButton
+import uk.co.kilfeder.damask.podcasts.ui.components.DownloadBannerBar
+import uk.co.kilfeder.damask.podcasts.ui.components.DownloadSelectionFrame
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.resources.genre_queue_find_more
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.fillMaxSize
@@ -85,6 +92,7 @@ internal fun GenreQueueScreen(
     onBack: (() -> Unit)? = null,
     onLeave: () -> Unit = {},
     onFindShows: () -> Unit = {},
+    onManageDownloads: () -> Unit = {},
     viewModel: GenreQueueViewModel = viewModel(key = "genre-$categoryId") { graph.genreQueueViewModel(categoryId) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -116,6 +124,8 @@ internal fun GenreQueueScreen(
             viewModel.onFindMore()
             onFindShows()
         },
+        selection = downloadSelecting(viewModel),
+        onManageDownloads = onManageDownloads,
         modifier = modifier,
     )
 }
@@ -137,6 +147,8 @@ private fun GenreQueueContent(
     onBack: (() -> Unit)?,
     editing: GenreEditState,
     onFindMore: () -> Unit,
+    selection: DownloadSelecting,
+    onManageDownloads: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Loadable(state.loading, modifier) {
@@ -163,20 +175,24 @@ private fun GenreQueueContent(
                     },
                 )
             }
-            GenreQueueList(
-                state = state,
-                onDismissEpisode = onDismissEpisode,
-                onLoadMore = onLoadMore,
-                onOrderChange = onOrderChange,
-                onOpenEpisode = onOpenEpisode,
-                rowPlayer = rowPlayer,
-                categoryId = categoryId,
-                showHeader = showHeader,
-                titleState = titleState,
-                listBackground = listBackground,
-                onFindMore = onFindMore,
-                modifier = Modifier.weight(1f).collapsingListTop(titleState),
-            )
+            DownloadSelectionFrame(state.selecting, selection, Modifier.weight(1f), subtitle = state.name) {
+                GenreQueueList(
+                    state = state,
+                    onDismissEpisode = onDismissEpisode,
+                    onLoadMore = onLoadMore,
+                    onOrderChange = onOrderChange,
+                    onOpenEpisode = onOpenEpisode,
+                    rowPlayer = rowPlayer,
+                    categoryId = categoryId,
+                    showHeader = showHeader,
+                    titleState = titleState,
+                    listBackground = listBackground,
+                    onFindMore = onFindMore,
+                    selection = selection,
+                    onManageDownloads = onManageDownloads,
+                    modifier = it.collapsingListTop(titleState),
+                )
+            }
         }
     }
 }
@@ -194,9 +210,12 @@ private fun GenreQueueList(
     titleState: CollapsingTitleState,
     listBackground: Color,
     onFindMore: () -> Unit,
+    selection: DownloadSelecting,
+    onManageDownloads: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val markPlayed = stringResource(Res.string.mark_played)
+    val selecting = state.selecting != null
     val source = PlaySource.Genre(categoryId)
     // Marks what the Resume / Play button will play, so you can see it before pressing.
     val nextId = state.nextUp?.id
@@ -205,8 +224,8 @@ private fun GenreQueueList(
             row = episode,
             player = rowPlayer,
             source = source,
-            onClick = { onOpenEpisode(episode.id) },
-            swipeLabel = markPlayed,
+            onClick = selection.tapOr(selecting, episode.id) { onOpenEpisode(episode.id) },
+            swipeLabel = markPlayed.takeIf { !selecting },
             onSwipe = { onDismissEpisode(episode.id) },
             background = background,
             playsNext = episode.id == nextId,
@@ -214,8 +233,9 @@ private fun GenreQueueList(
         )
     }
     LazyColumn(modifier) {
-        if (showHeader) genreHeader(state, titleState, rowPlayer, source)
-        if (state.inProgress.isNotEmpty()) {
+        if (showHeader && !selecting) genreHeader(state, titleState, rowPlayer, source)
+        item(key = "banner") { DownloadBannerBar(state.banner, onManageDownloads) }
+        if (state.inProgress.isNotEmpty() && !selecting) {
             item(key = "in-progress") {
                 PrimaryPanel(stringResource(Res.string.home_in_progress), Modifier.padding(top = Spacing.Space2)) {
                     val panel = panelColor()
@@ -234,6 +254,7 @@ private fun GenreQueueList(
                     options = ListOrder.entries,
                     onOrderChange = onOrderChange,
                     modifier = Modifier.padding(top = Spacing.Space4, bottom = Spacing.Space1),
+                    action = selection.headingButton(state.canDownload, selecting),
                 )
             }
         }

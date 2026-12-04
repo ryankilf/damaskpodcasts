@@ -1,0 +1,148 @@
+package uk.co.kilfeder.damask.podcasts.presentation.downloads
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import uk.co.kilfeder.damask.podcasts.core.data.desktopDriverFactory
+import uk.co.kilfeder.damask.podcasts.core.downloads.AudioTransfer
+import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
+import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
+import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
+import uk.co.kilfeder.damask.podcasts.core.model.ShowId
+import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
+import java.io.File
+import kotlin.io.path.createTempDirectory
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+private const val START_MS = 1_790_000_000_000L
+private const val HOUR = 3_600_000L
+
+private class FakePlatform(dir: File) : DownloadPlatform {
+    override val network = MutableStateFlow(NetworkStatus(NetworkType.WIFI))
+    override val directory: String = dir.absolutePath
+    var free = Long.MAX_VALUE
+    val pending = mutableListOf<Boolean>()
+
+    override fun freeBytes() = free
+
+    override fun onPendingChanged(pending: Boolean) {
+        this.pending += pending
+    }
+}
+
+class DownloadsTest {
+    private val file = File.createTempFile("damask-downloads", ".db").also { it.delete() }
+    private val dir = createTempDirectory("damask-dl").toFile()
+    private val platform = FakePlatform(dir)
+    private val audio = ByteArray(100_000) { it.toByte() }
+    private var requests = 0
+    private val graph = AppGraph(
+        desktopDriverFactory(file),
+        wallClockMs = { START_MS },
+        mainDispatcher = Dispatchers.Default.limitedParallelism(1),
+        downloadPlatform = platform,
+        audioTransfer = {
+            AudioTransfer(HttpClient(MockEngine {
+                requests++
+                respond(audio, HttpStatusCode.OK, headersOf(HttpHeaders.ContentLength, audio.size.toString()))
+            }))
+        },
+    )
+    private val key = EpisodeKey(ShowId("hist"), "h1")
+
+    @AfterTest
+    fun cleanUp() {
+        file.delete()
+        dir.deleteRecursively()
+    }
+
+    private fun seed() {
+        val db = graph.db
+        db.categoryQueries.upsert("history", "history", is_system = 0, deleted = 0, hlc = 1)
+        db.showQueries.upsert("hist", "https://hist/feed", "https://hist/feed", "history", null, null, 10, 1, 1)
+        db.feedQueries.upsertShowFeed("hist", "Fieldnotes", null, null, null, null)
+        db.feedQueries.upsertEpisode(
+            "hist", "h1", "The winter of 1947", START_MS - HOUR, "https://cdn/h1.mp3", null, HOUR, null, null,
+            enclosure_length = audio.size.toLong(), enclosure_type = "audio/mpeg",
+        )
+    }
+
+    private suspend fun awaitThat(message: String, check: () -> Boolean) {
+        withTimeout(10_000) { while (!check()) delay(20) }
+        assertTrue(check(), message)
+    }
+
+    @Test
+    fun aDownloadYouAskForLandsOnDiskAndPlaysFromThere() = runBlocking {
+        seed()
+        graph.downloads.request(listOf(key), mobileOk = false)
+        awaitThat("done") { graph.downloadRepository.all().singleOrNull()?.state == DownloadState.DONE }
+        val record = graph.downloadRepository.all().single()
+        assertEquals(DownloadOrigin.CHOSEN, record.origin)
+        assertEquals(audio.size.toLong(), File(record.path!!).length())
+        assertEquals(record.path, graph.episodes.media(key)?.localPath)
+        awaitThat("shown as downloaded") {
+            graph.downloads.view.value.records[key]?.state == DownloadState.DONE
+        }
+        graph.downloads.remove(listOf(key))
+        assertTrue(!File(record.path!!).exists(), "removing deletes the file")
+    }
+
+    @Test
+    fun onMobileDataItWaitsForWifi() = runBlocking {
+        seed()
+        platform.network.value = NetworkStatus(NetworkType.MOBILE)
+        awaitThat("mobile seen") { !graph.downloads.connection.value.kind.name.startsWith("WIFI") }
+        graph.downloads.request(listOf(key), mobileOk = false)
+        awaitThat("queued") { graph.downloads.records.value[key] != null }
+        delay(300)
+        assertEquals(0, requests, "nothing fetched on mobile data")
+        val episode = graph.libraryRepository.load().episode(key)!!
+        assertEquals(DownloadKind.WAITING_FOR_WIFI, graph.downloads.view.value.status(episode).kind)
+        platform.network.value = NetworkStatus(NetworkType.WIFI)
+        awaitThat("done on Wi-Fi") { graph.downloadRepository.all().singleOrNull()?.state == DownloadState.DONE }
+    }
+
+    @Test
+    fun autoDownloadFetchesTheTopOfUpNext() = runBlocking {
+        seed()
+        graph.downloads.setSettings(DownloadSettings(graph.downloads.settings.value.policy.copy(autoDownload = true)))
+        awaitThat("auto download done") {
+            val record = graph.downloadRepository.all().singleOrNull()
+            record?.origin == DownloadOrigin.AUTO && record.state == DownloadState.DONE
+        }
+    }
+
+    @Test
+    fun storageFullPausesWithoutDeleting() = runBlocking {
+        seed()
+        platform.free = 1
+        graph.downloads.request(listOf(key), mobileOk = false)
+        awaitThat("waiting for space") { graph.downloads.view.value.spaceFull }
+        assertEquals(DownloadBanner.STORAGE_FULL, graph.downloads.view.value.banner())
+        assertEquals(DownloadState.QUEUED, graph.downloadRepository.all().single().state)
+    }
+}
+
+class PeriodTest {
+    @Test
+    fun daysAreSaidTheWayPeopleSayThem() {
+        assertEquals(Period(1, PeriodUnit.DAYS), Period.of(1))
+        assertEquals(Period(1, PeriodUnit.WEEKS), Period.of(7))
+        assertEquals(Period(1, PeriodUnit.MONTHS), Period.of(30))
+        assertEquals(Period(3, PeriodUnit.MONTHS), Period.of(91))
+        assertEquals(Period(6, PeriodUnit.MONTHS), Period.of(183))
+        assertEquals(Period(1, PeriodUnit.YEARS), Period.of(365))
+    }
+}

@@ -1,5 +1,12 @@
 package uk.co.kilfeder.damask.podcasts.presentation.shows
 
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadBanner
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.selecting
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelectionUi
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsView
 import uk.co.kilfeder.damask.podcasts.presentation.discover.PreviewHeader
 import uk.co.kilfeder.damask.podcasts.presentation.genres.toColour
 import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
@@ -50,6 +57,12 @@ data class ShowUiState(
     val problem: String? = null,
     /** Opened from Discover and its feed is still being read: the header shows; episodes are placeholders. */
     val episodesLoading: Boolean = false,
+    /** Offline, or storage full: one banner over the episodes. */
+    val banner: DownloadBanner? = null,
+    /** This device can download (the list offers Download episodes…). */
+    val canDownload: Boolean = false,
+    /** Download episodes; null when not selecting. */
+    val selecting: DownloadSelectionUi? = null,
 )
 
 /**
@@ -57,10 +70,19 @@ data class ShowUiState(
  * description, and every episode in its order. That one order is also the order the show plays
  * in, so the list always matches what comes next. Playing from here uses the show's context.
  */
-class ShowViewModel internal constructor(private val graph: AppGraph, showId: String) : ViewModel() {
+class ShowViewModel internal constructor(
+    private val graph: AppGraph,
+    showId: String,
+    private val selection: DownloadSelection = DownloadSelection(graph.downloadRequests),
+) : ViewModel(), DownloadSelecting by selection {
     private val id = ShowId(showId)
 
-    val uiState: StateFlow<ShowUiState> = combine(graph.rotation, graph.previews.state) { rotation, previews ->
+    val uiState: StateFlow<ShowUiState> = combine(
+        graph.rotation,
+        graph.previews.state,
+        graph.downloads.view,
+        selection.active,
+    ) { rotation, previews, downloads, _ ->
         val library = rotation.library
         val show = library.showsById[id] ?: return@combine when (val preview = previews[id]) {
             // Opened from Discover: Apple's details now, the episodes once its feed is read.
@@ -70,14 +92,23 @@ class ShowViewModel internal constructor(private val graph: AppGraph, showId: St
             null -> ShowUiState(loading = false)
         }
         // Opened from Discover: Apple's artwork stays behind the feed's while that loads.
-        state(show, library, rotation, (previews[id] as? PreviewState.Loading)?.header?.artworkUrl)
+        state(show, library, rotation, downloads, (previews[id] as? PreviewState.Loading)?.header?.artworkUrl)
     }.stateInUi(viewModelScope, ShowUiState())
 
-    private fun state(show: Show, library: Library, rotation: Rotation, previewArt: String?): ShowUiState {
+    private fun state(
+        show: Show,
+        library: Library,
+        rotation: Rotation,
+        downloads: DownloadsView,
+        previewArt: String?,
+    ): ShowUiState {
         val now = graph.wallClockMs()
-        val ordered = rotation.showOrder(id)
+        val ordered = rotation.showOrder(id).filterNot(downloads::hidden)
+        // "Next n" counts the episodes still to hear, in the show's order.
+        val selecting = selection.ui(ordered.filterNot { it.isPlayed }, downloads)
         val rows = ordered.map { episode ->
-            val row = episode.toRow(library, rotation, now)
+            val row = episode.toRow(library, rotation, now, downloads)
+                .selecting(selection.rowSelection(episode, downloads))
             // Every row is this show, so the date takes the show name's place.
             row.copy(genre = null, showTitle = row.published.summary)
         }
@@ -95,6 +126,9 @@ class ShowViewModel internal constructor(private val graph: AppGraph, showId: St
             startAt = if (order == ListOrder.OLDEST_FIRST) rows.indexOfFirst { !it.played }.takeIf { it > 0 } else null,
             genres = library.categoryOptions(),
             nextHue = library.nextHue(),
+            selecting = selecting,
+            canDownload = downloads.available,
+            banner = downloads.banner(),
         )
     }
 

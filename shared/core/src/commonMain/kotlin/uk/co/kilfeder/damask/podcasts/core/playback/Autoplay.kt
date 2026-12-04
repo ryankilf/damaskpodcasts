@@ -27,20 +27,23 @@ object Autoplay {
         context: PlayContext,
         finished: EpisodeKey,
         switches: AutoplaySwitches = AutoplaySwitches(),
+        /** Can play now: offline, only what's on the device (the rest is skipped). */
+        playable: (Episode) -> Boolean = { true },
     ): Episode? {
         if (!switches.enabled || switches.stopAfterThis) return null
+        fun next(candidates: Sequence<Episode>) = candidates.firstOrNull { it.key != finished && playable(it) }
         return when (context) {
-            PlayContext.UpNext -> rotation.upNext().firstOrNull { it.key != finished }
-            is PlayContext.Genre -> rotation.genreQueue(context.categoryId).firstOrNull { it.key != finished }
-            is PlayContext.Show -> nextInShow(rotation, context.showId, finished)
+            PlayContext.UpNext -> next(rotation.upNext())
+            is PlayContext.Genre -> next(rotation.genreQueue(context.categoryId))
+            is PlayContext.Show -> next(afterInShow(rotation, context.showId, finished))
             PlayContext.None -> null
         }
     }
 
-    /** The show's next unplayed episode after [finished], in the show's own order. */
-    private fun nextInShow(rotation: Rotation, showId: ShowId, finished: EpisodeKey): Episode? {
+    /** The show's unplayed episodes after [finished], in the show's own order. */
+    private fun afterInShow(rotation: Rotation, showId: ShowId, finished: EpisodeKey): Sequence<Episode> {
         val order = rotation.showOrder(showId)
         val after = order.indexOfFirst { it.key == finished }.let { if (it < 0) order else order.drop(it + 1) }
-        return after.firstOrNull { !it.isPlayed && it.key != finished }
+        return after.asSequence().filter { !it.isPlayed }
     }
 }

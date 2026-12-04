@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.downloadMeta
+import uk.co.kilfeder.damask.podcasts.ui.components.DownloadButton
 import androidx.compose.foundation.layout.wrapContentHeight
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_open_genre
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_open_show
@@ -172,7 +174,7 @@ private fun Player(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 cover = { PlayerArtwork(episode.artworkUrl, episode.fallback, Modifier.fillMaxSize()) },
             )
-            Details(state, episode, links, Modifier.padding(top = Spacing.Space6))
+            Details(state, episode, links, controls, Modifier.padding(top = Spacing.Space6))
             state.position?.let {
                 PositionBar(
                     position = it,
@@ -225,6 +227,7 @@ private fun Details(
     state: EpisodeUiState,
     episode: EpisodeRowUi,
     links: EpisodeLinks,
+    controls: PlayerActions,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space2), modifier = modifier.fillMaxWidth()) {
@@ -250,16 +253,29 @@ private fun Details(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics { heading() },
         )
-        val showLabel = stringResource(Res.string.episode_open_show, episode.showTitle)
-        Text(
-            text = episode.showTitle,
-            style = DamaskTextStyles.Body,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .clickable(onClickLabel = showLabel, role = Role.Button) { links.onOpenShow(episode.id.showId) }
-                .heightIn(min = Sizes.MinTouchTarget)
-                .wrapContentHeight(Alignment.CenterVertically),
-        )
+        // The show's name, with the download button level with it and its state under it.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                val showLabel = stringResource(Res.string.episode_open_show, episode.showTitle)
+                Text(
+                    text = episode.showTitle,
+                    style = DamaskTextStyles.Body,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .clickable(onClickLabel = showLabel, role = Role.Button) { links.onOpenShow(episode.id.showId) }
+                        .heightIn(min = Sizes.MinTouchTarget)
+                        .wrapContentHeight(Alignment.CenterVertically),
+                )
+                downloadMeta(episode.download)?.let {
+                    Text(
+                        text = it,
+                        style = DamaskTextStyles.BodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            DownloadButton(episode.download, controls.download)
+        }
     }
 }
 

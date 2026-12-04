@@ -259,4 +259,106 @@
     <string name="hue_brown">Brown</string>
     <string name="hue_slate">Slate</string>
     <string name="hue_grey">Grey</string>
+    <!-- Downloads (spec › Storage) -->
+    <string name="dl_download">Download</string>
+    <string name="dl_cancel">Cancel download</string>
+    <string name="dl_use_mobile">Waiting for Wi-Fi. Download now on mobile data</string>
+    <string name="dl_keep">Keep</string>
+    <string name="dl_downloaded">Downloaded</string>
+    <string name="dl_retry">Download failed. Try again</string>
+    <string name="dl_remove">Remove download</string>
+    <string name="dl_row_temporary">Temporary copy</string>
+    <string name="dl_row_waiting">Waiting to download</string>
+    <string name="dl_row_downloading">Downloading, %1$d%%</string>
+    <string name="dl_row_failed">Download failed</string>
+    <string name="dl_row_unplayable">Can’t play offline</string>
+    <string name="dl_meta_downloading">Downloading · %1$d%% of %2$s</string>
+    <string name="dl_meta_queued">Waiting to download · %1$s</string>
+    <string name="dl_meta_wifi">Waiting for Wi-Fi · %1$s</string>
+    <string name="dl_meta_space">Waiting for space · %1$s</string>
+    <string name="dl_meta_temporary">Temporary copy · may be cleared</string>
+    <string name="dl_meta_downloaded">Downloaded · %1$s</string>
+    <string name="dl_meta_failed">Download failed</string>
+    <string name="dl_mobile_title">You’re on mobile data</string>
+    <plurals name="dl_mobile_body">
+        <item quantity="one">This episode is about %2$s.</item>
+        <item quantity="other">These %1$d episodes are about %2$s.</item>
+    </plurals>
+    <string name="dl_dont_ask">Don’t ask again</string>
+    <string name="dl_mobile_now">Download now on mobile data</string>
+    <string name="dl_mobile_wait">Wait for Wi-Fi</string>
+    <string name="dl_stopped_asking">We won’t ask about mobile data again. You can turn it back on in Download settings.</string>
+    <plurals name="dl_deleted">
+        <item quantity="one">Download deleted</item>
+        <item quantity="other">%1$d downloads deleted</item>
+    </plurals>
+    <string name="dl_banner_offline">You’re offline. Downloaded episodes still play.</string>
+    <string name="dl_banner_full">Storage full. Downloads are paused.</string>
+    <string name="dl_manage">Manage</string>
+    <string name="dl_menu_download_episodes">Download episodes…</string>
+    <string name="dl_select_title">Download episodes</string>
+    <string name="dl_select_close">Stop choosing episodes</string>
+    <string name="dl_next">Next</string>
+    <string name="dl_unit_episodes">episodes</string>
+    <string name="dl_unit_hours">hours</string>
+    <string name="dl_fewer">Fewer</string>
+    <string name="dl_more">More</string>
+    <string name="dl_select_summary">%1$d to download · ≈ %2$s of %3$s free</string>
+    <plurals name="dl_select_confirm">
+        <item quantity="one">Download %1$d episode</item>
+        <item quantity="other">Download %1$d episodes</item>
+    </plurals>
+    <string name="dl_select_already">Already downloaded</string>
+    <string name="dl_title">Downloads</string>
+    <string name="dl_settings_title">Download settings</string>
+    <string name="dl_settings_open">Download settings</string>
+    <string name="dl_auto_used">Auto downloads</string>
+    <string name="dl_auto_of">%1$s of %2$s</string>
+    <string name="dl_storage_free">%1$s free on this device.</string>
+    <string name="dl_storage_chosen">Plus %1$s you chose.</string>
+    <string name="dl_storage_temporary">Plus %1$s of temporary copies.</string>
+    <string name="dl_change_limit">Change limit</string>
+    <string name="dl_clear_all">Clear all</string>
+    <string name="dl_section_progress">In progress</string>
+    <string name="dl_section_downloaded">Downloaded</string>
+    <string name="dl_section_temporary">Temporary copies</string>
+    <string name="dl_temporary_body">Left over from streaming. Your device may clear these.</string>
+    <string name="dl_delete">Delete download</string>
+    <string name="dl_empty">Nothing downloaded yet. Download an episode from its page, or choose Download episodes… from a list.</string>
+    <string name="dl_clear_title">Delete all downloads?</string>
+    <plurals name="dl_clear_body">
+        <item quantity="one">This frees %2$s from %1$d episode. Damask remembers how far you got, so you can carry on where you left off whenever you’re online.</item>
+        <item quantity="other">This frees %2$s from %1$d episodes. Damask remembers how far you got in each one, so you can carry on where you left off whenever you’re online.</item>
+    </plurals>
+    <string name="dl_delete_all">Delete all</string>
+    <string name="dl_settings_entry_body">Auto download, auto delete, mobile data</string>
+    <string name="dl_group_auto">Auto download</string>
+    <string name="dl_auto">Keep Up Next downloaded</string>
+    <string name="dl_auto_body">The first few episodes, on Wi-Fi</string>
+    <string name="dl_auto_count">Episodes</string>
+    <string name="dl_auto_limit">Up to</string>
+    <string name="dl_auto_mobile">Also on mobile data</string>
+    <string name="dl_auto_mobile_body">Not while Data Saver is on</string>
+    <string name="dl_group_delete">Auto delete</string>
+    <string name="dl_after_played">After playing</string>
+    <string name="dl_after_played_title">Delete downloads after playing</string>
+    <string name="dl_never_played">If never played</string>
+    <string name="dl_never_played_title">Delete unplayed downloads after</string>
+    <string name="dl_never">Never</string>
+    <string name="dl_after_played_body">%1$s after you finish</string>
+    <string name="dl_never_played_body">%1$s after downloading</string>
+    <plurals name="dl_days"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
+    <plurals name="dl_weeks"><item quantity="one">%1$d week</item><item quantity="other">%1$d weeks</item></plurals>
+    <plurals name="dl_months"><item quantity="one">%1$d month</item><item quantity="other">%1$d months</item></plurals>
+    <plurals name="dl_years"><item quantity="one">%1$d year</item><item quantity="other">%1$d years</item></plurals>
+    <string name="dl_group_networks">Networks</string>
+    <string name="dl_ask_mobile">Ask before using mobile data</string>
+    <string name="dl_ask_mobile_body">When you download an episode yourself</string>
+    <string name="dl_roaming">Allow downloads when roaming</string>
+    <string name="dl_roaming_body">Roaming can cost a lot</string>
+    <string name="dl_group_offline">Offline</string>
+    <string name="dl_hide_unplayable">Hide episodes that can’t play</string>
+    <string name="dl_hide_unplayable_body">Instead of dimming them</string>
+    <string name="dl_count_title">Episodes to keep downloaded</string>
+    <string name="dl_limit_title">Auto downloads can use up to</string>
 </resources>

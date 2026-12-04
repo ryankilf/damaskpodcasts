@@ -1,5 +1,11 @@
 package uk.co.kilfeder.damask.podcasts.presentation.home
 
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.selecting
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelectionUi
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadBanner
 import uk.co.kilfeder.damask.podcasts.presentation.format.Summarised
 import uk.co.kilfeder.damask.podcasts.presentation.format.Formats
 import uk.co.kilfeder.damask.podcasts.presentation.app.PAGE_SIZE
@@ -30,27 +36,44 @@ data class HomeUiState(
     val refreshing: Boolean = false,
     /** When feeds were last checked for new episodes ("Checked 12 minutes ago"); null: never. */
     val lastChecked: Summarised? = null,
+    /** Offline, or storage full: one banner over the lists. */
+    val banner: DownloadBanner? = null,
+    /** This device can download (the list offers Download episodes…). */
+    val canDownload: Boolean = false,
+    /** Download episodes, on Up Next; null when not selecting. */
+    val selecting: DownloadSelectionUi? = null,
 )
 
 /** Home: In Progress, then Up Next (spec › Screens). */
-class HomeViewModel internal constructor(private val graph: AppGraph) : ViewModel() {
+class HomeViewModel internal constructor(
+    private val graph: AppGraph,
+    private val selection: DownloadSelection = DownloadSelection(graph.downloadRequests),
+) : ViewModel(), DownloadSelecting by selection {
     private val upNextSize = MutableStateFlow(PAGE_SIZE)
     private val refreshing = MutableStateFlow(false)
 
     val uiState: StateFlow<HomeUiState> = combine(
         graph.rotation,
         upNextSize,
-        refreshing,
-        graph.lastChecked,
-    ) { rotation, size, refreshing, checked ->
+        combine(refreshing, graph.lastChecked, ::Pair),
+        graph.downloads.view,
+        selection.active,
+    ) { rotation, size, (refreshing, checked), downloads, _ ->
         val library = rotation.library
         val now = graph.wallClockMs()
-        val (upNext, more) = rotation.upNext().page(size)
+        val (upNext, more) = rotation.upNext().filterNot(downloads::hidden).page(size)
+        val selecting = selection.ui(upNext, downloads)
         HomeUiState(
             loading = false,
             hasSubscriptions = library.subscribedShows.isNotEmpty(),
-            inProgress = rotation.inProgress().map { it.toRow(library, rotation, now) },
-            upNext = upNext.map { it.toRow(library, rotation, now) },
+            inProgress = rotation.inProgress().filterNot(downloads::hidden)
+                .map { it.toRow(library, rotation, now, downloads) },
+            upNext = upNext.map {
+                it.toRow(library, rotation, now, downloads).selecting(selection.rowSelection(it, downloads))
+            },
+            selecting = selecting,
+            canDownload = downloads.available,
+            banner = downloads.banner(),
             canLoadMore = more,
             refreshing = refreshing,
             lastChecked = checked?.let { Formats.ago(it, now) },

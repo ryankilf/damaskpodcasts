@@ -1,5 +1,12 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.rounded.CheckBox
+import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
+import androidx.compose.material.icons.rounded.DownloadDone
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.RowSelection
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_row_unplayable
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_select_already
 import uk.co.kilfeder.damask.podcasts.ui.theme.genreTones
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.Size
@@ -93,10 +100,12 @@ internal fun EpisodeRow(
     background: Color = MaterialTheme.colorScheme.surface,
     dimPlayed: Boolean = false,
     stripe: Boolean = false,
+    /** In place of the play button (the Downloads list's cancel, delete and Keep). */
+    end: (@Composable () -> Unit)? = null,
 ) {
     val stripeColor = if (stripe) genreTones(row.genreHue).stripe else null
     if (swipeLabel == null) {
-        RowContent(row, playing, onClick, onPlayPause, modifier, dimPlayed && row.played, stripeColor)
+        RowContent(row, playing, onClick, onPlayPause, modifier, dimPlayed && row.played, stripeColor, end)
         return
     }
     val state = rememberSwipeToDismissBoxState()
@@ -168,13 +177,16 @@ private fun RowContent(
     modifier: Modifier = Modifier,
     dimmed: Boolean = false,
     stripe: Color? = null,
+    end: (@Composable () -> Unit)? = null,
 ) {
+    val unplayableLabel = stringResource(Res.string.dl_row_unplayable)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.Space3),
         modifier = modifier
             .then(if (stripe != null) Modifier.genreStripe(stripe) else Modifier)
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(selectableOrClickable(row.selection, onClick))
+            .unplayable(row.unplayable, unplayableLabel)
             .heightIn(min = Sizes.RowMinHeight)
             .padding(horizontal = Spacing.Space4, vertical = Spacing.Space2),
     ) {
@@ -193,7 +205,62 @@ private fun RowContent(
             )
             MetaLine(row, played = dimmed)
         }
-        if (dimmed) ReplayButton(row, onPlayPause) else RowPlayButton(row, playing, onPlayPause)
+        RowEnd(row, playing, onPlayPause, dimmed, end)
+    }
+}
+
+/** The row's end: [end] if given, the checkbox while choosing, else replay or play. */
+@Composable
+private fun RowEnd(
+    row: EpisodeRowUi,
+    playing: Boolean,
+    onPlayPause: () -> Unit,
+    dimmed: Boolean,
+    end: (@Composable () -> Unit)?,
+) {
+    val selection = row.selection
+    when {
+        end != null -> end()
+        selection != null -> SelectionMark(selection)
+        dimmed -> ReplayButton(row, onPlayPause)
+        else -> RowPlayButton(row, playing, if (row.unplayable) ({}) else onPlayPause)
+    }
+}
+
+/** Offline with no copy here: dimmed, and it says why (spec › Storage › Offline). */
+private fun Modifier.unplayable(unplayable: Boolean, label: String): Modifier =
+    if (unplayable) alpha(UNPLAYABLE_ALPHA).semantics { stateDescription = label } else this
+
+/** Unplayable rows (offline, nothing on the device), as drawn: 38%. */
+private const val UNPLAYABLE_ALPHA = 0.38f
+
+/** Selecting, tapping a row ticks it (a checkbox); otherwise it opens the episode. */
+private fun selectableOrClickable(selection: RowSelection?, onClick: () -> Unit): Modifier = when (selection) {
+    null -> Modifier.clickable(role = Role.Button, onClick = onClick)
+    RowSelection.TICKED, RowSelection.UNTICKED -> Modifier.toggleable(
+        value = selection == RowSelection.TICKED,
+        role = Role.Checkbox,
+        onValueChange = { onClick() },
+    )
+    RowSelection.DOWNLOADED, RowSelection.UNAVAILABLE -> Modifier
+}
+
+/** A row's end while selecting: its checkbox, or a greyed tick when it's already downloaded. */
+@Composable
+private fun SelectionMark(selection: RowSelection, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val (icon, tint, label) = when (selection) {
+        RowSelection.TICKED -> Triple(Icons.Rounded.CheckBox, colors.primary, null)
+        RowSelection.UNTICKED -> Triple(Icons.Rounded.CheckBoxOutlineBlank, colors.onSurfaceVariant, null)
+        RowSelection.DOWNLOADED -> Triple(
+            Icons.Rounded.DownloadDone,
+            colors.onSurfaceVariant.copy(alpha = UNPLAYABLE_ALPHA),
+            stringResource(Res.string.dl_select_already),
+        )
+        RowSelection.UNAVAILABLE -> return
+    }
+    Box(contentAlignment = Alignment.Center, modifier = modifier.size(Sizes.MinTouchTarget)) {
+        Icon(icon, contentDescription = label, tint = tint)
     }
 }
 
@@ -221,6 +288,7 @@ private fun MetaLine(row: EpisodeRowUi, modifier: Modifier = Modifier, played: B
                 modifier = Modifier.padding(start = Spacing.Space1).size(Sizes.RowVideoBadge),
             )
         }
+        DownloadMark(row.download, tint = color, modifier = Modifier.padding(start = Spacing.Space1))
     }
 }
 

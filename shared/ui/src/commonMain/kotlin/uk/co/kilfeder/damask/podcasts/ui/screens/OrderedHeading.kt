@@ -32,6 +32,8 @@ internal fun OrderedHeading(
     options: List<ListOrder>,
     onOrderChange: (ListOrder) -> Unit,
     modifier: Modifier = Modifier,
+    /** After the order chip: Download episodes… where the list offers it. */
+    action: (@Composable () -> Unit)? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -50,6 +52,7 @@ internal fun OrderedHeading(
             label = stringResource(Res.string.show_order_label, orderName(order)),
             onSelect = onOrderChange,
         )
+        action?.invoke()
     }
 }
 

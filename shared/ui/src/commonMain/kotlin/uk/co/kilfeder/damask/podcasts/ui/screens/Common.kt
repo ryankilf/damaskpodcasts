@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import androidx.compose.foundation.layout.Row
 import uk.co.kilfeder.damask.podcasts.ui.components.damaskFill
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.clip
@@ -124,17 +125,41 @@ private fun DamaskTile(icon: ImageVector, modifier: Modifier = Modifier) {
 /** The empty-state tile's pattern is a little lighter than the play button's. */
 private const val PANEL_PATTERN_ALPHA = 0.14f
 
-internal fun LazyListScope.sectionHeader(key: String, stringResourceKey: StringResource) {
+/** A section's heading, with an optional line under it ([body]) and a button at its end ([action]). */
+internal fun LazyListScope.sectionHeader(
+    key: String,
+    stringResourceKey: StringResource,
+    body: StringResource? = null,
+    action: (@Composable () -> Unit)? = null,
+) {
     item(key = "header-$key") {
-        Text(
-            text = stringResource(stringResourceKey),
-            // The design's section headings ("Up next") use the title style, like the panel's.
-            style = DamaskTextStyles.Title,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .padding(start = Spacing.Space4, end = Spacing.Space4, top = Spacing.Space6, bottom = Spacing.Space2)
-                .semantics { heading() },
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(
+                start = Spacing.Space4,
+                end = Spacing.Space2,
+                top = Spacing.Space6,
+                bottom = Spacing.Space2,
+            ),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Space1)) {
+                Text(
+                    text = stringResource(stringResourceKey),
+                    // The design's section headings ("Up next") use the title style, like the panel's.
+                    style = DamaskTextStyles.Title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() },
+                )
+                body?.let {
+                    Text(
+                        text = stringResource(it),
+                        style = DamaskTextStyles.BodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            action?.invoke()
+        }
     }
 }
 

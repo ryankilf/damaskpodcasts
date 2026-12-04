@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.played
 
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.markUnplayed
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
@@ -24,13 +25,13 @@ data class PlayedUiState(
 
 /** Played: every episode with activity, newest first; supports undoing a mark-played. */
 class PlayedViewModel internal constructor(private val graph: AppGraph) : ViewModel() {
-    val uiState: StateFlow<PlayedUiState> = graph.rotation.map { rotation ->
+    val uiState: StateFlow<PlayedUiState> = combine(graph.rotation, graph.downloads.view) { rotation, downloads ->
         val library = rotation.library
         val now = graph.wallClockMs()
         PlayedUiState(
             loading = false,
             rows = rotation.played().map { episode ->
-                PlayedRowUi(episode.toRow(library, rotation, now), episode.isPlayed)
+                PlayedRowUi(episode.toRow(library, rotation, now, downloads), episode.isPlayed)
             },
         )
     }.stateInUi(viewModelScope, PlayedUiState())

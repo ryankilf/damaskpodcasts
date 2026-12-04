@@ -43,6 +43,19 @@ class AutoplayTest {
     }
 
     @Test
+    fun offlineAutoplaySkipsWhatCantPlay() {
+        val rotation = rotationAfter(
+            justFinished,
+            episode("hist", "h2", publishedDaysAgo = 2),
+            episode("hist", "h3", publishedDaysAgo = 3),
+        )
+        val next = Autoplay.next(rotation, PlayContext.Genre(CategoryId("History")), finishedKey, playable = {
+            it.key.guid == "h3"
+        })
+        assertEquals("h3", next?.key?.guid)
+    }
+
+    @Test
     fun genreContextPlaysNextInThatQueue() {
         val rotation = rotationAfter(justFinished, episode("hist", "h2", publishedDaysAgo = 2), episode("tech", "t1"))
         val next = Autoplay.next(rotation, PlayContext.Genre(CategoryId("History")), finishedKey)

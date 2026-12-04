@@ -112,7 +112,9 @@ class PlaybackController internal constructor(
         scope.launch {
             core.locked {
                 val current = session ?: return@locked
-                val next = Autoplay.next(graph.freshRotation(), current.context, current.key) ?: return@locked
+                val playable = graph.downloads.view.value::playable
+                val next = Autoplay.next(graph.freshRotation(), current.context, current.key, playable = playable)
+                    ?: return@locked
                 start(next.key, current.context)
             }
         }

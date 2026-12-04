@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.presentation.episodes
 
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.EpisodeDownloadActions
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.EpisodeDownloads
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsView
 import uk.co.kilfeder.damask.podcasts.presentation.playback.toContext
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import uk.co.kilfeder.damask.podcasts.presentation.format.fraction
@@ -69,9 +72,9 @@ data class EpisodeUiState(
 class EpisodeViewModel internal constructor(
     private val graph: AppGraph,
     private val id: EpisodeId,
-) : ViewModel() {
+) : ViewModel(), EpisodeDownloadActions by EpisodeDownloads(graph, id) {
     val uiState: StateFlow<EpisodeUiState> =
-        combine(graph.rotation, graph.playback.state) { rotation, now ->
+        combine(graph.rotation, graph.playback.state, graph.downloads.view) { rotation, now, downloads ->
             val library = rotation.library
             val key = id.toKey()
             val episode = library.episode(key)
@@ -79,7 +82,7 @@ class EpisodeViewModel internal constructor(
                 EpisodeUiState(loading = false)
             } else {
                 val notes = ShowNotes.parse(graph.onDb { graph.episodes.notes(key) })
-                withPlayback(stateFor(episode, library, rotation, notes), now?.takeIf { it.id == id })
+                withPlayback(stateFor(episode, library, rotation, downloads, notes), now?.takeIf { it.id == id })
             }
         }.stateInUi(viewModelScope, EpisodeUiState())
 
@@ -125,13 +128,14 @@ class EpisodeViewModel internal constructor(
         episode: Episode,
         library: Library,
         rotation: Rotation,
+        downloads: DownloadsView,
         notes: List<NotesBlock>,
     ): EpisodeUiState {
         val category = library.showsById[episode.key.showId]?.let(library::categoryOf)
         val positionMs = episode.position?.positionMs?.takeIf { rotation.isInProgress(episode) } ?: 0
         return EpisodeUiState(
             loading = false,
-            episode = episode.toRow(library, rotation, graph.wallClockMs()),
+            episode = episode.toRow(library, rotation, graph.wallClockMs(), downloads),
             genre = category?.name,
             genreId = category?.id?.value,
             position = position(positionMs, episode.durationMs),

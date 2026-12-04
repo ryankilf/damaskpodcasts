@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings_entry_body
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_title
+import androidx.compose.material.icons.rounded.DownloadForOffline
 import uk.co.kilfeder.damask.podcasts.ui.resources.row_meta
 import uk.co.kilfeder.damask.podcasts.ui.resources.settings_footer_love
 import uk.co.kilfeder.damask.podcasts.ui.resources.settings_footer_by
@@ -68,6 +71,7 @@ internal fun SettingsScreen(
     graph: AppGraph,
     onImport: () -> Unit,
     onLicences: () -> Unit,
+    onDownloads: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = viewModel { graph.settingsViewModel() },
 ) {
@@ -78,6 +82,7 @@ internal fun SettingsScreen(
         onHideExplicitChange = viewModel::onHideExplicitChanged,
         onImport = onImport,
         onLicences = onLicences,
+        onDownloads = onDownloads,
         onOpenTheme = { themeOpen = true },
         modifier = modifier,
     )
@@ -103,6 +108,7 @@ private fun SettingsContent(
     onHideExplicitChange: (Boolean) -> Unit,
     onImport: () -> Unit,
     onLicences: () -> Unit,
+    onDownloads: () -> Unit,
     onOpenTheme: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -125,6 +131,12 @@ private fun SettingsContent(
                     title = stringResource(Res.string.import_subscriptions),
                     body = stringResource(Res.string.settings_import_body),
                     onClick = onImport,
+                )
+                LinkRow(
+                    icon = Icons.Rounded.DownloadForOffline,
+                    title = stringResource(Res.string.dl_title),
+                    body = stringResource(Res.string.dl_settings_entry_body),
+                    onClick = onDownloads,
                 )
                 GroupHeading(stringResource(Res.string.settings_group_search))
                 SwitchRow(
@@ -175,77 +187,5 @@ private fun Footer(modifier: Modifier = Modifier) {
             modifier = Modifier.size(Sizes.FooterHeart),
         )
         Text(stringResource(Res.string.settings_footer_by), style = DamaskTextStyles.BodySmall, color = muted)
-    }
-}
-
-/** A group's label, in primary (design hand-off › Settings). */
-@Composable
-private fun GroupHeading(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = DamaskTextStyles.Label,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier
-            .padding(start = Spacing.Space4, end = Spacing.Space4, top = Spacing.Space4, bottom = Spacing.Space1)
-            .semantics { heading() },
-    )
-}
-
-/** A row that opens something: icon, title, a line under it, and a chevron. */
-@Composable
-private fun LinkRow(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SettingRow(icon, title, body, modifier.clickable(role = Role.Button, onClick = onClick)) {
-        Icon(
-            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val toggle = modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-    SettingRow(icon, title, body, toggle) {
-        // The row handles the toggle, so the switch itself doesn't take clicks.
-        Switch(checked = checked, onCheckedChange = null)
-    }
-}
-
-@Composable
-private fun SettingRow(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    modifier: Modifier = Modifier,
-    end: @Composable () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Space4),
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = Sizes.RowMinHeight)
-            .padding(horizontal = Spacing.Space4, vertical = Spacing.Space2),
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Space1 / 2)) {
-            Text(title, style = DamaskTextStyles.Body, color = MaterialTheme.colorScheme.onSurface)
-            Text(body, style = DamaskTextStyles.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        end()
     }
 }

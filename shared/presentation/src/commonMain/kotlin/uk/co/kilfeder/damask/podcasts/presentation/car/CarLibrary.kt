@@ -87,7 +87,7 @@ class CarLibrary internal constructor(private val graph: AppGraph) {
     )
 
     private fun episode(episode: Episode, rotation: Rotation, source: PlaySource): CarItem {
-        val row = episode.toRow(rotation.library, rotation, graph.wallClockMs())
+        val row = episode.toRow(rotation.library, rotation, graph.wallClockMs(), graph.downloads.view.value)
         val length = row.length?.summary
         return CarItem(
             mediaId = CarIds.of(CarNode.Episode(row.id, source)),

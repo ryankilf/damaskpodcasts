@@ -157,6 +157,13 @@ object Sizes {
     /** The small video badge after an episode row's length. */
     val RowVideoBadge = 14.dp
 
+    /** A download's progress ring (rows, the download button), and the stop square inside the button's. */
+    val DownloadRingStroke = 2.dp
+    val DownloadStopIcon = 14.dp
+
+    /** The auto-download allowance bar on the Downloads list's storage card. */
+    val StorageBarHeight = 8.dp
+
     /** The list pane on wide layouts (TabletHome, TabletGenres artboards), and a pane's heading. */
     val ListPaneWidth = 440.dp
 
