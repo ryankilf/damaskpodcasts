@@ -4,6 +4,8 @@ import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeOrder
 import uk.co.kilfeder.damask.podcasts.core.model.KeepMode
 import uk.co.kilfeder.damask.podcasts.core.model.PlayedBy
+import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
+import uk.co.kilfeder.damask.podcasts.core.model.SavedAudio
 
 /** Encodings of enum-like TEXT/INTEGER columns. Unknown values decode to null ("automatic"). */
 internal object Columns {
@@ -34,6 +36,14 @@ internal object Columns {
     fun keepMode(raw: String?): KeepMode? = KeepMode.entries.firstOrNull { it.name == raw }
 
     fun playedBy(raw: String?): PlayedBy? = PlayedBy.entries.firstOrNull { it.name == raw }
+
+    fun downloadOrigin(raw: String?): DownloadOrigin? = DownloadOrigin.entries.firstOrNull { it.name == raw }
+
+    /** The library's view of a `download` row: who asked, and whether the file is there. */
+    fun savedAudio(origin: String?, state: String?): SavedAudio? =
+        downloadOrigin(origin)?.let { SavedAudio(it, done = state == DONE) }
+
+    const val DONE = "DONE"
 
     fun bool(raw: Long): Boolean = raw != 0L
 

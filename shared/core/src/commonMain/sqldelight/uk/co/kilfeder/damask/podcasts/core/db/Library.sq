@@ -10,7 +10,8 @@ SELECT
   e.published_at,
   e.duration_ms AS feed_duration_ms,
   m.duration_ms AS player_duration_ms,
-  e.download_path IS NOT NULL AS downloaded,
+  d.origin AS download_origin,
+  d.state AS download_state,
   p.position_ms,
   p.duration_at_save_ms,
   p.play_context,
@@ -20,9 +21,13 @@ SELECT
   pl.hlc AS played_hlc,
   e.title,
   COALESCE(e.image_url, sf.image_url) AS image_url,
-  e.video_url IS NOT NULL AS has_video
+  e.video_url IS NOT NULL AS has_video,
+  e.enclosure_length,
+  e.enclosure_type,
+  e.enclosure_url
 FROM episode e
 LEFT JOIN show_feed sf ON sf.show_id = e.show_id
+LEFT JOIN download d ON d.show_id = e.show_id AND d.guid = e.guid
 LEFT JOIN episode_meta m ON m.show_id = e.show_id AND m.guid = e.guid
 LEFT JOIN episode_position p ON p.show_id = e.show_id AND p.guid = e.guid
 LEFT JOIN episode_played pl ON pl.show_id = e.show_id AND pl.guid = e.guid
@@ -33,7 +38,8 @@ SELECT
   m.published_at,
   CAST(NULL AS INTEGER),
   m.duration_ms,
-  0,
+  CAST(NULL AS TEXT),
+  CAST(NULL AS TEXT),
   p.position_ms,
   p.duration_at_save_ms,
   p.play_context,
@@ -43,7 +49,10 @@ SELECT
   pl.hlc,
   m.title,
   sf.image_url,
-  0
+  0,
+  CAST(NULL AS INTEGER),
+  CAST(NULL AS TEXT),
+  CAST(NULL AS TEXT)
 FROM episode_meta m
 LEFT JOIN show_feed sf ON sf.show_id = m.show_id
 LEFT JOIN episode_position p ON p.show_id = m.show_id AND p.guid = m.guid
@@ -58,7 +67,8 @@ SELECT
   e.published_at,
   e.duration_ms AS feed_duration_ms,
   m.duration_ms AS player_duration_ms,
-  e.download_path IS NOT NULL AS downloaded,
+  d.origin AS download_origin,
+  d.state AS download_state,
   p.position_ms,
   p.duration_at_save_ms,
   p.play_context,
@@ -68,9 +78,13 @@ SELECT
   pl.hlc AS played_hlc,
   e.title,
   COALESCE(e.image_url, sf.image_url) AS image_url,
-  e.video_url IS NOT NULL AS has_video
+  e.video_url IS NOT NULL AS has_video,
+  e.enclosure_length,
+  e.enclosure_type,
+  e.enclosure_url
 FROM episode e
 LEFT JOIN show_feed sf ON sf.show_id = e.show_id
+LEFT JOIN download d ON d.show_id = e.show_id AND d.guid = e.guid
 LEFT JOIN episode_meta m ON m.show_id = e.show_id AND m.guid = e.guid
 LEFT JOIN episode_position p ON p.show_id = e.show_id AND p.guid = e.guid
 LEFT JOIN episode_played pl ON pl.show_id = e.show_id AND pl.guid = e.guid

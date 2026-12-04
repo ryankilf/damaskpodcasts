@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.UserAgent
 import kotlinx.coroutines.CancellationException
 
@@ -57,6 +58,21 @@ object HttpClients {
     val images: HttpClient by lazy { base.config { followRedirects = true }.upgradeHttpToHttps() }
 
     val directory: HttpClient by lazy { base.config { followRedirects = true } }
+
+    /**
+     * Episode downloads: redirects followed, and no limit on the whole request (an hour of audio
+     * on a slow line takes a while); a stalled connection still times out.
+     */
+    val audio: HttpClient by lazy {
+        base.config {
+            followRedirects = true
+            install(HttpTimeout) {
+                requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+                socketTimeoutMillis = TIMEOUT_MS
+                connectTimeoutMillis = TIMEOUT_MS
+            }
+        }.upgradeHttpToHttps()
+    }
 }
 
 /**

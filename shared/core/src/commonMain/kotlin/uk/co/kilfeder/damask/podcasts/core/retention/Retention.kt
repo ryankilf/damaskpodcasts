@@ -2,6 +2,7 @@ package uk.co.kilfeder.damask.podcasts.core.retention
 
 import uk.co.kilfeder.damask.podcasts.core.model.newestFirst
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
+import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.core.model.KeepMode
 import uk.co.kilfeder.damask.podcasts.core.model.Show
@@ -12,7 +13,8 @@ import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
  * local `episode` cache is pruned; `episode_meta` (what Played needs) is never touched here.
  *
  * Pinned episodes are never pruned: anything in progress (expired in-progress episodes lose this
- * protection) and anything downloaded.
+ * protection) and any download you asked for or kept. Auto downloads aren't pinned: when their
+ * episode is pruned, the next download sweep deletes the file.
  */
 class Retention(private val rules: ListeningRules) {
 
@@ -28,5 +30,5 @@ class Retention(private val rules: ListeningRules) {
     }
 
     private fun isPinned(episode: Episode, show: Show, nowMs: Long): Boolean =
-        episode.isDownloaded || rules.isInProgress(episode, show, nowMs)
+        episode.download?.origin == DownloadOrigin.CHOSEN || rules.isInProgress(episode, show, nowMs)
 }

@@ -18,6 +18,10 @@ data class FeedEpisode(
     val notesHtml: String? = null,
     /** A video version to stream (`podcast:alternateEnclosure`, see [VideoEnclosures]); null = audio only. */
     val videoUrl: String? = null,
+    /** The enclosure's `length` in bytes; null when missing or not a positive number. */
+    val enclosureLength: Long? = null,
+    /** The enclosure's `type` (`audio/mpeg`, `video/mp4`); null when missing. */
+    val enclosureType: String? = null,
 )
 
 /** A parsed RSS podcast feed: just what the app stores (spec › Data model, local-only tables). */

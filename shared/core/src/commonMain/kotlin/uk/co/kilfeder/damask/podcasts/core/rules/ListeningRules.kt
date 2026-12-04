@@ -6,6 +6,7 @@ import uk.co.kilfeder.damask.podcasts.core.model.Episode
 import uk.co.kilfeder.damask.podcasts.core.model.Hlc
 import uk.co.kilfeder.damask.podcasts.core.model.PlayedBy
 import uk.co.kilfeder.damask.podcasts.core.model.Show
+import uk.co.kilfeder.damask.podcasts.core.model.PositionState
 import uk.co.kilfeder.damask.podcasts.core.model.ShowType
 import uk.co.kilfeder.damask.podcasts.core.model.laterOf
 import kotlin.math.roundToLong
@@ -61,11 +62,22 @@ class ListeningRules(val settings: ListeningSettings = ListeningSettings()) {
      * within the expiry window (serial shows never expire). Expiry is derived, never written.
      */
     fun isInProgress(episode: Episode, show: Show, nowMs: Long): Boolean {
-        val position = episode.position ?: return false
-        if (position.positionMs <= 0) return false
+        val position = startedPosition(episode) ?: return false
+        return !isExpired(position.hlc, show, nowMs)
+    }
+
+    /** Started and not finished, but left untouched past the expiry window: no longer In Progress. */
+    fun hasExpiredInProgress(episode: Episode, show: Show, nowMs: Long): Boolean {
+        val position = startedPosition(episode) ?: return false
+        return isExpired(position.hlc, show, nowMs)
+    }
+
+    private fun startedPosition(episode: Episode): PositionState? {
+        val position = episode.position ?: return null
+        if (position.positionMs <= 0) return null
         val played = episode.played
         val started = played == null || !played.played || position.hlc > played.hlc
-        return started && !isExpired(position.hlc, show, nowMs)
+        return position.takeIf { started }
     }
 
     private fun isExpired(touched: Hlc, show: Show, nowMs: Long): Boolean =

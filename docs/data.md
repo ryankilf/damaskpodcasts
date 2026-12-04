@@ -76,6 +76,10 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 `migrations/10.sqm` clears every feed's ETag and Last-Modified, so the next refresh fetches each feed in full. Feeds fetched before schema 10 kept being answered "not modified", so the new parser never saw their video versions. **Whenever the parser learns to read something new, add the same reset**, or existing shows won't get it until their feed happens to change.
 
+## Schema 12: downloads
+
+`migrations/11.sqm` adds `episode.enclosure_length` and `episode.enclosure_type` (size estimates; a `video/*` enclosure can't be downloaded) and the `download` table: one row per download on this device, never synced (spec › Storage). `episode.download_path` is no longer used; SQLite 3.32 can't drop it. Feeds are re-read in full once so the new columns fill in. `core/data/DownloadRepository` writes the table; progress is kept in memory only, so a download running doesn't reload the library on every chunk.
+
 ## Changing the schema
 
 1. Edit the `.sq` files.

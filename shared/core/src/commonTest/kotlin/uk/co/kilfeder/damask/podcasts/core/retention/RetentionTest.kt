@@ -5,6 +5,8 @@ import uk.co.kilfeder.damask.podcasts.core.at
 import uk.co.kilfeder.damask.podcasts.core.daysAgo
 import uk.co.kilfeder.damask.podcasts.core.episode
 import uk.co.kilfeder.damask.podcasts.core.model.KeepMode
+import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
+import uk.co.kilfeder.damask.podcasts.core.model.SavedAudio
 import uk.co.kilfeder.damask.podcasts.core.model.ShowType
 import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
 import uk.co.kilfeder.damask.podcasts.core.model.MINUTE_MS
@@ -48,11 +50,20 @@ class RetentionTest {
     @Test
     fun pinnedEpisodesAreNeverPruned() {
         val episodes = feed(10) + listOf(
-            episode("s", "downloaded", publishedDaysAgo = 50).copy(isDownloaded = true),
+            episode("s", "downloaded", publishedDaysAgo = 50)
+                .copy(download = SavedAudio(DownloadOrigin.CHOSEN, done = true)),
             episode("s", "in-progress", publishedDaysAgo = 50).at(MINUTE_MS, daysAgo(1)),
             episode("s", "expired", publishedDaysAgo = 300).at(MINUTE_MS, daysAgo(200)),
         )
         val pruned = retention.episodesToPrune(show("s", "c"), episodes, NOW_MS)
         assertEquals(listOf("expired"), pruned.map { it.guid }, "expired in-progress loses protection")
+    }
+
+    @Test
+    fun autoDownloadsAreNotPinned() {
+        val auto = episode("s", "auto", publishedDaysAgo = 50)
+            .copy(download = SavedAudio(DownloadOrigin.AUTO, done = true))
+        val pruned = retention.episodesToPrune(show("s", "c"), feed(10) + auto, NOW_MS)
+        assertEquals(listOf("auto"), pruned.map { it.guid })
     }
 }

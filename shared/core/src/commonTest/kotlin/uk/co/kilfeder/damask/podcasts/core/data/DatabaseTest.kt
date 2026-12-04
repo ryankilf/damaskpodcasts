@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.core.data
 
+import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
+import uk.co.kilfeder.damask.podcasts.core.model.SavedAudio
+import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.HOUR_MS
 import uk.co.kilfeder.damask.podcasts.core.NOW_MS
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
@@ -59,6 +62,8 @@ class DatabaseTest {
             duration_ms = HOUR_MS,
             notes_html = "<p>Notes for $guid</p>",
             video_url = null,
+            enclosure_length = 52_000_000,
+            enclosure_type = "audio/mpeg",
         )
     }
 
@@ -214,5 +219,42 @@ class DatabaseTest {
         // History (never listened) leads; one episode per category per round.
         assertEquals(listOf("h-new", "t-new", "h-old"), rotation.upNext().guids)
         assertEquals(listOf("history", "Uncategorised", "tech"), rotation.genres().map { it.name })
+    }
+
+    // --- Downloads -----------------------------------------------------------------------------
+
+    @Test
+    fun downloadsReachTheLibraryAndPlayback() {
+        category("c")
+        show("s", "c")
+        feedEpisode("s", "e")
+        val downloads = DownloadRepository(db)
+        downloads.request(key("s", "e"), DownloadOrigin.AUTO, mobileOk = false, nowMs = NOW_MS)
+        val queued = LibraryRepository(db).load().episode(key("s", "e"))!!
+        assertEquals(SavedAudio(DownloadOrigin.AUTO, done = false), queued.download)
+        assertEquals(52_000_000L, queued.enclosureBytes)
+        assertNull(EpisodeRepository(db).media(key("s", "e"))!!.localPath, "not until it's done")
+
+        downloads.request(key("s", "e"), DownloadOrigin.CHOSEN, mobileOk = true, nowMs = NOW_MS)
+        downloads.markDone(key("s", "e"), DownloadOrigin.AUTO, "/d/e.mp3", 51_000_000, NOW_MS)
+        val record = downloads.all().single()
+        assertEquals(DownloadOrigin.CHOSEN, record.origin, "asking for it makes it yours; done keeps that")
+        assertEquals(true, record.mobileOk)
+        assertEquals("/d/e.mp3", EpisodeRepository(db).media(key("s", "e"))!!.localPath)
+        assertEquals(true, LibraryRepository(db).load().episode(key("s", "e"))!!.isDownloaded)
+
+        downloads.delete(key("s", "e"))
+        assertEquals(emptyList(), downloads.all())
+    }
+
+    @Test
+    fun aFailedDownloadAskedForAgainIsQueued() {
+        val downloads = DownloadRepository(db)
+        downloads.request(key("s", "e"), DownloadOrigin.CHOSEN, mobileOk = false, nowMs = NOW_MS)
+        downloads.markFailed(key("s", "e"))
+        assertEquals(DownloadState.FAILED, downloads.all().single().state)
+        downloads.request(key("s", "e"), DownloadOrigin.AUTO, mobileOk = false, nowMs = NOW_MS)
+        assertEquals(DownloadState.QUEUED, downloads.all().single().state)
+        assertEquals(DownloadOrigin.CHOSEN, downloads.all().single().origin)
     }
 }

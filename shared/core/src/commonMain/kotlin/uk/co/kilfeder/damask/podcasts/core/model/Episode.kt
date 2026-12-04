@@ -68,16 +68,32 @@ data class Episode(
     val playerDurationMs: Long? = null,
     val position: PositionState? = null,
     val played: PlayedState? = null,
-    val isDownloaded: Boolean = false,
+    /** This device's download of it, done or on its way; null = none (see `core/downloads`). */
+    val download: SavedAudio? = null,
     /** Display only: the rules never read these. */
     val title: String = "",
     /** The episode's artwork, falling back to the show's. */
     val imageUrl: String? = null,
     /** It has a video version to watch (display only: the rules never read it). */
     val hasVideo: Boolean = false,
+    /** The enclosure's declared size in bytes; null or 0 when the feed doesn't say. */
+    val enclosureBytes: Long? = null,
+    /** The only enclosure is a video: it plays, but can't be downloaded. */
+    val videoOnly: Boolean = false,
+    /** The feed's enclosure URL (null once it has left its feed): the streaming cache's key. */
+    val audioUrl: String? = null,
 ) {
+    /** On this device, playable with no network. */
+    val isDownloaded: Boolean get() = download?.done == true
+
     /** duration(episode): the player's value when known, otherwise the feed's, otherwise unknown. */
     val durationMs: Long? get() = playerDurationMs ?: feedDurationMs
 
     val isPlayed: Boolean get() = played?.played == true
 }
+
+/** Who asked for a download. A kept temporary copy, or a kept auto download, is [CHOSEN]. */
+enum class DownloadOrigin { CHOSEN, AUTO }
+
+/** An episode's download on this device, as the rules see it. */
+data class SavedAudio(val origin: DownloadOrigin, val done: Boolean)

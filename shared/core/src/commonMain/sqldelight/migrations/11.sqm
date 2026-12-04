@@ -1,0 +1,20 @@
+-- Schema 11 -> 12: downloads (spec › Storage). The enclosure's declared size and type, for size
+-- estimates and to tell a video-only episode (which can't be downloaded); one row per download on
+-- this device, never synced. Feeds are read in full once more so the new columns fill in.
+ALTER TABLE episode ADD COLUMN enclosure_length INTEGER;
+ALTER TABLE episode ADD COLUMN enclosure_type TEXT;
+
+CREATE TABLE download (
+  show_id       TEXT NOT NULL,
+  guid          TEXT NOT NULL,
+  origin        TEXT NOT NULL,
+  state         TEXT NOT NULL,
+  mobile_ok     INTEGER NOT NULL DEFAULT 0,
+  requested_at  INTEGER NOT NULL,
+  completed_at  INTEGER,
+  bytes         INTEGER,
+  path          TEXT,
+  PRIMARY KEY (show_id, guid)
+);
+
+UPDATE feed_fetch_state SET etag = NULL, last_modified = NULL;

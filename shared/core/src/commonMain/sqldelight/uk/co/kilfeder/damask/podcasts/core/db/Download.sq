@@ -1,0 +1,51 @@
+-- Local only: this device's downloads (spec › Storage). Never synced; a file per DONE row.
+-- Added in schema 12 (see migrations/11.sqm). No foreign key to `episode`: retention may prune
+-- an episode, and the orphaned row and file are cleared by the next sweep.
+CREATE TABLE download (
+  show_id       TEXT NOT NULL,
+  guid          TEXT NOT NULL,
+  origin        TEXT NOT NULL,             -- CHOSEN (asked for, or kept) | AUTO (auto download)
+  state         TEXT NOT NULL,             -- QUEUED | DONE | FAILED
+  mobile_ok     INTEGER NOT NULL DEFAULT 0, -- the listener said "Download now on mobile data"
+  requested_at  INTEGER NOT NULL,
+  completed_at  INTEGER,
+  bytes         INTEGER,                   -- the file's size once DONE
+  path          TEXT,                      -- the file, once DONE
+  PRIMARY KEY (show_id, guid)
+);
+
+selectAll:
+SELECT * FROM download;
+
+-- Ask for a download, or upgrade one: a chosen download outranks an auto one, and a failed one
+-- goes back in the queue.
+request:
+INSERT INTO download (show_id, guid, origin, state, mobile_ok, requested_at)
+VALUES (:show_id, :guid, :origin, 'QUEUED', :mobile_ok, :requested_at)
+ON CONFLICT (show_id, guid) DO UPDATE SET
+  origin = CASE WHEN excluded.origin = 'CHOSEN' THEN 'CHOSEN' ELSE download.origin END,
+  state = CASE WHEN download.state = 'FAILED' THEN 'QUEUED' ELSE download.state END,
+  mobile_ok = MAX(download.mobile_ok, excluded.mobile_ok);
+
+-- Keep: a temporary copy saved, or an auto download made yours.
+markDone:
+INSERT INTO download (show_id, guid, origin, state, mobile_ok, requested_at, completed_at, bytes, path)
+VALUES (:show_id, :guid, :origin, 'DONE', 0, :completed_at, :completed_at, :bytes, :path)
+ON CONFLICT (show_id, guid) DO UPDATE SET
+  state = 'DONE',
+  origin = CASE WHEN excluded.origin = 'CHOSEN' THEN 'CHOSEN' ELSE download.origin END,
+  completed_at = excluded.completed_at,
+  bytes = excluded.bytes,
+  path = excluded.path;
+
+setOrigin:
+UPDATE download SET origin = :origin WHERE show_id = :show_id AND guid = :guid;
+
+markFailed:
+UPDATE download SET state = 'FAILED' WHERE show_id = :show_id AND guid = :guid;
+
+allowMobile:
+UPDATE download SET mobile_ok = :mobile_ok WHERE show_id = :show_id AND guid = :guid;
+
+delete:
+DELETE FROM download WHERE show_id = :show_id AND guid = :guid;

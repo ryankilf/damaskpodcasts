@@ -67,8 +67,8 @@ class FeedRepository(
     fun fetchState(id: ShowId): Feed_fetch_state? = db.feedFetchStateQueries.selectByShow(id.value).executeAsOneOrNull()
 
     /**
-     * Stores a fetched feed: channel data, categories and episodes, then applies retention. The
-     * download path of existing episodes is kept.
+     * Stores a fetched feed: channel data, categories and episodes, then applies retention.
+     * Downloads live in their own table, so a refresh never touches them.
      */
     fun applyFeed(id: ShowId, fetched: FetchedFeed) = db.transaction {
         val doc = fetched.document
@@ -89,6 +89,8 @@ class FeedRepository(
                 duration_ms = episode.durationMs,
                 notes_html = episode.notesHtml,
                 video_url = episode.videoUrl,
+                enclosure_length = episode.enclosureLength,
+                enclosure_type = episode.enclosureType,
             )
         }
         prune(id, ShowType.fromItunesType(doc.itunesType))

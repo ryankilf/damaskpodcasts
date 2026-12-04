@@ -36,7 +36,7 @@ One rule orders everything: **unfinished first, then least recently played (LRP)
 
 **Unplayed is not a backlog.** New episodes arrive faster than anyone could listen, so the app never treats unplayed episodes as a to-do list. Shows default to newest-first, and a show switched to oldest-first starts from its oldest episode, as the user chose. There are no unplayed counts or badges, and new subscriptions have no "start from" step.
 
-**Retention and show type.** A show's defaults come from its feed's `itunes:type`, and any show can override them. Episodic shows (the default) play newest-first and keep the latest 10 episodes. Serial shows, meant to be heard in order like chapters, play oldest-first and keep every episode. Retention is applied when the feed is fetched and doesn't affect what's still on the server. **Pinned episodes are never pruned:** that covers anything currently in progress (expired in-progress episodes lose this protection), anything downloaded, and the minimal record the Played screen needs, whatever the keep setting says.
+**Retention and show type.** A show's defaults come from its feed's `itunes:type`, and any show can override them. Episodic shows (the default) play newest-first and keep the latest 10 episodes. Serial shows, meant to be heard in order like chapters, play oldest-first and keep every episode. Retention is applied when the feed is fetched and doesn't affect what's still on the server. **Pinned episodes are never pruned:** that covers anything currently in progress (expired in-progress episodes lose this protection), any download you asked for or kept (auto downloads aren't pinned), and the minimal record the Played screen needs, whatever the keep setting says.
 
 **Deleting and merging categories.** Merging reassigns the shows and repoints the mapping rows in one step. A category can be deleted only when it's empty. A built-in **Uncategorised** category (`is_system`) can't be renamed or deleted. It catches any show whose category is missing or tombstoned, which can happen if another device deleted it concurrently, and it takes part in the rotation like any other category.
 
@@ -85,7 +85,7 @@ The home screen leads with what you've started, then the cross-category rotation
 | Shows | Every subscribed show, with its category and when it was last played; "Search your shows" filters by name as you type. A sort chip beside the count picks the order, remembered on the device. Each opens its page | A–Z (default), Z–A, Recently played, or Least recently played (never played first); names ignore a leading "The", unnamed shows go last, and played orders fall back to A–Z |
 | Show | Artwork, name, author, how often it publishes ("Weekly · Last played today", exact values on long press; no episode count, as we can't know it) and a category chip that moves it to another category. A patterned button resumes the episode in progress ("Resume · 32 min left") or plays the next unplayed one ("Play · 47 min"); it never names the episode, and that episode is highlighted in the list. The description shows three lines, and More opens the rest in place. Episodes carry an order chip (Newest first / Oldest first), which is also the order the show plays in; oldest first, the list opens at the first unplayed episode. Played episodes are dimmed, read "Played · 52 min" and have a replay button. The ⋮ menu has Copy feed URL and Unsubscribe | The show's order |
 | Now Playing | The current episode, held until it is played. Starting another episode leaves this one in In Progress at its saved position. Tapping an episode row opens it, as an ordinary screen with the top bar and tabs, without playing it; play buttons (on rows, the show page, the player) play in place and never open anything. Play on an episode's screen starts it from wherever it was opened (Up Next, its category, its show); while something is loaded, a mini-player sits above the tabs. Show notes open from the peek at the bottom as their own screen, with every link also listed under Links | — |
-| Downloads | Every downloaded episode, the space they use, a delete on each row and Clear all (asks first). Where it lives is still to settle (see Storage) | Most recently downloaded first |
+| Downloads | Settings › Downloads: what's downloading, every download and every temporary copy, with the space they use (see Storage › The Downloads list) | Most recently downloaded first |
 | Played | Log of every play session, finished episodes included; supports re-listening and undoing an accidental mark-played | Newest first |
 | Import | OPML file, then a confirm-or-change category list, one row per show | Alphabetical |
 | Discover | Search: results from Apple's podcast directory, with their artwork; "Hide explicit" applies. Tapping a show opens its page to listen first; Subscribe adds it in Apple's category for it | Apple's order |
@@ -237,7 +237,21 @@ CREATE TABLE episode (
   enclosure_url  TEXT NOT NULL,
   image_url      TEXT,                   -- item itunes:image; null = use show's
   duration_ms    INTEGER,                -- feed value; episode_meta holds the player's
-  download_path  TEXT,                   -- per device, never synced
+  download_path  TEXT,                   -- unused since schema 12 (the download table)
+  notes_html     TEXT,
+  video_url      TEXT,
+  enclosure_length INTEGER,              -- declared bytes, for size estimates
+  enclosure_type TEXT,                   -- video/* = video only: can't be downloaded
+  PRIMARY KEY (show_id, guid)
+);
+
+-- Local only, per device, never synced (schema 12)
+CREATE TABLE download (
+  show_id, guid,                         -- the episode; no foreign key (retention may prune it)
+  origin        TEXT NOT NULL,           -- CHOSEN (asked for, or kept) | AUTO
+  state         TEXT NOT NULL,           -- QUEUED | DONE | FAILED
+  mobile_ok     INTEGER NOT NULL,        -- "Download now on mobile data"
+  requested_at, completed_at, bytes, path,
   PRIMARY KEY (show_id, guid)
 );
 
@@ -370,55 +384,91 @@ This keeps iOS free to replace any Compose screen with SwiftUI, one screen at a 
 
 ## Storage
 
-There is one kind of saved audio: a **download**. You ask for it, or auto download fetches it for you, and it stays until you delete it or an auto-delete rule does. Nothing is fetched in the background without one of those. Apart from downloads, the footprint is disposable cache that the OS can reclaim.
+There are two kinds of saved audio. A **download** stays until you delete it or an auto-delete rule removes it. A **temporary copy** is what's left after streaming an episode in full: the system can clear it at any time, and **Keep** turns it into a download at once, with no network. Nothing else downloads in the background. Apart from downloads, the footprint is disposable cache that the OS can reclaim.
 
 | Kind | Location (Android) | Limit |
 | --- | --- | --- |
-| Downloads (yours, and auto download's) | `getExternalFilesDir()`: app-specific, never the shared Music or Downloads folders, removed on uninstall | Auto download stops at its own limit; downloads you ask for can go past it |
-| Streaming cache: what you've streamed, so seeking back or listening again doesn't fetch it twice | `cacheDir`: the OS may delete it, and "Clear cache" wipes it | `min(getCacheQuotaBytes(), 5% of free space)`, least recently used evicted first |
+| Downloads (yours, and auto download's) | `getExternalFilesDir()/downloads`: app-specific, never the shared Music or Downloads folders, removed on uninstall | Auto download stops at its own limit; downloads you ask for can go past it |
+| Streaming cache: what you've streamed, so seeking back or listening again doesn't fetch it twice. An episode that's in it whole is a temporary copy | `cacheDir`: the OS may delete it, and "Clear cache" wipes it | `min(getCacheQuotaBytes(), 5% of free space)`, least recently used evicted first |
 | Artwork | `cacheDir`, Coil disk cache | `maxSizePercent(0.02)`, clamped to 10–250 MB |
 
-**One copy per device.** Each device fetches an episode's audio once. A download reuses whatever has already been streamed: an episode that's fully in the streaming cache downloads with no network at all (so it works offline), and one that's partly there fetches only the rest. On Android, Media3's `CacheDataSource` and `DownloadManager` share one cache, and the desktop proxy writes to disk as it streams. Playback always prefers the local copy.
+**Playback always prefers the local copy:** a download's file, else the streaming cache, else the network.
 
 **Dynamic ad insertion.** Ad slots sit at fixed points in the content, but the ads that fill them vary in length with every fetch, so two devices' copies can be offset from each other by up to a couple of minutes. Nothing can line them up exactly. When resuming a position saved on a copy whose length differs from the local one by more than 5 seconds (`duration_at_save_ms`), rewind 30 seconds. That way you sometimes hear a little again, but never skip anything.
 
+Design: the "Downloads and offline" row on the design canvas, and the brief beside it.
+
 ### Downloading
 
-- **One episode:** a download button on the episode's screen and on Now Playing. Downloading an episode that's fully in the streaming cache just keeps that copy.
-- **Trip mode** ("getting ready for a trip"; name to be settled): a mode for picking what to take with you. While it's on, every row's play button becomes a download button (a downloaded row shows that it's downloaded, and tapping it removes the download). At the top of the list, a one-shot "Download the next _n_ episodes" or "the next _y_ MB" takes them from that list in its order.
-- **Auto download** (Settings, **off until switched on**): keeps the top of Up Next downloaded, up to _a_ episodes or _b_ MB, whichever comes first. It tops up as episodes are played or deleted. It only ever uses Wi-Fi. Later versions may weigh categories or shows; v1 just follows Up Next.
-- **Wi-Fi and mobile data.** Every download prefers Wi-Fi (Media3 `DownloadManager`: unmetered network, `DEVICE_STORAGE_NOT_LOW`). Asking for a download on mobile data warns first: "Download now on mobile data" or "Wait for Wi-Fi". A download that started on Wi-Fi pauses when the phone moves to mobile data and carries on when Wi-Fi is back; its row says "Waiting for Wi-Fi".
+- **One episode:** a download button on the episode's screen, beside Play. Its states: an outlined download (not downloaded); a ring round a stop while downloading (tap to cancel); an hourglass while waiting (for Wi-Fi: tap to download on mobile data now); a labelled **Keep** for a temporary copy; a filled tick once downloaded (tap for a menu with **Remove download**, in the error colour); retry after a failure. An episode whose only enclosure is a video can't be downloaded and has no button. Now Playing has the same icon in its header, left of Cast.
+- **Download episodes** (the menu item is "Download episodes…", on Up Next, a genre's queue and a show's page): a selection mode. Rows get checkboxes and a tap ticks them; play buttons stay and keep their meaning. At the top, "Next [− _n_ +] episodes | hours" ticks the first _n_ (or the first _n_ hours' worth), counting only the episodes already loaded in the list: it never fetches more, and scrolling to load more raises its cap. Under it, the estimated size against the phone's free space ("4 to download · ≈ 1.1 GB of 6.4 GB free"): the phone's space, as downloads you choose don't count against auto download's limit. Episodes already downloaded show a greyed download-done mark in place of the checkbox and can't be ticked. "Download 4 episodes" confirms, and the mode ends.
+- **Auto download** (Download settings, **off until switched on**): keeps the first _a_ episodes of Up Next downloaded (default 5), up to _b_ (default 1 GB), whichever comes first. Episodes it fetched that slip back in Up Next are kept. For an episodic show, a newer auto download replaces the show's older unplayed one; serial shows are left alone. When the limit is full, the auto download furthest back in Up Next makes room, episodic before serial. Downloads you asked for or kept don't count and are never removed by these rules. Wi-Fi only, unless "Also on mobile data" is on; with Data Saver (Android) or Low Data Mode (iOS) on, it never uses mobile data. Switching it off cancels what it hasn't fetched; what it has stays until auto delete.
+- **Sizes** come from the feed's enclosure `length`, else the episode's length at 128 kbit/s.
+- **Networks.** The app tells apart Wi-Fi (or a cable; a phone's hotspot counts as Wi-Fi), mobile data, and mobile data while roaming. On Wi-Fi, downloads just run. On mobile data, asking for a download first asks: "You're on mobile data · This episode is about 64 MB", with **Download now on mobile data** and **Wait for Wi-Fi**, and a **Don't ask again** checkbox. Dismissing it counts as Wait for Wi-Fi. Confirming with Don't ask again ticked turns off "Ask before using mobile data" and says so in a snackbar ("We won't ask about mobile data again. You can turn it back on in Download settings.") with **Undo**, which turns it back on, pauses that download (waiting for Wi-Fi) and asks again with the box unticked. A download you sent over mobile data carries on; one started on Wi-Fi pauses and carries on when Wi-Fi returns.
+- **Roaming:** "Allow downloads when roaming", off by default. While it's off nothing downloads when roaming, and downloads you ask for wait for Wi-Fi (without asking). When it's on, roaming behaves like mobile data.
+- **Storage full:** when the phone is nearly full, downloads pause, their rows say Waiting for space, and a banner says "Storage full. Downloads are paused." with **Manage** (the Downloads list). Downloads are never deleted for space.
+- **Interrupted:** Android limits long background transfers. If it stops downloads, a notification says "Downloads paused. Tap to resume", and they carry on from where they stopped (HTTP range requests). Downloads you asked for go before auto downloads.
 - **Expiring links:** see Premium feeds › Signed audio links.
-- Video is never downloaded (see playback.md › Video).
+- Video is never downloaded (see playback.md › Video): a video episode's audio can be.
+- **Per device:** downloads don't sync. Desktop has them under the same rules, minus mobile data.
+
+### Row states
+
+One 16dp icon in the row's meta line, after the length and after the video badge. Its shape carries the meaning, never colour alone; only Downloaded is teal.
+
+| State | Icon | Meaning |
+| --- | --- | --- |
+| Not downloaded | none | Streams when played |
+| Temporary copy | clock (`history_toggle_off`) | Streamed in full; may be cleared. Plays offline |
+| Queued, waiting for Wi-Fi, waiting for space | hourglass | One look; the episode screen and the Downloads list say which |
+| Downloading | a small progress ring | |
+| Downloaded | filled `download_done`, teal | Plays offline |
+| Failed | `sync_problem` | The episode screen retries |
+| Can't download (video only) | none | No download button either |
 
 ### Deleting
 
-- **Auto delete** (Settings) applies to every download, yours and auto download's, by two rules, each of which can be off:
-  - _c_ days after the episode is **played** (finished, or marked played by hand). Finished is already late: the end of the stream, or stopped with 2 minutes or less left (see Finishing and autoplay), about 97% of an hour-long show. The early 30% line ("counts as listened") is only for the rotation and plays no part here.
-  - _d_ days after it was **downloaded** (for example 6 months), played or not.
-- **Unsubscribing** deletes the show's downloads. Nothing else does: retention never prunes a downloaded episode (see Retention and show type), and an in-progress episode expiring leaves its download to the rules above.
-- **The Downloads list** shows every downloaded episode and the total space used, with Clear all (asks first) and a delete on each row.
-- **App start:** files are reconciled against the database, and orphans left by crashes or killed downloads are deleted.
+- **Auto delete** (Download settings) applies to every download, yours and auto download's, by two rules, each a picker that starts with **Never**:
+  - **After playing:** _c_ days after the episode is played (Never, 1, 3 or 7 days; default 1). Played means finished or marked played, here or on another device (played state syncs, so finishing elsewhere starts the clock here too). Finished is already late (stopped with 2 minutes or less left), so the 30% "counts as listened" line plays no part.
+  - **If never played:** _d_ after it was downloaded (Never, 1 week, 1 month, 3 months, 6 months, 1 year; default 6 months).
+- **Retention, unsubscribing and In Progress expiry also remove auto downloads.** A download you asked for or kept survives them (see Retention and show type).
+- **App start and every sweep:** files are reconciled against the database, and strays left by crashes or killed downloads are deleted, as are downloads whose episode has gone.
 - Automotive OS uses smaller defaults.
+
+### The Downloads list
+
+Settings › Downloads, and the storage-full banner's Manage. For managing storage, so its rows have no play buttons; tapping one opens the episode.
+
+- **A storage card** measures auto download's allowance, not the phone: "Auto downloads · 640 MB of 1 GB", a bar, and a line for what's outside it ("Plus 580 MB you chose, and 220 MB of temporary copies. 6.4 GB free on this phone."). **Change limit** opens Download settings; **Clear all** (error colour) asks first: "Delete all downloads?" "This frees 1.4 GB from 23 episodes. Damask remembers how far you got in each one, so you can carry on where you left off whenever you're online."
+- **In progress:** what's downloading or waiting, with the reason, and a cancel on each row.
+- **Downloaded:** newest first, a delete (bin, neutral colour) on each row: instant, with an Undo snackbar.
+- **Temporary copies:** "Left over from streaming. Your phone may clear these." Keep on each row, and Clear all for the section.
+
+### Download settings
+
+Settings › Downloads › Download settings (the tune icon on the Downloads list).
+
+- **Auto download:** Keep Up Next downloaded (off), Episodes (5), Up to (1 GB), Also on mobile data (off).
+- **Auto delete:** After playing (1 day after you finish), If never played (6 months after downloading).
+- **Networks:** Ask before using mobile data (on), Allow downloads when roaming (off).
+- **Offline:** Hide episodes that can't play (off).
 
 ### Offline
 
-- **What can play offline:** a downloaded episode, or one that's fully in the streaming cache (it gets no badge, as the OS can clear the cache at any time; downloading it is how you keep it).
-- **Everything else is dimmed** in every list while offline, and its play button is off. A setting hides those episodes instead of dimming them.
+- **What can play offline:** a download, or a temporary copy.
+- **Everything else is dimmed** (the whole row at 38% opacity) in every list while offline, and its play button is off. "Hide episodes that can't play" hides them instead.
 - **Autoplay skips** to the next episode in its context that can play, rather than stopping on one that can't.
+- **A banner** says "You're offline. Downloaded episodes still play." There's one banner slot: offline outranks storage full, which can't matter until you're back online.
 
 ### Polite background work
 
-- Feed refreshes run as WorkManager jobs and use conditional GETs (`ETag` / `If-Modified-Since`).
+- Downloads run while the app is open, and in a foreground worker (WorkManager, with a progress notification) while it's closed. A periodic worker runs auto download and auto delete about every six hours.
+- Feed refreshes use conditional GETs (`ETag` / `If-Modified-Since`).
 - Media and caches are excluded from Android Auto Backup.
 
 ### Still to settle
 
-- Where trip mode is switched on: one switch for the whole app, or per list (Up Next, a category queue, a show).
-- Where the Downloads list lives: Settings › Storage, or in the navigation.
-- How a row shows downloaded, downloading (with progress), waiting for Wi-Fi and failed. Suggested: a small icon on the meta line, like the video badge.
-- Whether auto delete starts on (say, 1 day after played) or off like auto download.
-- Trip mode's name.
+- Whether auto download should start on (Wi-Fi only, 5 episodes, 1 GB), giving people who never open settings offline listening for free.
 
 ## Premium feeds
 

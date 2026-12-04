@@ -98,7 +98,10 @@ class PlaybackControllerTest {
             val audio = "https://cdn.example/$guid.mp3"
             // p1 has a video version (podcast:alternateEnclosure); h1 is audio only.
             val video = if (guid == "p1") "https://cdn.example/$guid.m3u8" else null
-            db.feedQueries.upsertEpisode(show, guid, "Episode $guid", published, audio, null, HOUR, null, video)
+            db.feedQueries.upsertEpisode(
+                show, guid, "Episode $guid", published, audio, null, HOUR, null, video,
+                enclosure_length = null, enclosure_type = null,
+            )
         }
     }
 

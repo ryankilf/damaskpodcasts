@@ -306,14 +306,17 @@ This replaces the earlier sign-in, trial and pricing model and the search backen
 
 ## Downloads and offline (3–4 Dec)
 
-Settled in conversation with the user before any code; the spec's Storage section has the behaviour.
+Settled in conversation with the user, then in the design brief ("Damask downloads: design brief") and its design decisions of 4 Dec, which replace the first draft of this section. The spec's Storage section has the behaviour.
 
-- **One kind of download, no prefetch.** The original spec quietly prefetched the top of Up Next and each queue into the cache and deleted it when it fell out of that window. The user never asked for that as a separate idea; what they want is downloads they can see, plus a set-and-forget **auto download** (the top of Up Next, up to _a_ episodes or _b_ MB) and **auto delete** (_c_ days after played, _d_ days after downloaded), which covers what prefetch was for. Auto download is off until switched on. The streaming cache stays, as it's what makes seeking back cheap.
-- **"Played" starts the auto-delete clock, not a new 90% line.** The user proposed "past 90%"; finished is already the end, or stopping with 2 minutes or less left, about 97% of an hour. One meaning of "played" everywhere beats two. The 30% "counts as listened" line is the rotation's only.
-- **Auto delete applies to downloads you asked for too** (the user's call): _d_ is long (around 6 months), so it's a sweep of forgotten files, not a surprise.
-- **Your own downloads can go past auto download's limit** (the user's call). That limit replaces the old spec's total storage budget, which deleted explicit downloads (after asking) when exceeded.
-- **Wi-Fi first, mobile data with a warning.** Auto download only uses Wi-Fi. Asking on mobile data warns ("Download now on mobile data" / "Wait for Wi-Fi"); a download that started on Wi-Fi waits for Wi-Fi if the phone moves to mobile data.
-- **Offline, unplayable episodes dim, with a setting to hide them, and autoplay skips to the next one that can play** (the user's calls). An episode fully in the streaming cache counts as playable, and downloading it keeps that copy without the network (the user's ask: "available" should be downloadable from the cache).
-- **Trip mode** (the user's idea, name to be settled): rows' play buttons become download buttons, with a one-shot "next _n_ episodes / next _y_ MB" at the top.
-- **A Downloads list with Clear all** replaces the spec's per-show storage screen.
-- **Only unsubscribing deletes a download outside the auto-delete rules.** The old spec also deleted audio on in-progress expiry and retention pruning; with auto delete under the user's control, a download they chose isn't removed by a rule they can't see.
+- **Two kinds of saved audio: a download and a temporary copy.** The original spec quietly prefetched the top of Up Next into the cache. The user wants downloads they can see, plus set-and-forget auto download and auto delete. What streaming leaves behind is a temporary copy: it plays offline, the system may clear it, and Keep makes it a download with no network.
+- **"Download episodes", not "trip mode".** A first draft turned every row's play button into a download button. The brief's rule is that the play button never changes meaning, so it's a selection mode from a list's menu, with "Next _n_ episodes | hours" at the top. "Next _n_" only counts what's loaded, so it never fetches more than you can see.
+- **The Downloads list lives in Settings › Downloads**, reached directly from the storage-full banner. Five tabs is the ceiling.
+- **One small icon per row**, after the length and the video badge: shape carries the meaning, and Queued, Waiting for Wi-Fi and Waiting for space share the hourglass, with the reason on the episode screen and in the Downloads list.
+- **"Played" starts the auto-delete clock, not a new 90% line.** The user proposed "past 90%"; finished is already the end, or stopping with 2 minutes or less left, about 97% of an hour. One meaning of "played" everywhere beats two.
+- **Auto delete applies to downloads you asked for too** (the user's call): "If never played" is long (6 months), so it's a sweep of forgotten files, not a surprise. It replaced "days after downloaded" and is no longer an advanced setting. Each rule's picker starts with Never instead of a separate switch.
+- **Retention, unsubscribing and In Progress expiry remove auto downloads; a download you chose survives them.** The first draft had only unsubscribing delete; the brief settled on this.
+- **Your own downloads can go past auto download's limit** (the user's call), and the Downloads list's storage card measures that allowance, not the phone. The phone's free space is shown where you choose downloads.
+- **Mobile data asks, with Don't ask again** (and a matching setting, on by default), and a snackbar with Undo when you tick it. Roaming stays separate and off by default.
+- **One banner slot; offline wins over storage full.**
+- **Our own downloader, not Media3's `DownloadManager`.** Downloads are plain files (HTTP range requests resume them), written by shared code (`core/downloads`), so desktop and iOS get the same rules and the same queue. Media3's manager keeps its downloads in a cache of its own, which would have meant a second cache beside the streaming one, and Android-only rules. Keep copies a temporary copy out of the streaming cache.
+- **Download progress isn't stored**, only each download's state: writing progress would reload the library snapshot several times a second.

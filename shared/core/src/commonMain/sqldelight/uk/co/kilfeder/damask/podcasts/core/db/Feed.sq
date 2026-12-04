@@ -29,6 +29,8 @@ CREATE TABLE episode (
   download_path  TEXT,                   -- per device, never synced
   notes_html     TEXT,                   -- show notes as the feed wrote them; read only by the episode page
   video_url      TEXT,                   -- podcast:alternateEnclosure video, streamed only; null = audio only
+  enclosure_length INTEGER,              -- the enclosure's declared bytes (often missing or wrong)
+  enclosure_type TEXT,                   -- its MIME type; video/* = video only, can't be downloaded
   PRIMARY KEY (show_id, guid)
 );
 
@@ -45,10 +47,10 @@ insertShowFeedCategory:
 INSERT INTO show_feed_category (show_id, position, apple_category, apple_subcategory)
 VALUES (:show_id, :position, :apple_category, :apple_subcategory);
 
--- Feed refresh: keeps the local download path, refreshes everything else.
+-- Feed refresh. (download_path is unused since schema 12: the download table has the file.)
 upsertEpisode:
-INSERT INTO episode (show_id, guid, title, published_at, enclosure_url, image_url, duration_ms, download_path, notes_html, video_url)
-VALUES (:show_id, :guid, :title, :published_at, :enclosure_url, :image_url, :duration_ms, NULL, :notes_html, :video_url)
+INSERT INTO episode (show_id, guid, title, published_at, enclosure_url, image_url, duration_ms, download_path, notes_html, video_url, enclosure_length, enclosure_type)
+VALUES (:show_id, :guid, :title, :published_at, :enclosure_url, :image_url, :duration_ms, NULL, :notes_html, :video_url, :enclosure_length, :enclosure_type)
 ON CONFLICT (show_id, guid) DO UPDATE SET
   title = excluded.title,
   published_at = excluded.published_at,
@@ -56,18 +58,20 @@ ON CONFLICT (show_id, guid) DO UPDATE SET
   image_url = excluded.image_url,
   duration_ms = excluded.duration_ms,
   notes_html = excluded.notes_html,
-  video_url = excluded.video_url;
+  video_url = excluded.video_url,
+  enclosure_length = excluded.enclosure_length,
+  enclosure_type = excluded.enclosure_type;
 
 -- Playback: where to get the audio (a downloaded file wins over the feed's address).
 selectMedia:
-SELECT enclosure_url, download_path, video_url FROM episode WHERE show_id = :show_id AND guid = :guid;
+SELECT e.enclosure_url, d.path AS download_path, e.video_url
+FROM episode e
+LEFT JOIN download d ON d.show_id = e.show_id AND d.guid = e.guid AND d.state = 'DONE'
+WHERE e.show_id = :show_id AND e.guid = :guid;
 
 -- The episode page: its show notes (kept out of the library snapshot, which never needs them).
 selectNotes:
 SELECT notes_html FROM episode WHERE show_id = :show_id AND guid = :guid;
-
-setDownloadPath:
-UPDATE episode SET download_path = :download_path WHERE show_id = :show_id AND guid = :guid;
 
 deleteEpisode:
 DELETE FROM episode WHERE show_id = :show_id AND guid = :guid;

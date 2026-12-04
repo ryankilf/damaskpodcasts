@@ -40,7 +40,8 @@ object FeedParser {
 
     /** Items without an enclosure aren't episodes (no audio) and are skipped. */
     private fun XmlNode.toEpisode(): FeedEpisode? {
-        val enclosure = child("enclosure")?.attr("url") ?: return null
+        val enclosureTag = child("enclosure")
+        val enclosure = enclosureTag?.attr("url") ?: return null
         val title = childText("title").orEmpty()
         val published = childText("pubDate")?.let(FeedDates::parse)
         // guid is optional in RSS; fall back to the enclosure URL, which is stable for most hosts.
@@ -54,6 +55,8 @@ object FeedParser {
             durationMs = childText("duration", Namespace.ITUNES)?.let(ItunesDuration::parseMs),
             notesHtml = notes(),
             videoUrl = VideoEnclosures.pick(children("alternateEnclosure", Namespace.PODCAST)),
+            enclosureLength = enclosureTag.attr("length")?.toLongOrNull()?.takeIf { it > 0 },
+            enclosureType = enclosureTag.attr("type")?.lowercase(),
         )
     }
 
