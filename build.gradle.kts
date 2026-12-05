@@ -13,7 +13,8 @@ plugins {
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.licensee) apply false
     alias(libs.plugins.sqldelight) apply false
-    alias(libs.plugins.kotlinSerialization) apply false
+    // Google Play's version for every platform; iOS checked against it (build-logic).
+    id("damask.app-identity")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -94,8 +95,6 @@ composeFreeModules.forEach { modulePath ->
 // runtime classpaths cover everything that ships: both apps plus the iOS framework module.
 // When adding FFmpeg/JavaCV, allow LGPL-2.1-or-later deliberately, in a reviewed change.
 // ---------------------------------------------------------------------------------------------
-val shippingModules = listOf(":androidApp", ":desktopApp", ":shared:ui")
-
 // Banned by coordinates or file name regardless of declared licence (spec › Licences). Matched
 // against "group:name:version (file.jar)" so classifier-only GPL builds are caught too.
 val bannedArtifactPatterns = listOf(
@@ -104,13 +103,23 @@ val bannedArtifactPatterns = listOf(
     """org\.bytedeco:javacv-platform:""", // pulls every native for every OS
     """uk\.co\.caprica:vlcj""", // GPL; rejected in the spec
 )
+// The modules whose runtime classpaths cover everything that ships, and those classpaths.
 val shippingClasspaths = mapOf(
     ":androidApp" to listOf("debugRuntimeClasspath", "releaseRuntimeClasspath"),
     ":desktopApp" to listOf("runtimeClasspath"),
     ":shared:ui" to listOf("jvmRuntimeClasspath"),
 )
+// Google's Cast SDK, pinned in the catalog (see its comment there).
+val castSdk = listOf(
+    libs.playServices.base,
+    libs.playServices.basement,
+    libs.playServices.cast,
+    libs.playServices.castFramework,
+    libs.playServices.flags,
+    libs.playServices.tasks,
+).map { it.get() }
 
-shippingModules.forEach { modulePath ->
+shippingClasspaths.keys.forEach { modulePath ->
     project(modulePath) {
         apply(plugin = "app.cash.licensee")
         extensions.configure<LicenseeExtension> {
@@ -132,15 +141,8 @@ shippingModules.forEach { modulePath ->
             // Chromecast needs Google's Cast SDK, which is closed source under the Android SDK terms.
             // Allowed deliberately (the user's call, 30 Nov 2026), artifact by artifact and version by
             // version, so nothing else under those terms slips in and an upgrade is a reviewed change.
-            listOf(
-                "play-services-base" to "18.7.2",
-                "play-services-basement" to "18.9.0",
-                "play-services-cast" to "22.3.1",
-                "play-services-cast-framework" to "22.3.1",
-                "play-services-flags" to "18.1.0",
-                "play-services-tasks" to "18.3.2",
-            ).forEach { (name, version) ->
-                allowDependency("com.google.android.gms", name, version) { because("Cast SDK (spec › Licences)") }
+            castSdk.forEach { lib ->
+                allowDependency(lib.group, lib.name, lib.version!!) { because("Cast SDK (spec › Licences)") }
             }
         }
 

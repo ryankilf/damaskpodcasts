@@ -1,15 +1,8 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    alias(libs.plugins.androidApplication)
+    id("damask.android-app")
     alias(libs.plugins.composeCompiler)
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_11
-    }
-}
 dependencies {
     implementation(project(":shared:ui"))
 
@@ -21,20 +14,12 @@ dependencies {
     implementation(libs.media3.hls)
     implementation(libs.media3.uiCompose)
 
-    implementation(libs.compose.uiToolingPreview)
+    // Layout Inspector, in debug builds only.
     debugImplementation(libs.compose.uiTooling)
 }
 
 android {
-    namespace = "uk.co.kilfeder.damask.podcasts"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
     defaultConfig {
-        applicationId = "uk.co.kilfeder.damask.podcasts"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
     }
     packaging {
         resources {
@@ -49,10 +34,6 @@ android {
                 "proguard-rules.pro"
             )
         }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
         compose = true

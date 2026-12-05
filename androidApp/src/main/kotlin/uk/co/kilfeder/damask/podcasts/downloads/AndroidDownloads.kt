@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.downloads
 
+import uk.co.kilfeder.damask.podcasts.presentation.app.freeBytesAt
 import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +22,7 @@ internal class AndroidDownloads(private val context: Context) : DownloadPlatform
     override val directory: String = folder.absolutePath
     override val cache: StreamingCache by lazy { CachedAudio(context) }
 
-    override fun freeBytes(): Long = (if (folder.exists()) folder else folder.parentFile ?: folder).usableSpace
+    override fun freeBytes(): Long = freeBytesAt(folder)
 
     override fun onPendingChanged(pending: Boolean) {
         val intent = Intent(context, DownloadService::class.java)

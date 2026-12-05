@@ -1,24 +1,12 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 // ViewModels, UiState, intents, navigation state. NO Compose dependency: this is the layer a
 // future SwiftUI app consumes exactly as Compose does. Enforced by `verifyNoComposeDependency`
 // (root build) and Konsist (:architecture-tests).
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidMultiplatformLibrary)
+    id("damask.kmp-library")
 }
 
 kotlin {
-    iosArm64()
-    iosSimulatorArm64()
-    jvm()
     android {
-        namespace = "uk.co.kilfeder.damask.podcasts.presentation"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
-        }
         withHostTest {}
     }
     sourceSets {

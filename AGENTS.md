@@ -54,6 +54,10 @@ rule applied in one copy and not the other), so treat a copy as a bug, not a sty
   in `strings.xml` (one key per piece of English, used by every app, the car included); time
   units and calendar lengths in `core/model/Time.kt`; date and number formatting in
   `presentation/format`.
+- **The build is written once too.** Targets, SDK levels and the bytecode level come from
+  `build-logic` (`damask.kmp-library`, `damask.android-app`); versions from the catalog; the app's
+  name and version (Google Play's) from `gradle.properties`. Code shared by two platforms goes in
+  `nonAndroidMain` or `jvmAndAndroidMain`, not in two copies.
 - **Splitting for detekt's limits (11 functions per file, 120-character lines) isn't
   duplication.** Split by responsibility into a new file; never copy to get under a limit.
 

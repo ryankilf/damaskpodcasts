@@ -1,29 +1,44 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 // Feeds, DB, sync, rotation logic. NO UI dependencies (no Compose, no lifecycle).
+import uk.co.kilfeder.damask.gradle.appIdentity
+
 plugins {
-    alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidMultiplatformLibrary)
+    id("damask.kmp-library")
     alias(libs.plugins.sqldelight)
 }
 
+// The app's name and version (gradle.properties) as constants, for the user agent and the apps.
+val identity = appIdentity
+val generateAppIdentity = tasks.register("generateAppIdentity") {
+    val out = layout.buildDirectory.dir("generated/appIdentity")
+    inputs.property("name", identity.name)
+    inputs.property("version", identity.versionName)
+    outputs.dir(out)
+    val name = identity.name
+    val version = identity.versionName
+    doLast {
+        val file = out.get().file("uk/co/kilfeder/damask/podcasts/core/AppIdentity.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package uk.co.kilfeder.damask.podcasts.core
+            |
+            |/** Generated from gradle.properties (damask.name, damask.versionName). */
+            |const val APP_NAME: String = "$name"
+            |const val APP_VERSION: String = "$version"
+            |""".trimMargin(),
+        )
+    }
+}
+
 kotlin {
-    iosArm64()
-    iosSimulatorArm64()
-    jvm()
     android {
-        namespace = "uk.co.kilfeder.damask.podcasts.core"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
-        }
         withHostTest {}
     }
     compilerOptions {
         optIn.add("kotlin.uuid.ExperimentalUuidApi")
     }
     sourceSets {
+        commonMain { kotlin.srcDir(generateAppIdentity) }
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutinesCore)
             implementation(libs.sqldelight.coroutines)
@@ -49,8 +64,8 @@ kotlin {
             implementation(libs.ktor.client.mock)
             implementation(libs.kotlinx.coroutinesTest)
         }
-        getByName("androidHostTest").dependencies {
-            // Host tests run on the JVM, so they use the JDBC SQLite driver.
+        getByName("jvmAndAndroidTest").dependencies {
+            // Desktop tests and Android host tests both run on the JVM: the JDBC SQLite driver.
             implementation(libs.sqldelight.sqliteDriver)
         }
     }

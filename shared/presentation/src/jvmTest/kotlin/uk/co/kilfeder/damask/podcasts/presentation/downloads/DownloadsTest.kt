@@ -1,5 +1,10 @@
 package uk.co.kilfeder.damask.podcasts.presentation.downloads
 
+import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
+import uk.co.kilfeder.damask.podcasts.presentation.START_MS
+import uk.co.kilfeder.damask.podcasts.presentation.awaitThat
+import uk.co.kilfeder.damask.podcasts.presentation.seedShow
+import uk.co.kilfeder.damask.podcasts.presentation.tempDatabaseFile
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -10,7 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import uk.co.kilfeder.damask.podcasts.core.data.desktopDriverFactory
 import uk.co.kilfeder.damask.podcasts.core.downloads.AudioTransfer
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
@@ -25,8 +29,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-private const val START_MS = 1_790_000_000_000L
-private const val HOUR = 3_600_000L
 
 private class FakePlatform(dir: File) : DownloadPlatform {
     override val network = MutableStateFlow(NetworkStatus(NetworkType.WIFI))
@@ -42,7 +44,7 @@ private class FakePlatform(dir: File) : DownloadPlatform {
 }
 
 class DownloadsTest {
-    private val file = File.createTempFile("damask-downloads", ".db").also { it.delete() }
+    private val file = tempDatabaseFile("downloads")
     private val dir = createTempDirectory("damask-dl").toFile()
     private val platform = FakePlatform(dir)
     private val audio = ByteArray(100_000) { it.toByte() }
@@ -69,18 +71,12 @@ class DownloadsTest {
 
     private fun seed() {
         val db = graph.db
-        db.categoryQueries.upsert("history", "history", is_system = 0, deleted = 0, hlc = 1)
-        db.showQueries.upsert("hist", "https://hist/feed", "https://hist/feed", "history", null, null, 10, 1, 1)
+        db.seedShow("hist", "history")
         db.feedQueries.upsertShowFeed("hist", "Fieldnotes", null, null, null, null)
         db.feedQueries.upsertEpisode(
-            "hist", "h1", "The winter of 1947", START_MS - HOUR, "https://cdn/h1.mp3", null, HOUR, null, null,
+            "hist", "h1", "The winter of 1947", START_MS - HOUR_MS, "https://cdn/h1.mp3", null, HOUR_MS, null, null,
             enclosure_length = audio.size.toLong(), enclosure_type = "audio/mpeg",
         )
-    }
-
-    private suspend fun awaitThat(message: String, check: () -> Boolean) {
-        withTimeout(10_000) { while (!check()) delay(20) }
-        assertTrue(check(), message)
     }
 
     @Test

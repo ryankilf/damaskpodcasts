@@ -1,5 +1,12 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
+import uk.co.kilfeder.damask.podcasts.core.model.DAY_MS
+import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
+import uk.co.kilfeder.damask.podcasts.core.model.MINUTE_MS
+import uk.co.kilfeder.damask.podcasts.presentation.START_MS
+import uk.co.kilfeder.damask.podcasts.presentation.awaitThat
+import uk.co.kilfeder.damask.podcasts.presentation.seedShow
+import uk.co.kilfeder.damask.podcasts.presentation.tempDatabaseFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,16 +21,12 @@ import uk.co.kilfeder.damask.podcasts.core.data.desktopDriverFactory
 import uk.co.kilfeder.damask.podcasts.core.model.PlayContext
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
-import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private const val MINUTE = 60_000L
-private const val HOUR = 60 * MINUTE
-private const val START_MS = 1_790_000_000_000L
 
 /** Plays nothing; tests drive it by setting the position and sending events. */
 private class FakeEngine : AudioEngine {
@@ -70,7 +73,7 @@ private class FakeEngine : AudioEngine {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaybackControllerTest {
-    private val file = File.createTempFile("damask-playback", ".db").also { it.delete() }
+    private val file = tempDatabaseFile("playback")
     private var now = START_MS
     private val engine = FakeEngine()
     private val graph = AppGraph(
@@ -88,18 +91,15 @@ class PlaybackControllerTest {
 
     private fun seed() {
         val db = graph.db
-        listOf("history", "news").forEach { db.categoryQueries.upsert(it, it, is_system = 0, deleted = 0, hlc = 1) }
-        mapOf("hist" to "history", "pol" to "news").forEach { (show, category) ->
-            val url = "https://$show.example/feed"
-            db.showQueries.upsert(show, url, url, category, null, null, 10, 1, 1)
-        }
+        db.seedShow("hist", "history")
+        db.seedShow("pol", "news")
         listOf("hist" to "h1", "pol" to "p1").forEach { (show, guid) ->
-            val published = START_MS - 86_400_000
+            val published = START_MS - DAY_MS
             val audio = "https://cdn.example/$guid.mp3"
             // p1 has a video version (podcast:alternateEnclosure); h1 is audio only.
             val video = if (guid == "p1") "https://cdn.example/$guid.m3u8" else null
             db.feedQueries.upsertEpisode(
-                show, guid, "Episode $guid", published, audio, null, HOUR, null, video,
+                show, guid, "Episode $guid", published, audio, null, HOUR_MS, null, video,
                 enclosure_length = null, enclosure_type = null,
             )
         }
@@ -111,15 +111,10 @@ class PlaybackControllerTest {
     private fun played(show: String, guid: String) =
         graph.db.episodeStateQueries.selectPlayed(show, guid).executeAsOneOrNull()
 
-    private suspend fun awaitThat(message: String, check: () -> Boolean) {
-        withTimeout(5_000) { while (!check()) delay(20) }
-        assertTrue(check(), message)
-    }
-
     private suspend fun startPlaying(id: EpisodeId, context: PlayContext?) {
         playback.play(id, context)
         awaitThat("loaded") { playback.state.value?.id == id }
-        engine.emit(EngineEvent.Prepared(HOUR))
+        engine.emit(EngineEvent.Prepared(HOUR_MS))
         engine.emit(EngineEvent.PlayingChanged(true))
         awaitThat("playing") { playback.state.value?.isPlaying == true }
     }
@@ -129,16 +124,16 @@ class PlaybackControllerTest {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
         assertEquals("https://cdn.example/h1.mp3", engine.loads.single().uri)
-        now += 10 * MINUTE
-        engine.positionMs = 10 * MINUTE
+        now += 10 * MINUTE_MS
+        engine.positionMs = 10 * MINUTE_MS
         engine.pause()
-        awaitThat("position saved") { position("hist", "h1")?.position_ms == 10 * MINUTE }
+        awaitThat("position saved") { position("hist", "h1")?.position_ms == 10 * MINUTE_MS }
         assertEquals("UP_NEXT", position("hist", "h1")?.play_context)
         val stats = graph.db.listenStatsQueries.selectByDevice(graph.db.deviceQueries.selectDevice().executeAsOne().id)
             .executeAsList().single()
         assertEquals("history", stats.category_id)
-        assertEquals(10 * MINUTE, stats.wall_ms)
-        assertEquals(10 * MINUTE, stats.content_ms)
+        assertEquals(10 * MINUTE_MS, stats.wall_ms)
+        assertEquals(10 * MINUTE_MS, stats.content_ms)
     }
 
     @Test
@@ -177,13 +172,13 @@ class PlaybackControllerTest {
     fun resumingUsesTheSavedPositionAndContext() = runBlocking {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
-        engine.positionMs = 20 * MINUTE
+        engine.positionMs = 20 * MINUTE_MS
         engine.pause()
-        awaitThat("saved") { position("hist", "h1")?.position_ms == 20 * MINUTE }
+        awaitThat("saved") { position("hist", "h1")?.position_ms == 20 * MINUTE_MS }
         startPlaying(EpisodeId("pol", "p1"), PlayContext.None)
         playback.play(EpisodeId("hist", "h1"), context = null)
         awaitThat("back on h1") { playback.state.value?.id == EpisodeId("hist", "h1") }
-        assertEquals(20 * MINUTE, engine.loads.last().startMs)
+        assertEquals(20 * MINUTE_MS, engine.loads.last().startMs)
     }
 
     @Test
@@ -201,7 +196,7 @@ class PlaybackControllerTest {
     fun stoppingInTheLastTwoMinutesFinishesTheEpisode() = runBlocking {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.None)
-        engine.positionMs = HOUR - MINUTE
+        engine.positionMs = HOUR_MS - MINUTE_MS
         engine.pause()
         awaitThat("finished") { played("hist", "h1")?.played_by == "FINISHED" }
     }
@@ -210,7 +205,7 @@ class PlaybackControllerTest {
     fun reachingTheEndFinishesAndAutoplaysTheNextUpNextEpisode() = runBlocking {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
-        engine.positionMs = HOUR
+        engine.positionMs = HOUR_MS
         engine.emit(EngineEvent.Ended)
         awaitThat("next loaded") { playback.state.value?.id == EpisodeId("pol", "p1") }
         assertEquals("FINISHED", played("hist", "h1")?.played_by)
@@ -230,17 +225,17 @@ class PlaybackControllerTest {
     fun seekingDoesNotCountSkippedTime() = runBlocking {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.None)
-        now += MINUTE
-        engine.positionMs = MINUTE
-        engine.seekTo(30 * MINUTE)
-        awaitThat("seek saved") { position("hist", "h1")?.position_ms == 30 * MINUTE }
-        now += MINUTE
-        engine.positionMs = 31 * MINUTE
+        now += MINUTE_MS
+        engine.positionMs = MINUTE_MS
+        engine.seekTo(30 * MINUTE_MS)
+        awaitThat("seek saved") { position("hist", "h1")?.position_ms == 30 * MINUTE_MS }
+        now += MINUTE_MS
+        engine.positionMs = 31 * MINUTE_MS
         engine.pause()
-        awaitThat("pause saved") { position("hist", "h1")?.position_ms == 31 * MINUTE }
+        awaitThat("pause saved") { position("hist", "h1")?.position_ms == 31 * MINUTE_MS }
         val stats = graph.db.listenStatsQueries.selectByDevice(graph.db.deviceQueries.selectDevice().executeAsOne().id)
             .executeAsList().single()
-        assertEquals(2 * MINUTE, stats.content_ms)
+        assertEquals(2 * MINUTE_MS, stats.content_ms)
     }
 
     @Test
@@ -260,9 +255,9 @@ class PlaybackControllerTest {
         engine.castTarget.value = CastTarget("Living room", connecting = true)
         engine.castTarget.value = CastTarget("Living room", connecting = false)
         delay(50)
-        engine.positionMs = 22 * MINUTE
+        engine.positionMs = 22 * MINUTE_MS
         engine.castTarget.value = null
-        assertEquals(22 * MINUTE, withTimeout(5_000) { ended.await() })
+        assertEquals(22 * MINUTE_MS, withTimeout(5_000) { ended.await() })
     }
 
     @Test

@@ -17,5 +17,5 @@ internal object DesktopDownloads : DownloadPlatform {
     override val network: StateFlow<NetworkStatus> = MutableStateFlow(NetworkStatus(NetworkType.WIFI))
     override val directory: String = folder.absolutePath
 
-    override fun freeBytes(): Long = (if (folder.exists()) folder else folder.parentFile).usableSpace
+    override fun freeBytes(): Long = freeBytesAt(folder)
 }

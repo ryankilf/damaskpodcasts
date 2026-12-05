@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">Damask</string>
     <!-- A cast device that hasn't been given a name. -->
     <string name="cast_device_unnamed">your speaker</string>
     <!-- Android-only words; anything the app's screens also say comes from ui's PlatformText. -->

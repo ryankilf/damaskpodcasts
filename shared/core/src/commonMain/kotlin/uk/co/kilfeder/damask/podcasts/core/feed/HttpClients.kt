@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.core.feed
 
+import uk.co.kilfeder.damask.podcasts.core.APP_NAME
+import uk.co.kilfeder.damask.podcasts.core.APP_VERSION
 import uk.co.kilfeder.damask.podcasts.core.model.SECOND_MS
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
@@ -17,7 +19,7 @@ private const val RETRY_JITTER_MS = 500L
 private const val RETRY_GROWTH = 3.0
 
 /** Sent everywhere: hosts count listeners by app. */
-const val DAMASK_USER_AGENT = "Damask/0.1"
+const val DAMASK_USER_AGENT = "$APP_NAME/$APP_VERSION"
 
 /**
  * The app's HTTP clients. One base client (one platform engine, one connection pool) with the

@@ -3,5 +3,6 @@ TEAM_ID=
 PRODUCT_NAME=DamaskPodcasts
 PRODUCT_BUNDLE_IDENTIFIER=uk.co.kilfeder.damask.podcasts.DamaskPodcasts$(TEAM_ID)
 
+# Google Play's versionCode and versionName (gradle.properties); verifyAppIdentity checks them.
 CURRENT_PROJECT_VERSION=1
-MARKETING_VERSION=1.0
+MARKETING_VERSION=1.0.0

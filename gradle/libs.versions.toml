@@ -5,15 +5,11 @@ android-minSdk = "31"
 android-targetSdk = "37"
 androidx-activity = "1.13.0"
 androidx-appcompat = "1.8.0"
-androidx-core = "1.19.1"
-androidx-espresso = "3.7.0"
 androidx-lifecycle = "2.11.0"
-androidx-testExt = "1.3.0"
 androidx-testRunner = "1.7.0"
 composeMultiplatform = "1.12.2"
 composeRules = "0.6.8"
 detekt = "2.0.0-alpha.6"
-junit = "4.13.2"
 konsist = "1.0.0-beta.1"
 licensee = "1.14.1"
 sqldelight = "2.4.1"
@@ -32,8 +28,18 @@ media3 = "1.11.1"
 javacv = "1.5.14"
 ffmpeg = "8.1.2-1.5.14"
 nucleus = "2.5.18"
+# Google's Cast SDK, which media3-cast brings in: closed source, so Licensee allows exactly these
+# versions (root build). An upgrade that moves one fails the build until it's reviewed here.
+playServices-base = "18.7.2"
+playServices-basement = "18.9.0"
+playServices-cast = "22.3.1"
+playServices-flags = "18.1.0"
+playServices-tasks = "18.3.2"
 
 [libraries]
+# Build logic (build-logic/) compiles against these plugins.
+android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 nucleus-mediaControl = { module = "dev.nucleusframework:nucleus.media-control", version.ref = "nucleus" }
 javacv = { module = "org.bytedeco:javacv", version.ref = "javacv" }
 javacpp = { module = "org.bytedeco:javacpp", version.ref = "javacv" }
@@ -45,10 +51,6 @@ media3-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "m
 media3-uiCompose = { module = "androidx.media3:media3-ui-compose", version.ref = "media3" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
-junit = { module = "junit:junit", version.ref = "junit" }
-androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
-androidx-testExt-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-testExt" }
-androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx-espresso" }
 androidx-testRunner = { module = "androidx.test:runner", version.ref = "androidx-testRunner" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
@@ -62,7 +64,6 @@ compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMul
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 compose-uiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
 compose-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "composeMultiplatform" }
-compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutinesCore = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutinesTest = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
@@ -90,6 +91,13 @@ coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.re
 filekit-dialogs-compose = { module = "io.github.vinceglb:filekit-dialogs-compose", version.ref = "filekit" }
 compose-materialIconsExtended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIcons" }
 
+playServices-base = { module = "com.google.android.gms:play-services-base", version.ref = "playServices-base" }
+playServices-basement = { module = "com.google.android.gms:play-services-basement", version.ref = "playServices-basement" }
+playServices-cast = { module = "com.google.android.gms:play-services-cast", version.ref = "playServices-cast" }
+playServices-castFramework = { module = "com.google.android.gms:play-services-cast-framework", version.ref = "playServices-cast" }
+playServices-flags = { module = "com.google.android.gms:play-services-flags", version.ref = "playServices-flags" }
+playServices-tasks = { module = "com.google.android.gms:play-services-tasks", version.ref = "playServices-tasks" }
+
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
@@ -100,4 +108,3 @@ kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref =
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 licensee = { id = "app.cash.licensee", version.ref = "licensee" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
-kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
+import uk.co.kilfeder.damask.podcasts.presentation.app.AppInfo
 import uk.co.kilfeder.damask.podcasts.presentation.app.create
 import uk.co.kilfeder.damask.podcasts.ui.App
 
@@ -19,7 +20,7 @@ fun main() {
     SystemMediaControls.start(graph.playback, CoroutineScope(SupervisorJob() + Dispatchers.Main))
     val icon = loadIcon()
     application {
-        Window(onCloseRequest = ::exitApplication, title = "Damask", icon = icon) {
+        Window(onCloseRequest = ::exitApplication, title = AppInfo.NAME, icon = icon) {
             App(graph)
         }
     }

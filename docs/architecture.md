@@ -27,6 +27,16 @@ There's no server: search calls Apple's directory from the device ([spec › Sea
 
 Packages follow the modules: `uk.co.kilfeder.damask.podcasts.core`, `.presentation`, `.ui`.
 
+## Build
+
+What the modules share is set once, in `build-logic` (an included build of convention plugins):
+
+- `damask.kmp-library` (core, presentation, ui): the iOS, JVM and Android targets, the namespace from the module's name, SDK levels from the version catalog, and one bytecode level (`DamaskBuild`). Beyond Kotlin's default source sets it adds two groups, so code two platforms share is written once: `nonAndroidMain` (desktop and iOS, for stubs where only Android has the feature) and `jvmAndAndroidMain` (`java.io`, such as `freeBytesAt`, and the JVM test driver).
+- `damask.android-app`: the app's id, SDK levels and bytecode level from the same places.
+- `damask.app-identity` (the root build): the app's name and version, which are Google Play's `versionName` and `versionCode` in `gradle.properties`. Android uses both, desktop installers and the user agent use `versionName` (core generates `APP_NAME`/`APP_VERSION`; the apps read them as `AppInfo`), and `verifyAppIdentity` fails `check` when iOS's `Config.xcconfig` disagrees, since Xcode can't read Gradle. A release bumps `damask.versionCode` (Play refuses a code it has seen) and, for a visible change, `damask.versionName`.
+
+Library versions live in `gradle/libs.versions.toml` only, the Cast SDK's pinned ones included (the licence check reads them from there). The Android app's XML themes repeat a few theme colours, which XML can't take from Compose; `AndroidColoursTest` fails when they drift.
+
 ## Why presentation has no Compose
 
 The spec's thin UI rule says every screen's state and logic lives in a shared ViewModel, and composables only render state and forward intents. That lets iOS replace any Compose screen with SwiftUI later.
