@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.downloads
 
+import uk.co.kilfeder.damask.podcasts.core.model.HALF_YEAR_DAYS
 import uk.co.kilfeder.damask.podcasts.core.model.DAY_MS
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
@@ -29,7 +30,7 @@ data class DownloadPolicy(
         const val DEFAULT_AUTO_COUNT = 5
         const val DEFAULT_AUTO_LIMIT_BYTES = 1024 * MEGABYTE
         const val DEFAULT_DELETE_AFTER_PLAYED_DAYS = 1
-        const val DEFAULT_DELETE_UNPLAYED_DAYS = 183
+        const val DEFAULT_DELETE_UNPLAYED_DAYS = HALF_YEAR_DAYS
 
         /** The pickers' choices (null = Never), in the order they're listed. */
         val AUTO_COUNT_CHOICES = listOf(1, 3, 5, 10, 20)

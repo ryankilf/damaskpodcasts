@@ -56,6 +56,7 @@ class FeedRepository(
             }
             writeShow(row.copy(feed_url = feedUrl.trim(), feed_url_norm = FeedUrl.normalise(feedUrl)))
             feed?.let { applyFeed(id, it) }
+            db.assignMissingColours(clock)
         }
         return id
     }
@@ -112,6 +113,8 @@ class FeedRepository(
      */
     fun moveFeed(id: ShowId, newUrl: String) = db.transaction {
         val show = db.showRow(id) ?: return@transaction
+        // Exactly as written, not FeedUrl.same: callers have already decided it moved, and a move
+        // the normalised form hides (http → https) is still worth storing.
         if (show.feed_url == newUrl.trim()) return@transaction
         writeShow(show.copy(feed_url = newUrl.trim(), feed_url_norm = FeedUrl.normalise(newUrl)))
     }

@@ -13,11 +13,11 @@ import uk.co.kilfeder.damask.podcasts.core.model.Show
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.core.model.ShowType
 import uk.co.kilfeder.damask.podcasts.core.model.DAY_MS
+import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
 import uk.co.kilfeder.damask.podcasts.core.model.MINUTE_MS
 
 /** Fixed "now" for every test: 2026-11-27T12:00:00Z. */
 const val NOW_MS: Long = 1_795_780_800_000
-const val HOUR_MS: Long = 60 * MINUTE_MS
 
 fun minutesAgo(minutes: Long): Hlc = Hlc.of(NOW_MS - minutes * MINUTE_MS)
 fun hoursAgo(hours: Long): Hlc = Hlc.of(NOW_MS - hours * HOUR_MS)

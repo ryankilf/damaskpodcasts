@@ -53,7 +53,7 @@ class FeedFetcher(private val client: HttpClient) {
             val location = response.headers[HttpHeaders.Location]
             if (response.status.value !in REDIRECTS || location == null) {
                 // An http -> https upgrade alone isn't a move: the stored URL stays as subscribed.
-                val moved = allPermanent && FeedUrl.normalise(current) != FeedUrl.normalise(url)
+                val moved = allPermanent && !FeedUrl.same(current, url)
                 return response.toResult(movedTo = current.takeIf { moved })
             }
             allPermanent = allPermanent && response.status.value in PERMANENT_REDIRECTS

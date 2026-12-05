@@ -129,8 +129,6 @@ class ImportViewModel internal constructor(private val graph: AppGraph) : ViewMo
                     row.artworkUrl?.let { latest = LatestShowUi(row.title.ifBlank { null }, it) }
                     state.value = ImportUiState.Subscribing(done, total, latest)
                 }
-                // Genres the import filled get their colours.
-                graph.genres.assignMissingColours()
             }
             state.value = ImportUiState.Done(choices.size)
         }

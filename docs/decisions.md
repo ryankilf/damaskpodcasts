@@ -336,3 +336,10 @@ Settled in conversation with the user, then in the design brief ("Damask downloa
 - **"After playing" counts from the later of finishing and downloading.** Keeping an episode you'd finished weeks ago was undone at the very next sweep. Downloading or keeping one you've heard says you want it again, so it gets its full days from then.
 - **The banner sits above the list, not in it.** As the list's first item it appeared above the top when you went offline, because a list keeps its place when items arrive above it.
 
+## Duplication that had drifted
+
+From a survey of copies across the app: these had already started to disagree, so each is now one thing.
+
+- **Time and calendar lengths live in `core/model/Time.kt`.** "Months ago" divided by 30 and the auto-delete picker divided by 30.4; a month is now a twelfth of a year everywhere, and "about six months" (183 days) is one constant shared by in-progress expiry and auto delete.
+- **"Is this the same feed?" is `FeedUrl.same`.** `moveFeed` deliberately compares the raw address instead: by then the caller has decided it moved, and a move that normalising hides (http → https) is still worth storing.
+- **A genre's colour is assigned by the write that puts a show in it** (subscribe, resubscribe, move, import), inside that transaction, not by each screen afterwards. Undoing an unsubscribe had been the one path that forgot.

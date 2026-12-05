@@ -55,7 +55,7 @@ class FeedRefresher(
             return RefreshOutcome.FAILED
         }
         result.movedPermanentlyTo?.let { feeds.moveFeed(id, it) }
-        val announced = document.newFeedUrl?.takeIf { FeedUrl.normalise(it) != FeedUrl.normalise(currentUrl) }
+        val announced = document.newFeedUrl?.takeIf { !FeedUrl.same(it, currentUrl) }
         announced?.let { feeds.moveFeed(id, it) }
         // After an announced move, drop the old URL's cache headers so the next fetch is unconditional.
         val fetched = when (announced) {

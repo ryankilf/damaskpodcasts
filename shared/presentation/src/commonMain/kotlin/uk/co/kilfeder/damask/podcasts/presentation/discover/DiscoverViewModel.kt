@@ -117,19 +117,18 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
     fun onSubscribe(key: String) = withFeed(key, DiscoverRowState.SUBSCRIBING) { candidate ->
         // The app's scope: the subscription finishes even if you leave Discover straight away.
         graph.scope.launch {
-            graph.onDb {
-                graph.importer.confirm(listOf(candidate to candidate.suggestedCategory))
-                // A genre gets its colour once it has a show.
-                graph.genres.assignMissingColours()
-            }
+            graph.onDb { graph.importer.confirm(listOf(candidate to candidate.suggestedCategory)) }
         }
     }
 
     /** Tapping a show you don't have: its page opens now, and reads the feed itself. */
     fun onOpen(key: String) {
-        val show = lastShows.firstOrNull { FeedUrl.normalise(it.feedUrl) == key } ?: return
+        val show = shown(key) ?: return
         openShowId.value = graph.previews.open(show).value
     }
+
+    /** The result shown under [key] (its normalised feed URL). */
+    private fun shown(key: String) = lastShows.firstOrNull { FeedUrl.normalise(it.feedUrl) == key }
 
     /** The screen has opened [DiscoverUiState.openShowId]. */
     fun onShowOpened() {
@@ -138,7 +137,7 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
 
     /** Reads the feed for the result [key] (its row shows [why]), then [then]; a failure shows on the row. */
     private fun withFeed(key: String, why: DiscoverRowState, then: suspend (ImportCandidate) -> Unit) {
-        val show = lastShows.firstOrNull { FeedUrl.normalise(it.feedUrl) == key } ?: return
+        val show = shown(key) ?: return
         if (key in fetching.value) return
         fetching.update { it + (key to why) }
         problems.update { it - key }

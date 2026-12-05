@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.core.feed
 
+import uk.co.kilfeder.damask.podcasts.core.model.MINUTES_PER_HOUR
+import uk.co.kilfeder.damask.podcasts.core.model.MINUTES_PER_DAY
 import uk.co.kilfeder.damask.podcasts.core.model.MINUTE_MS
 import uk.co.kilfeder.damask.podcasts.core.model.SECOND_MS
 
@@ -38,7 +40,6 @@ internal object FeedDates {
     private const val MINUTE = 5
     private const val SECOND = 6
     private const val ZONE = 7
-    private const val HOUR_MINUTES = 60
 
     fun parse(raw: String): Long? {
         val text = raw.trim()
@@ -86,7 +87,7 @@ internal object FeedDates {
         val named = NAMED_ZONES[zone]
         return when {
             zone.isEmpty() -> 0
-            named != null -> named * HOUR_MINUTES
+            named != null -> named * MINUTES_PER_HOUR.toInt()
             else -> numericZoneMinutes(zone)
         }
     }
@@ -94,7 +95,7 @@ internal object FeedDates {
     /** `+hhmm`, `-hhmm`, `+hh:mm`. */
     private fun numericZoneMinutes(zone: String): Int? {
         val (sign, hours, minutes) = NUMERIC_ZONE.matchEntire(zone)?.destructured ?: return null
-        val total = hours.toInt() * HOUR_MINUTES + minutes.toInt()
+        val total = hours.toInt() * MINUTES_PER_HOUR.toInt() + minutes.toInt()
         return if (sign == "-") -total else total
     }
 
@@ -108,7 +109,7 @@ internal object FeedDates {
     ) {
         fun toEpochMs(zoneOffsetMinutes: Int): Long? {
             if (!isValid()) return null
-            val minutes = (daysFromCivil() * MINUTES_PER_DAY) + hour * HOUR_MINUTES + minute - zoneOffsetMinutes
+            val minutes = (daysFromCivil() * MINUTES_PER_DAY) + hour * MINUTES_PER_HOUR + minute - zoneOffsetMinutes
             return minutes * MINUTE_MS + second * SECOND_MS
         }
 
@@ -125,10 +126,6 @@ internal object FeedDates {
             val doy = (153 * mp + 2) / 5 + day - 1
             val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
             return era * 146_097L + doe - 719_468L
-        }
-
-        private companion object {
-            const val MINUTES_PER_DAY = 1_440L
         }
     }
 }

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.rules
 
+import uk.co.kilfeder.damask.podcasts.core.model.HALF_YEAR_DAYS
 import uk.co.kilfeder.damask.podcasts.core.model.DAY_MS
 import uk.co.kilfeder.damask.podcasts.core.model.MINUTE_MS
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
@@ -26,7 +27,7 @@ data class ListeningSettings(
         const val DEFAULT_LISTEN_THRESHOLD_FRACTION = 0.30
         const val DEFAULT_UNKNOWN_DURATION_THRESHOLD_MS = 10 * MINUTE_MS
         const val DEFAULT_FINISH_TAIL_MS = 2 * MINUTE_MS
-        const val DEFAULT_IN_PROGRESS_EXPIRY_MS = 183 * DAY_MS // about 6 months
+        const val DEFAULT_IN_PROGRESS_EXPIRY_MS = HALF_YEAR_DAYS * DAY_MS
     }
 }
 

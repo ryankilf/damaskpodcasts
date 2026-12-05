@@ -35,25 +35,11 @@ class GenreRepository(private val db: DamaskDatabase, private val clock: DeviceC
     fun setColour(id: CategoryId, colour: GenreColour) =
         db.categoryQueries.setColour(colour.storedName, clock.issue().value, id.value)
 
-    /**
-     * Gives every genre in use that has no colour the least-used one, so colours only repeat past
-     * 16 genres (ties go in palette order). Run at start-up and after anything that can put shows
-     * into a new genre (import, moving a show).
-     */
-    fun assignMissingColours() = db.transaction {
-        val used = usedColours().toMutableList()
-        db.categoryQueries.selectNeedingColour().executeAsList().forEach { id ->
-            val pick = GenreColour.leastUsed(used)
-            db.categoryQueries.setColour(pick.storedName, clock.issue().value, id)
-            used += pick
-        }
-    }
+    /** At start-up: colours for genres synced in without one (see [DamaskDatabase.assignMissingColours]). */
+    fun assignMissingColours() = db.assignMissingColours(clock)
 
     /** The colour a new genre would get now. */
-    fun nextColour(): GenreColour = GenreColour.leastUsed(usedColours())
-
-    private fun usedColours(): List<GenreColour> =
-        db.categoryQueries.selectUsedColours().executeAsList().mapNotNull { GenreColour.fromStored(it) }
+    fun nextColour(): GenreColour = GenreColour.leastUsed(db.usedColours())
 
     fun setOrder(id: CategoryId, order: GenreOrder) = db.transaction {
         db.categoryQueries.setEpisodeOrder(Columns.genreOrder(order), clock.issue().value, id.value)

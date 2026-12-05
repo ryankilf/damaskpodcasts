@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.feed
 
+import uk.co.kilfeder.damask.podcasts.core.model.SECOND_MS
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpRedirect
@@ -9,10 +10,10 @@ import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.UserAgent
 import kotlinx.coroutines.CancellationException
 
-private const val TIMEOUT_MS = 30_000L
+private const val TIMEOUT_MS = 30 * SECOND_MS
 private const val MAX_RETRIES = 2
-private const val RETRY_BASE_DELAY_MS = 1_000L
-private const val RETRY_MAX_DELAY_MS = 8_000L
+private const val RETRY_BASE_DELAY_MS = SECOND_MS
+private const val RETRY_MAX_DELAY_MS = 8 * SECOND_MS
 private const val RETRY_JITTER_MS = 500L
 private const val RETRY_GROWTH = 3.0
 private const val TOO_MANY_REQUESTS = 429

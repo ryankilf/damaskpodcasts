@@ -4,6 +4,7 @@ import uk.co.kilfeder.damask.podcasts.core.NOW_MS
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.GenreColour
+import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +37,17 @@ class GenreColourTest {
         assertEquals(GenreColour.ORANGE, colourOf("news"))
         assertNull(colourOf("empty"), "no shows yet, so no colour used up")
         assertNull(colourOf("uncategorised"), "Uncategorised is always grey")
+    }
+
+    @Test
+    fun movingOrResubscribingAShowColoursItsGenreWithoutBeingAsked() {
+        genre("news")
+        genre("sport", withShow = false)
+        val shows = ShowRepository(db, DeviceClock(db) { NOW_MS })
+        shows.setSubscribed(ShowId("s-news"), true)
+        assertEquals(GenreColour.RED, colourOf("news"), "subscribing (or undoing an unsubscribe)")
+        shows.setCategory(ShowId("s-news"), CategoryId("sport"))
+        assertEquals(GenreColour.ORANGE, colourOf("sport"), "moving a show into a genre")
     }
 
     @Test

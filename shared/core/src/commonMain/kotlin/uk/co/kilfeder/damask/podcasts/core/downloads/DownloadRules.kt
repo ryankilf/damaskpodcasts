@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.core.downloads
 
+import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
+import uk.co.kilfeder.damask.podcasts.core.model.SECOND_MS
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
@@ -11,9 +13,8 @@ import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
 private const val GUESS_BYTES_PER_SECOND = 16_000L
 
 /** A guess for an episode with neither a size nor a length: an hour at that bitrate. */
-private const val GUESS_BYTES = 3_600L * GUESS_BYTES_PER_SECOND
+private const val GUESS_BYTES = HOUR_MS / SECOND_MS * GUESS_BYTES_PER_SECOND
 
-private const val MS_PER_SECOND = 1_000L
 
 /** Up Next is looked at this far for auto download's "furthest back" (further = furthest). */
 private const val UP_NEXT_LOOKAHEAD = 200
@@ -27,7 +28,7 @@ object DownloadRules {
     /** About how big [episode]'s audio is: the feed's figure, else its length at 128 kbit/s. */
     fun estimateBytes(episode: Episode): Long =
         episode.enclosureBytes?.takeIf { it > 0 }
-            ?: episode.durationMs?.let { it / MS_PER_SECOND * GUESS_BYTES_PER_SECOND }
+            ?: episode.durationMs?.let { it / SECOND_MS * GUESS_BYTES_PER_SECOND }
             ?: GUESS_BYTES
 
     /** Why [record] can't download on [connection] now; null = it can. Space is checked apart. */

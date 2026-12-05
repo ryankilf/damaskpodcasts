@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.playback
 
+import uk.co.kilfeder.damask.podcasts.core.model.SECOND_MS
 import uk.co.kilfeder.damask.podcasts.core.model.PositionState
 import kotlin.math.abs
 
@@ -10,8 +11,8 @@ import kotlin.math.abs
  * again, but never skip anything.
  */
 object ResumePosition {
-    const val MISMATCH_TOLERANCE_MS = 5_000L
-    const val REWIND_MS = 30_000L
+    const val MISMATCH_TOLERANCE_MS = 5 * SECOND_MS
+    const val REWIND_MS = 30 * SECOND_MS
 
     fun resumeAtMs(saved: PositionState, localDurationMs: Long?): Long {
         val savedOn = saved.durationAtSaveMs ?: return saved.positionMs

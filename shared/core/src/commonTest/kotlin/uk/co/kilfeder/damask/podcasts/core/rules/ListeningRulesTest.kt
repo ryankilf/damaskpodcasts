@@ -1,6 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.rules
 
-import uk.co.kilfeder.damask.podcasts.core.HOUR_MS
+import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
 import uk.co.kilfeder.damask.podcasts.core.NOW_MS
 import uk.co.kilfeder.damask.podcasts.core.at
 import uk.co.kilfeder.damask.podcasts.core.daysAgo

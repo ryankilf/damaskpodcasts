@@ -3,7 +3,7 @@ package uk.co.kilfeder.damask.podcasts.core.data
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
 import uk.co.kilfeder.damask.podcasts.core.model.SavedAudio
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
-import uk.co.kilfeder.damask.podcasts.core.HOUR_MS
+import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
 import uk.co.kilfeder.damask.podcasts.core.NOW_MS
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.guids

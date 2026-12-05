@@ -54,7 +54,7 @@ class AddFeedViewModel internal constructor(private val graph: AppGraph) : ViewM
         viewModelScope.launch {
             // Already yours (by the same address, however it's written): straight to it in Shows.
             val mine = graph.library.first().subscribedShows
-                .firstOrNull { FeedUrl.normalise(it.feedUrl) == FeedUrl.normalise(url) }
+                .firstOrNull { FeedUrl.same(it.feedUrl, url) }
             if (mine != null) {
                 state.value = AddFeedUiState(added = AddedFeed(mine.id.value, subscribed = true))
                 return@launch

@@ -172,8 +172,6 @@ class ShowViewModel internal constructor(
     /** The genre chip: move the show to another genre. */
     fun onGenreChange(genreId: String) = write {
         graph.shows.setCategory(id, CategoryId(genreId))
-        // A genre gets its colour once it has a show.
-        graph.genres.assignMissingColours()
     }
 
     /** "Create “<name>”" in the genre sheet: makes the genre and moves the show into it. */
@@ -198,8 +196,6 @@ class ShowViewModel internal constructor(
      */
     fun onSubscribe() = write {
         graph.shows.setSubscribed(id, true)
-        // A genre gets its colour once it has a show.
-        graph.genres.assignMissingColours()
     }
 
     private fun write(block: () -> Unit) {

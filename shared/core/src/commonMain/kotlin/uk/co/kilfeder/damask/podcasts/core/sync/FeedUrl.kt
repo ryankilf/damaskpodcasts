@@ -20,6 +20,9 @@ object FeedUrl {
     private const val PATH = 3
     private const val REST = 4
 
+    /** Whether [a] and [b] are the same feed, written differently (scheme, case, default port, …). */
+    fun same(a: String, b: String): Boolean = normalise(a) == normalise(b)
+
     fun normalise(url: String): String {
         val trimmed = url.trim()
         val match = URL.matchEntire(trimmed) ?: return trimmed

@@ -13,7 +13,10 @@ import uk.co.kilfeder.damask.podcasts.core.db.Show as ShowRow
  */
 class ShowRepository(private val db: DamaskDatabase, private val clock: DeviceClock) {
 
-    fun setCategory(id: ShowId, categoryId: CategoryId) = update(id) { it.copy(category_id = categoryId.value) }
+    fun setCategory(id: ShowId, categoryId: CategoryId) = db.transaction {
+        update(id) { it.copy(category_id = categoryId.value) }
+        db.assignMissingColours(clock)
+    }
 
     /**
      * The order the show's page lists its episodes in, which is also the order they play in.
@@ -26,8 +29,10 @@ class ShowRepository(private val db: DamaskDatabase, private val clock: DeviceCl
     }
 
     /** Unsubscribing keeps the row (a tombstone), so Played keeps the show and undo is a write back. */
-    fun setSubscribed(id: ShowId, subscribed: Boolean) =
+    fun setSubscribed(id: ShowId, subscribed: Boolean) = db.transaction {
         update(id) { it.copy(subscribed = Columns.bool(subscribed)) }
+        if (subscribed) db.assignMissingColours(clock)
+    }
 
     private fun update(id: ShowId, change: (ShowRow) -> ShowRow) = db.transaction {
         val row = db.showRow(id) ?: return@transaction
