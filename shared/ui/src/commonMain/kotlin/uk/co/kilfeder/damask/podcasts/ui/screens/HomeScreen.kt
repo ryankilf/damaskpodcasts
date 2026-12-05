@@ -7,7 +7,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import androidx.compose.foundation.lazy.LazyListScope
 import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
 import uk.co.kilfeder.damask.podcasts.ui.components.tapOr
-import uk.co.kilfeder.damask.podcasts.ui.components.DownloadEpisodesButton
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadSelectionFrame
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_checked
@@ -43,7 +42,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.home.HomeViewModel
 import uk.co.kilfeder.damask.podcasts.ui.components.EpisodeRow
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_empty
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_in_progress
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_search
@@ -138,13 +136,9 @@ private fun LazyListScope.inProgressPanel(
 ) {
     if (rows.isEmpty()) return
     item(key = "in-progress") {
-        InProgressPanel(
-            rows = rows,
-            onOpenEpisode = onOpenEpisode,
-            onSeeAll = onSeeAll,
-            rowPlayer = rowPlayer,
-            modifier = Modifier.padding(top = Spacing.Space4),
-        )
+        InProgressPanel(rows, Modifier.padding(top = Spacing.Space4), onSeeAll) { row, background ->
+            ResumeRow(row, onOpenEpisode, rowPlayer, background = background)
+        }
     }
 }
 

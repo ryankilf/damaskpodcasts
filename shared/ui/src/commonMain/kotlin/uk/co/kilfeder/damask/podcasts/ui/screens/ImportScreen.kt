@@ -1,39 +1,32 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
 import uk.co.kilfeder.damask.podcasts.presentation.genres.nameOf
-import androidx.compose.runtime.setValue
+
 
 import androidx.compose.runtime.getValue
-
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.Button
-import androidx.compose.material3.TriStateCheckbox
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
@@ -51,6 +44,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.importer.ImportRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.importer.ImportUiState
 import uk.co.kilfeder.damask.podcasts.presentation.importer.LatestShowUi
 import uk.co.kilfeder.damask.podcasts.presentation.importer.ImportViewModel
+import uk.co.kilfeder.damask.podcasts.ui.components.CheckRow
 import uk.co.kilfeder.damask.podcasts.ui.components.Artwork
 import uk.co.kilfeder.damask.podcasts.ui.components.LatestShowCard
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
@@ -260,17 +254,17 @@ private fun ImportRow(
     modifier: Modifier = Modifier,
 ) {
     // The whole row toggles; the category button inside keeps its own tap.
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Space2),
-        modifier = modifier
-            .toggleable(value = row.selected, role = Role.Checkbox, onValueChange = onSelectionChange)
-            .heightIn(min = Sizes.RowMinHeight)
-            .padding(start = Spacing.Space4, end = Spacing.Space4, top = Spacing.Space2, bottom = Spacing.Space2),
+    CheckRow(
+        checked = row.selected,
+        onCheckedChange = onSelectionChange,
+        modifier = modifier.heightIn(min = Sizes.RowMinHeight),
+        contentPadding = PaddingValues(horizontal = Spacing.Space4, vertical = Spacing.Space2),
     ) {
-        Checkbox(checked = row.selected, onCheckedChange = null)
         Artwork(row.artworkUrl, row.fallback)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Space1)) {
+        Column(
+            Modifier.weight(1f).padding(start = Spacing.Space2),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Space1),
+        ) {
             Text(row.title, style = DamaskTextStyles.Title, maxLines = 2)
             row.problem?.let {
                 Text(
@@ -296,20 +290,7 @@ private fun SelectAll(
         state.selectedCount == 0 -> ToggleableState.Off
         else -> ToggleableState.Indeterminate
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Space2),
-        modifier = modifier
-            .fillMaxWidth()
-            .triStateToggleable(
-                state = toggle,
-                role = Role.Checkbox,
-                onClick = { onSelectAllChange(!state.allSelected) },
-            )
-            .heightIn(min = Sizes.MinTouchTarget)
-            .padding(horizontal = Spacing.Space4),
-    ) {
-        TriStateCheckbox(state = toggle, onClick = null)
+    CheckRow(toggle, { onSelectAllChange(!state.allSelected) }, modifier, PaddingValues(horizontal = Spacing.Space4)) {
         Text(stringResource(Res.string.import_all_shows), style = DamaskTextStyles.Title)
     }
 }

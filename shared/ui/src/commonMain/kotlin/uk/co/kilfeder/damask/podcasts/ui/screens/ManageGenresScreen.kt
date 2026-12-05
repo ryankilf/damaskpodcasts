@@ -1,6 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
 import androidx.compose.foundation.layout.fillMaxSize
+import uk.co.kilfeder.damask.podcasts.ui.components.IconLabel
 import uk.co.kilfeder.damask.podcasts.ui.components.RoomyIconButton
 import uk.co.kilfeder.damask.podcasts.ui.theme.genreSwatch
 import uk.co.kilfeder.damask.podcasts.ui.components.rememberGenreEditState
@@ -9,7 +10,6 @@ import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditDialogs
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditIntents
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditState
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreEdit
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -87,8 +86,7 @@ private fun ManageGenresContent(state: ManageGenresUiState, editing: GenreEditSt
             item(key = "new") {
                 val padding = Modifier.padding(horizontal = Spacing.Space4, vertical = Spacing.Space2)
                 OutlinedButton(onClick = { editing.open = GenreEdit.New(state.nextHue) }, modifier = padding) {
-                    Icon(Icons.Rounded.Add, contentDescription = null)
-                    Text(stringResource(Res.string.manage_new), modifier = Modifier.padding(start = Spacing.Space2))
+                    IconLabel(Icons.Rounded.Add, stringResource(Res.string.manage_new))
                 }
             }
         }

@@ -1,32 +1,29 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.pluralStringResource
@@ -61,15 +58,8 @@ internal fun MobileDataDialog(prompt: MobileDataPromptUi, answers: MobileDataAns
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space2)) {
                 Text(pluralStringResource(Res.plurals.dl_mobile_body, prompt.count, prompt.count, prompt.size))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = Sizes.MinTouchTarget)
-                        .toggleable(value = dontAsk, role = Role.Checkbox, onValueChange = { dontAsk = it }),
-                ) {
-                    Checkbox(checked = dontAsk, onCheckedChange = null)
-                    Text(stringResource(Res.string.dl_dont_ask), modifier = Modifier.padding(start = Spacing.Space3))
+                CheckRow(checked = dontAsk, onCheckedChange = { dontAsk = it }) {
+                    Text(stringResource(Res.string.dl_dont_ask))
                 }
             }
         },

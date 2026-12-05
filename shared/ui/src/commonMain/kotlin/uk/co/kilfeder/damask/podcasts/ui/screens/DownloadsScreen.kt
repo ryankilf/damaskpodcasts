@@ -13,9 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DownloadForOffline
-import androidx.compose.material.icons.rounded.HistoryToggleOff
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -38,6 +36,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import uk.co.kilfeder.damask.podcasts.ui.components.ConfirmDialog
+import uk.co.kilfeder.damask.podcasts.ui.components.IconLabel
+import uk.co.kilfeder.damask.podcasts.ui.components.KeepButton
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.ClearAllUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsUiState
@@ -48,7 +49,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.key
 import uk.co.kilfeder.damask.podcasts.ui.components.EpisodeRow
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
-import uk.co.kilfeder.damask.podcasts.ui.resources.cancel
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_auto_of
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_auto_used
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_cancel
@@ -59,7 +59,6 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_delete
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_delete_all
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_empty
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_keep
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_section_downloaded
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_section_progress
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_section_temporary
@@ -128,10 +127,7 @@ private fun DownloadsContent(state: DownloadsUiState, actions: DownloadsActions,
             }
             items(state.temporary, key = { "temporary-${it.id.key}" }) { row ->
                 EpisodeRow(row, playing = false, onClick = { actions.onOpenEpisode(row.id) }, onPlayPause = {}, end = {
-                    OutlinedButton(onClick = { actions.onKeep(row.id) }) {
-                        Icon(Icons.Rounded.HistoryToggleOff, contentDescription = null)
-                        Text(stringResource(Res.string.dl_keep), modifier = Modifier.padding(start = Spacing.Space2))
-                    }
+                    KeepButton(onClick = { actions.onKeep(row.id) })
                 })
             }
         }
@@ -146,8 +142,7 @@ private fun DownloadsContent(state: DownloadsUiState, actions: DownloadsActions,
         }
         item(key = "settings") {
             TextButton(onClick = actions.onSettings, modifier = Modifier.padding(Spacing.Space2)) {
-                Icon(Icons.Rounded.Tune, contentDescription = null)
-                Text(stringResource(Res.string.dl_settings_open), modifier = Modifier.padding(start = Spacing.Space2))
+                IconLabel(Icons.Rounded.Tune, stringResource(Res.string.dl_settings_open))
             }
         }
     }
@@ -242,15 +237,11 @@ private fun storageLine(storage: StorageUi): String = listOfNotNull(
 /** "Delete all downloads?": says what it frees, and that your place in each is kept. */
 @Composable
 private fun ClearAllDialog(clearAll: ClearAllUi, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.dl_clear_title)) },
-        text = { Text(pluralStringResource(Res.plurals.dl_clear_body, clearAll.count, clearAll.count, clearAll.size)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(Res.string.dl_delete_all), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+    ConfirmDialog(
+        title = stringResource(Res.string.dl_clear_title),
+        body = pluralStringResource(Res.plurals.dl_clear_body, clearAll.count, clearAll.count, clearAll.size),
+        confirm = stringResource(Res.string.dl_delete_all),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }

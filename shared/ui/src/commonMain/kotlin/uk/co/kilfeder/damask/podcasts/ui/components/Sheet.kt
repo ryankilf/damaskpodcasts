@@ -10,6 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import uk.co.kilfeder.damask.podcasts.ui.theme.PillShape
@@ -45,6 +52,32 @@ internal fun SheetHandle(modifier: Modifier = Modifier) {
             .heightIn(min = Sizes.ProgressBarHeight)
             .background(MaterialTheme.colorScheme.outlineVariant, PillShape),
     )
+}
+
+/**
+ * A modal sheet of settings or choices (theme, a genre's colour): always fully open, its
+ * [content] spaced by [spacing] inside the same margins. Every such sheet is this. A sheet that
+ * is mostly a list (the genre picker) manages its own height instead.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun DamaskSheet(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    spacing: Dp = Spacing.Space4,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        modifier = modifier,
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(spacing),
+            modifier = Modifier.padding(start = Spacing.Space6, end = Spacing.Space6, bottom = Spacing.Space8),
+            content = content,
+        )
+    }
 }
 
 /** The top-rounded surface the show-notes peek and sheet sit on. */

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
-import androidx.compose.material.icons.rounded.HistoryToggleOff
 import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.SyncProblem
@@ -14,7 +13,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,7 +31,6 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_cancel
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_download
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_downloaded
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_keep
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_delete
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_retry
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_use_mobile
@@ -42,7 +39,7 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 /**
  * An episode's download button (spec › Storage › Downloading). What it shows and does follows the
  * state: download; a stop square in a filling ring (cancels); an hourglass (waiting for Wi-Fi: go
- * ahead on mobile data); Keep, labelled, for a temporary copy; the tick (a menu with Remove
+ * ahead on mobile data); Keep, labelled, for a temporary copy; the tick (a menu with Delete
  * download); the failed mark (try again). Nothing where the episode can't be downloaded.
  */
 @Composable
@@ -51,10 +48,7 @@ internal fun DownloadButton(download: DownloadUi, actions: EpisodeDownloadAction
         DownloadKind.UNAVAILABLE -> Unit
         DownloadKind.NONE ->
             PlainDownloadButton(Icons.Rounded.Download, Res.string.dl_download, actions::onDownloadButton, modifier)
-        DownloadKind.TEMPORARY -> OutlinedButton(onClick = actions::onKeep, modifier = modifier) {
-            Icon(Icons.Rounded.HistoryToggleOff, contentDescription = null)
-            Text(stringResource(Res.string.dl_keep))
-        }
+        DownloadKind.TEMPORARY -> KeepButton(actions::onKeep, modifier)
         DownloadKind.DOWNLOADING -> IconButton(onClick = actions::onDownloadButton, modifier = modifier) {
             Box(contentAlignment = Alignment.Center) {
                 ProgressRing(download.progress ?: 0f, Sizes.Icon, MaterialTheme.colorScheme.primary)

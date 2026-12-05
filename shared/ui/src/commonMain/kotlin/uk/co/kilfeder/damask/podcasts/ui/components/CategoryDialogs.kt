@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
-import uk.co.kilfeder.damask.podcasts.ui.resources.cancel
 import uk.co.kilfeder.damask.podcasts.ui.resources.category_delete_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.category_delete_empty
 import uk.co.kilfeder.damask.podcasts.ui.resources.category_delete_title
@@ -45,7 +44,7 @@ internal fun CategoryNameDialog(
         confirmButton = {
             TextButton(onClick = { onConfirm(name) }, enabled = name.isNotBlank()) { Text(confirm) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = { CancelButton(onDismiss) },
         modifier = modifier,
     )
 }
@@ -59,20 +58,16 @@ internal fun DeleteCategoryDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.category_delete_title, name)) },
-        text = {
-            Text(
-                if (showCount == 0) {
-                    stringResource(Res.string.category_delete_empty)
-                } else {
-                    pluralStringResource(Res.plurals.category_delete_body, showCount, showCount)
-                },
-            )
+    ConfirmDialog(
+        title = stringResource(Res.string.category_delete_title, name),
+        body = if (showCount == 0) {
+            stringResource(Res.string.category_delete_empty)
+        } else {
+            pluralStringResource(Res.plurals.category_delete_body, showCount, showCount)
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Res.string.manage_delete)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+        confirm = stringResource(Res.string.manage_delete),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
         modifier = modifier,
     )
 }

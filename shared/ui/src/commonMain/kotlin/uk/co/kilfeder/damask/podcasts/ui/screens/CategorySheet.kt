@@ -5,22 +5,24 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.genreTones
 import uk.co.kilfeder.damask.podcasts.ui.resources.category_new_colour
 import uk.co.kilfeder.damask.podcasts.ui.resources.category_find_or_create
 import uk.co.kilfeder.damask.podcasts.ui.resources.category_create
+import uk.co.kilfeder.damask.podcasts.ui.components.ChoiceRow
 import uk.co.kilfeder.damask.podcasts.ui.components.hueName
 import uk.co.kilfeder.damask.podcasts.ui.components.SearchField
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreColourSheet
 import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
-import androidx.compose.runtime.setValue
 
-import androidx.compose.runtime.getValue
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,13 +31,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -193,17 +193,7 @@ private fun CategoryOption(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Space4),
-        modifier = modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = Sizes.MinTouchTarget)
-            .padding(horizontal = Spacing.Space4),
-    ) {
-        // The row is the touch target; the radio button only shows the state.
-        RadioButton(selected = selected, onClick = null)
+    ChoiceRow(selected, onClick, modifier, PaddingValues(horizontal = Spacing.Space4)) {
         Text(option.name, style = DamaskTextStyles.Body, modifier = Modifier.weight(1f))
         GenreSquare(option.hue)
     }

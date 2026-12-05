@@ -17,12 +17,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -42,6 +40,7 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.theme_mode
 import uk.co.kilfeder.damask.podcasts.ui.resources.theme_your_colours
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
+import uk.co.kilfeder.damask.podcasts.ui.components.DamaskSheet
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 import uk.co.kilfeder.damask.podcasts.ui.theme.brandColorScheme
 import uk.co.kilfeder.damask.podcasts.ui.theme.dynamicColorScheme
@@ -71,46 +70,37 @@ internal fun ThemeSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        modifier = modifier,
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(Spacing.Space6),
-            modifier = Modifier.padding(start = Spacing.Space6, end = Spacing.Space6, bottom = Spacing.Space8),
-        ) {
-            Text(
-                stringResource(Res.string.theme_and_colours),
-                style = DamaskTextStyles.Title,
-                modifier = Modifier.semantics { heading() },
-            )
-            Section(stringResource(Res.string.theme_mode)) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    ThemeMode.entries.forEachIndexed { i, option ->
-                        SegmentedButton(
-                            selected = option == mode,
-                            onClick = { onModeChange(option) },
-                            shape = SegmentedButtonDefaults.itemShape(i, ThemeMode.entries.size),
-                        ) { Text(stringResource(option.label)) }
-                    }
+    DamaskSheet(onDismiss, modifier, spacing = Spacing.Space6) {
+        Text(
+            stringResource(Res.string.theme_and_colours),
+            style = DamaskTextStyles.Title,
+            modifier = Modifier.semantics { heading() },
+        )
+        Section(stringResource(Res.string.theme_mode)) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                ThemeMode.entries.forEachIndexed { i, option ->
+                    SegmentedButton(
+                        selected = option == mode,
+                        onClick = { onModeChange(option) },
+                        shape = SegmentedButtonDefaults.itemShape(i, ThemeMode.entries.size),
+                    ) { Text(stringResource(option.label)) }
                 }
             }
-            if (supportsWallpaperColours) {
-                Section(stringResource(Res.string.theme_colours)) {
-                    val dark = isDarkTheme()
-                    val wallpaper = dynamicColorScheme(dark)
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.Space3),
-                        modifier = Modifier.selectableGroup(),
-                    ) {
-                        if (wallpaper != null) {
-                            val pickYours = { onYourColoursChange(true) }
-                            ColourTile(Res.string.theme_your_colours, wallpaper, yourColours, pickYours)
-                        }
-                        val damask = brandColorScheme(dark)
-                        ColourTile(Res.string.theme_damask, damask, !yourColours, { onYourColoursChange(false) })
+        }
+        if (supportsWallpaperColours) {
+            Section(stringResource(Res.string.theme_colours)) {
+                val dark = isDarkTheme()
+                val wallpaper = dynamicColorScheme(dark)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Space3),
+                    modifier = Modifier.selectableGroup(),
+                ) {
+                    if (wallpaper != null) {
+                        val pickYours = { onYourColoursChange(true) }
+                        ColourTile(Res.string.theme_your_colours, wallpaper, yourColours, pickYours)
                     }
+                    val damask = brandColorScheme(dark)
+                    ColourTile(Res.string.theme_damask, damask, !yourColours, { onYourColoursChange(false) })
                 }
             }
         }

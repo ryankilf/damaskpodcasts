@@ -4,10 +4,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.Color
 import uk.co.kilfeder.damask.podcasts.ui.components.panelColor
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -46,17 +42,17 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 internal const val IN_PROGRESS_PREVIEW = 3
 
 /**
- * Home's In progress panel (design hand-off › Main): a primary-container card holding the most
- * recently played unfinished episodes, the count beside the heading, and "See all" when there are
- * more than fit.
+ * The In progress panel (design hand-off › Main, GenreQueuePane): a primary-container card holding
+ * unfinished episodes, the count beside the heading. With [onSeeAll], the first few and "See all"
+ * when there are more (Home); without, every one (a genre's queue). [row] draws each, on the
+ * panel's colour. Home and a genre both use this one panel.
  */
 @Composable
 internal fun InProgressPanel(
     rows: List<EpisodeRowUi>,
-    onOpenEpisode: (EpisodeId, PlaySource) -> Unit,
-    onSeeAll: () -> Unit,
-    rowPlayer: RowPlayer,
     modifier: Modifier = Modifier,
+    onSeeAll: (() -> Unit)? = null,
+    row: @Composable (EpisodeRowUi, Color) -> Unit,
 ) {
     val onPanel = MaterialTheme.colorScheme.onPrimaryContainer
     PrimaryPanel(
@@ -65,8 +61,9 @@ internal fun InProgressPanel(
         modifier = modifier,
     ) {
         val panel = panelColor()
-        rows.take(IN_PROGRESS_PREVIEW).forEach { row -> ResumeRow(row, onOpenEpisode, rowPlayer, background = panel) }
-        if (rows.size > IN_PROGRESS_PREVIEW) {
+        val shown = if (onSeeAll == null) rows else rows.take(IN_PROGRESS_PREVIEW)
+        shown.forEach { row(it, panel) }
+        if (onSeeAll != null && rows.size > IN_PROGRESS_PREVIEW) {
             TextButton(onClick = onSeeAll, modifier = Modifier.align(Alignment.End).padding(end = Spacing.Space1)) {
                 val label = stringResource(Res.string.in_progress_see_all, rows.size)
                 Text(label, style = DamaskTextStyles.Label, color = onPanel)
@@ -97,7 +94,7 @@ internal fun InProgressScreen(
 
 /** An in-progress row: plays with the context saved with it. */
 @Composable
-private fun ResumeRow(
+internal fun ResumeRow(
     row: EpisodeRowUi,
     onOpenEpisode: (EpisodeId, PlaySource) -> Unit,
     rowPlayer: RowPlayer,

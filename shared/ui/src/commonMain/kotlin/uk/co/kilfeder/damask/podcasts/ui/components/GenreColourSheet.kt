@@ -19,9 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,33 +100,24 @@ internal fun GenreColourSheet(
     modifier: Modifier = Modifier,
 ) {
     var pick by remember { mutableStateOf(selected) }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        modifier = modifier,
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(Spacing.Space4),
-            modifier = Modifier.padding(start = Spacing.Space6, end = Spacing.Space6, bottom = Spacing.Space6),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(Res.string.colour_for, name),
-                    style = DamaskTextStyles.Title,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                GenreChip(name, pick)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space3), modifier = Modifier.selectableGroup()) {
-                PickableHues.chunked(SWATCHES_PER_ROW).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
-                        row.forEach { hue -> Swatch(hue, hue == pick, onClick = { pick = hue }) }
-                    }
+    DamaskSheet(onDismiss, modifier, spacing = Spacing.Space4) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(Res.string.colour_for, name),
+                style = DamaskTextStyles.Title,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            GenreChip(name, pick)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space3), modifier = Modifier.selectableGroup()) {
+            PickableHues.chunked(SWATCHES_PER_ROW).forEach { row ->
+                Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+                    row.forEach { hue -> Swatch(hue, hue == pick, onClick = { pick = hue }) }
                 }
             }
-            Button(onClick = { onDone(pick) }, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(Res.string.done))
-            }
+        }
+        Button(onClick = { onDone(pick) }, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(Res.string.done))
         }
     }
 }

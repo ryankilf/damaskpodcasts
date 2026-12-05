@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.IconLabel
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NextUpUi
 import uk.co.kilfeder.damask.podcasts.ui.components.PlayNextButton
 import uk.co.kilfeder.damask.podcasts.ui.components.DropdownChip
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -166,8 +165,7 @@ internal fun ShowActions(
                 enabled = subscribeEnabled,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = null)
-                Text(stringResource(Res.string.show_subscribe), modifier = Modifier.padding(start = Spacing.Space2))
+                IconLabel(Icons.Rounded.Add, stringResource(Res.string.show_subscribe))
             }
             nextUp != null -> PlayNextButton(nextUp, playing, onPlayPause)
         }

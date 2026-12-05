@@ -3,7 +3,6 @@ package uk.co.kilfeder.damask.podcasts.ui.screens
 import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
 import uk.co.kilfeder.damask.podcasts.ui.components.tapOr
-import uk.co.kilfeder.damask.podcasts.ui.components.DownloadEpisodesButton
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadSelectionFrame
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.resources.genre_queue_find_more
@@ -26,7 +25,6 @@ import uk.co.kilfeder.damask.podcasts.ui.components.collapsingListTop
 import uk.co.kilfeder.damask.podcasts.ui.components.rememberCollapsingTitleState
 import uk.co.kilfeder.damask.podcasts.ui.components.CollapsingTopBar
 import uk.co.kilfeder.damask.podcasts.ui.components.CollapsingTitleState
-import uk.co.kilfeder.damask.podcasts.ui.components.panelColor
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
@@ -68,13 +66,11 @@ import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreQueueUiState
 import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreQueueViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.ui.components.EpisodeRow
-import uk.co.kilfeder.damask.podcasts.ui.components.PrimaryPanel
 import uk.co.kilfeder.damask.podcasts.ui.components.LastPlayedText
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.genre_queue_empty_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.genre_queue_empty_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.genres_shows
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_in_progress
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_up_next
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
@@ -239,10 +235,7 @@ private fun GenreQueueList(
         if (showHeader && !selecting) genreHeader(state, titleState, rowPlayer, source)
         if (state.inProgress.isNotEmpty() && !selecting) {
             item(key = "in-progress") {
-                PrimaryPanel(stringResource(Res.string.home_in_progress), Modifier.padding(top = Spacing.Space2)) {
-                    val panel = panelColor()
-                    state.inProgress.forEach { row(it, panel) }
-                }
+                InProgressPanel(state.inProgress, Modifier.padding(top = Spacing.Space2), row = row)
             }
         }
         if (state.upNext.isEmpty() && state.inProgress.isEmpty()) {
