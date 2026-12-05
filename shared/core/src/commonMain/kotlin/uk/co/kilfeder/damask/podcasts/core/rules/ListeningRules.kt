@@ -59,6 +59,16 @@ class ListeningRules(val settings: ListeningSettings = ListeningSettings()) {
     )
 
     /**
+     * played_at: when it was last played at all (any listen, however short, or finishing it), for
+     * "Last played …". Ordering uses [listenedAt] instead, so a few minutes' sampling doesn't move
+     * a show or genre to the back; but you did play it, and the words say so.
+     */
+    fun playedAt(episode: Episode): Hlc? = laterOf(
+        episode.played?.hlc?.takeIf { isFinished(episode) },
+        episode.position?.takeIf { it.positionMs > 0 }?.hlc,
+    )
+
+    /**
      * In progress: started, and either not played or re-listened since being played, and touched
      * within the expiry window (serial shows never expire). Expiry is derived, never written.
      */

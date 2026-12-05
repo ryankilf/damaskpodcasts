@@ -72,6 +72,30 @@ class ListeningRulesTest {
         assertFalse(rules.countsAsListened(unplayed))
     }
 
+    // --- played_at --------------------------------------------------------------------------
+
+    @Test
+    fun aShortListenIsPlayedButNotListened() {
+        // Five minutes of an hour: "Last played" says so, but it doesn't move the show back.
+        val sampled = episode("s", "e", durationMs = HOUR_MS).at(5 * MINUTE_MS, minutesAgo(1))
+        assertEquals(minutesAgo(1), rules.playedAt(sampled))
+        assertNull(rules.listenedAt(sampled))
+    }
+
+    @Test
+    fun markingPlayedIsNotPlayingIt() {
+        assertNull(rules.playedAt(episode("s", "e").markedPlayed(minutesAgo(1))))
+        assertEquals(minutesAgo(1), rules.playedAt(episode("s", "e").finished(minutesAgo(1))))
+    }
+
+    @Test
+    fun markedUnplayedIsNotPlayed() {
+        val unplayed = episode("s", "e").finished(hoursAgo(2))
+            .copy(played = PlayedState(played = false, playedBy = null, hlc = hoursAgo(1)))
+            .at(0, hoursAgo(1))
+        assertNull(rules.playedAt(unplayed))
+    }
+
     @Test
     fun listenedAtIsTheLaterOfFinishAndPosition() {
         val ep = episode("s", "e").finished(hoursAgo(3)).at(50 * MINUTE_MS, hoursAgo(1))

@@ -21,7 +21,8 @@ enum class ShowsOrder {
  */
 internal fun sortShows(shows: List<Show>, order: ShowsOrder, rotation: Rotation): List<Show> {
     val byName = compareBy<Show>({ it.title.isBlank() }, { it.sortKey() }, { it.id.value })
-    val lastPlayed = { show: Show -> rotation.history.lastListened(show.id)?.wallMs }
+    // The "Last played …" each row shows, so the order matches the words (not the listen threshold).
+    val lastPlayed = { show: Show -> rotation.history.lastPlayed(show.id)?.wallMs }
     return shows.sortedWith(
         when (order) {
             ShowsOrder.A_TO_Z -> byName
