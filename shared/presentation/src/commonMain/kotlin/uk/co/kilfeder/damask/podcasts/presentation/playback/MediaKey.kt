@@ -12,3 +12,8 @@ fun PlaybackController.onMediaKey(key: MediaKey, carSystem: Boolean = false) = w
     MediaKey.NEXT -> if (carSystem) skipToNext() else skipForward()
     MediaKey.PREVIOUS -> skipBack()
 }
+
+/** The skip buttons: back [PlaybackController.SKIP_BACK_MS], forward [PlaybackController.SKIP_FORWARD_MS]. */
+fun PlaybackController.skipBack() = skipBy(-PlaybackController.SKIP_BACK_MS)
+
+fun PlaybackController.skipForward() = skipBy(PlaybackController.SKIP_FORWARD_MS)

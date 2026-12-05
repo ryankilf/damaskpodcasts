@@ -1,5 +1,9 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.resources.settings_autoplay_body
+import uk.co.kilfeder.damask.podcasts.ui.resources.settings_autoplay
+import uk.co.kilfeder.damask.podcasts.ui.resources.settings_group_listening
+import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings_entry_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_title
 import androidx.compose.material.icons.rounded.DownloadForOffline
@@ -80,6 +84,7 @@ internal fun SettingsScreen(
     SettingsContent(
         state = state,
         onHideExplicitChange = viewModel::onHideExplicitChanged,
+        onAutoplayChange = viewModel::onAutoplayChanged,
         onImport = onImport,
         onLicences = onLicences,
         onDownloads = onDownloads,
@@ -99,13 +104,14 @@ internal fun SettingsScreen(
 
 /**
  * Settings in groups (design hand-off › Settings): Appearance (Theme and colours, a sheet),
- * Library, Search, About (open-source licences); then the footer, pinned to the bottom while
+ * Library, Listening (Autoplay), Search, About (open-source licences); then the footer, pinned to the bottom while
  * Settings fits on one screen. Account (sync, subscription) joins when that exists.
  */
 @Composable
 private fun SettingsContent(
     state: SettingsUiState,
     onHideExplicitChange: (Boolean) -> Unit,
+    onAutoplayChange: (Boolean) -> Unit,
     onImport: () -> Unit,
     onLicences: () -> Unit,
     onDownloads: () -> Unit,
@@ -137,6 +143,14 @@ private fun SettingsContent(
                     title = stringResource(Res.string.dl_title),
                     body = stringResource(Res.string.dl_settings_entry_body),
                     onClick = onDownloads,
+                )
+                GroupHeading(stringResource(Res.string.settings_group_listening))
+                SwitchRow(
+                    icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
+                    title = stringResource(Res.string.settings_autoplay),
+                    body = stringResource(Res.string.settings_autoplay_body),
+                    checked = state.autoplay,
+                    onCheckedChange = onAutoplayChange,
                 )
                 GroupHeading(stringResource(Res.string.settings_group_search))
                 SwitchRow(

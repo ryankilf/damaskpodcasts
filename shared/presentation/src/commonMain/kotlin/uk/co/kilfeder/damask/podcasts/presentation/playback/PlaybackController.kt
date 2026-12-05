@@ -28,6 +28,8 @@ data class NowPlaying(
     val canWatch: Boolean = false,
     /** Showing its video rather than playing its audio. */
     val watching: Boolean = false,
+    /** "Stop after this episode" is on: nothing autoplays when it finishes. */
+    val stopAfter: Boolean = false,
 )
 
 /**
@@ -86,10 +88,6 @@ class PlaybackController internal constructor(
         if (state.value?.id == id) togglePlayPause() else play(id, context)
     }
 
-    fun skipBack() = skipBy(-SKIP_BACK_MS)
-
-    fun skipForward() = skipBy(SKIP_FORWARD_MS)
-
     fun skipBy(deltaMs: Long) {
         val now = state.value ?: return
         val target = (engine.positionMs + deltaMs).coerceAtLeast(0)
@@ -101,6 +99,21 @@ class PlaybackController internal constructor(
     /** Watch the loaded episode's video, or go back to its audio (leaving Now Playing does). */
     fun watch(video: Boolean) {
         scope.launch { core.locked { setWatching(video) } }
+    }
+
+    /** "Stop after this episode" on Now Playing (also a sleep timer of sorts), for the loaded episode. */
+    fun setStopAfter(value: Boolean) {
+        scope.launch { core.locked { setStopAfter(value) } }
+    }
+
+    /**
+     * Stops for good (the app closing, on desktop), saving where it got to as a stop, so it stays
+     * In Progress there, or counts as finished if it was in its last stretch. Paused, its place
+     * was saved when it paused.
+     */
+    suspend fun stop() = core.locked {
+        if (state.value?.isPlaying == true) session?.save(engine.positionMs, stopped = true)
+        stopWithoutSaving()
     }
 
     /**

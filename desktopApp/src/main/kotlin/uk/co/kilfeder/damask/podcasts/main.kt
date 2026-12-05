@@ -2,6 +2,7 @@ package uk.co.kilfeder.damask.podcasts
 
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import org.jetbrains.skia.Image
@@ -10,17 +11,31 @@ import uk.co.kilfeder.damask.podcasts.playback.SystemMediaControls
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppInfo
 import uk.co.kilfeder.damask.podcasts.presentation.app.create
 import uk.co.kilfeder.damask.podcasts.ui.App
+
+/** How long closing waits for the playing episode's place to save. */
+private const val CLOSE_SAVE_TIMEOUT_MS = 2_000L
 
 fun main() {
     val graph = AppGraph.create { FfmpegEngine() }
     SystemMediaControls.start(graph.playback, CoroutineScope(SupervisorJob() + Dispatchers.Main))
     val icon = loadIcon()
     application {
-        Window(onCloseRequest = ::exitApplication, title = AppInfo.NAME, icon = icon) {
+        val closing = rememberCoroutineScope()
+        // Closing is a stop (spec › Finishing and autoplay): save where it got to before exiting,
+        // but never hold the window open for long.
+        val close: () -> Unit = {
+            closing.launch {
+                withTimeoutOrNull(CLOSE_SAVE_TIMEOUT_MS) { graph.playback.stop() }
+                exitApplication()
+            }
+        }
+        Window(onCloseRequest = close, title = AppInfo.NAME, icon = icon) {
             App(graph)
         }
     }

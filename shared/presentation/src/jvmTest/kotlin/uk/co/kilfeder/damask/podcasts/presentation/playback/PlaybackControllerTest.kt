@@ -213,6 +213,32 @@ class PlaybackControllerTest {
     }
 
     @Test
+    fun withAutoplayOffReachingTheEndStops() = runBlocking {
+        seed()
+        graph.preferences.setAutoplay(false)
+        startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
+        engine.emit(EngineEvent.Ended)
+        awaitThat("stopped") { playback.state.value == null }
+        assertEquals("FINISHED", played("hist", "h1")?.played_by)
+        assertEquals(1, engine.loads.size, "nothing else loaded")
+    }
+
+    @Test
+    fun stopAfterThisEpisodeStopsAtItsEndAndBelongsToItAlone() = runBlocking {
+        seed()
+        startPlaying(EpisodeId("pol", "p1"), PlayContext.UpNext)
+        playback.setStopAfter(true)
+        awaitThat("on") { playback.state.value?.stopAfter == true }
+        // Starting another episode leaves the switch behind.
+        startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
+        assertEquals(false, playback.state.value?.stopAfter)
+        playback.setStopAfter(true)
+        awaitThat("on again") { playback.state.value?.stopAfter == true }
+        engine.emit(EngineEvent.Ended)
+        awaitThat("stopped") { playback.state.value == null }
+    }
+
+    @Test
     fun reachingTheEndWithNoContextStops() = runBlocking {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.None)
@@ -245,6 +271,26 @@ class PlaybackControllerTest {
         playback.markPlayed(EpisodeId("hist", "h1"))
         awaitThat("stopped") { playback.state.value == null }
         assertNull(position("hist", "h1"))
+    }
+
+    @Test
+    fun closingTheAppWhilePlayingSavesItsPlace() = runBlocking {
+        seed()
+        startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
+        engine.positionMs = 25 * MINUTE_MS
+        playback.stop()
+        assertNull(playback.state.value)
+        assertEquals(25 * MINUTE_MS, position("hist", "h1")?.position_ms)
+        assertNull(played("hist", "h1"), "mid-episode: still in progress")
+    }
+
+    @Test
+    fun closingTheAppInTheLastStretchCountsAsFinished() = runBlocking {
+        seed()
+        startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
+        engine.positionMs = HOUR_MS - MINUTE_MS
+        playback.stop()
+        assertEquals("FINISHED", played("hist", "h1")?.played_by)
     }
 
     @Test

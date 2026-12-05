@@ -23,6 +23,8 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.AUTOMATIC,
     /** Shows' sort order, remembered. */
     val showsOrder: ShowsOrder = ShowsOrder.A_TO_Z,
+    /** Settings › Autoplay: when an episode finishes, play what follows it. On by default. */
+    val autoplay: Boolean = true,
 )
 
 internal class UserPreferencesRepository(private val db: DamaskDatabase) {
@@ -37,6 +39,7 @@ internal class UserPreferencesRepository(private val db: DamaskDatabase) {
                 useWallpaperColours = map[WALLPAPER_COLOURS] == TRUE,
                 themeMode = ThemeMode.entries.firstOrNull { it.name == map[THEME_MODE] } ?: ThemeMode.AUTOMATIC,
                 showsOrder = ShowsOrder.entries.firstOrNull { it.name == map[SHOWS_ORDER] } ?: ShowsOrder.A_TO_Z,
+                autoplay = map[AUTOPLAY] != FALSE,
             )
         }
 
@@ -52,6 +55,8 @@ internal class UserPreferencesRepository(private val db: DamaskDatabase) {
 
     fun setThemeMode(value: ThemeMode) = db.appSettingQueries.put(THEME_MODE, value.name)
 
+    fun setAutoplay(value: Boolean) = put(AUTOPLAY, value)
+
     fun setShowsOrder(value: ShowsOrder) = db.appSettingQueries.put(SHOWS_ORDER, value.name)
 
     private fun put(key: String, value: Boolean) = db.appSettingQueries.put(key, if (value) TRUE else FALSE)
@@ -61,6 +66,7 @@ internal class UserPreferencesRepository(private val db: DamaskDatabase) {
         const val WALLPAPER_COLOURS = "use_wallpaper_colours"
         const val THEME_MODE = "theme_mode"
         const val SHOWS_ORDER = "shows_order"
+        const val AUTOPLAY = "autoplay"
         const val TRUE = "true"
         const val FALSE = "false"
     }
