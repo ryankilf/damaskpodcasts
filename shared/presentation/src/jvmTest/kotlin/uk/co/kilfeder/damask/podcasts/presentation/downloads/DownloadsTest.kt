@@ -54,6 +54,7 @@ class DownloadsTest {
     private var requests = 0
     private val graph = AppGraph(
         desktopDriverFactory(file),
+        autoRefresh = false,
         wallClockMs = { START_MS },
         mainDispatcher = Dispatchers.Default.limitedParallelism(1),
         downloadPlatform = platform,

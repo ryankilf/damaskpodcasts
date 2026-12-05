@@ -9,14 +9,19 @@ on the device; nothing of ours sits in between. The behaviour is in
 
 - Pulling down on Home, or Check now on its empty state, calls
   [`HomeViewModel.onRefresh`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/home/HomeViewModel.kt),
-  which ignores a second pull while one is running and calls
+  which hands it to
+  [`FeedRefreshes.refresh`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/FeedRefreshes.kt):
+  it ignores a second ask while one is running, shows Home's spinner whoever started it, and calls
   [`AppGraph.refreshFeeds`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt).
+- [`FeedRefreshes.start`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/FeedRefreshes.kt),
+  from the graph's start, does the same by itself when the last check is older than `STALE_AFTER_MS`:
+  when the app opens, then looking every `LOOK_EVERY_MS` while it runs, and never while offline.
+  It's how a desktop, where nothing can be pulled, sees new episodes at all.
 - Reaching the end of a show's page, or switching a show or a genre to oldest first, loads those
   shows whole through
   [`AppGraph.loadWholeShows`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt)
   (see [show settings](show-settings.md) and [a genre's queue](../queues/genre-queue.md)): the
   next section's steps, but with no cache headers, following the feed's next-page links.
-- Nothing refreshes on a schedule yet.
 
 ## Steps
 

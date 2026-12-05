@@ -12,12 +12,9 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.page
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
-import uk.co.kilfeder.damask.podcasts.presentation.app.refreshFeeds
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toRow
 
@@ -42,12 +39,10 @@ class HomeViewModel internal constructor(
     private val selection: DownloadSelection = DownloadSelection(graph.downloadRequests),
     private val paging: QueuePaging = QueuePaging(graph),
 ) : ViewModel(), DownloadSelecting by selection, QueueIntents by paging {
-    private val refreshing = MutableStateFlow(false)
-
     val uiState: StateFlow<HomeUiState> = combine(
         graph.rotation,
         paging.size,
-        combine(refreshing, graph.lastChecked, ::Pair),
+        combine(graph.feedRefreshes.refreshing, graph.lastChecked, ::Pair),
         graph.downloads.view,
         selection.active,
     ) { rotation, size, (refreshing, checked), downloads, _ ->
@@ -68,16 +63,7 @@ class HomeViewModel internal constructor(
         )
     }.stateInUi(viewModelScope, HomeUiState())
 
-    fun onRefresh() {
-        if (refreshing.value) return
-        refreshing.value = true
-        viewModelScope.launch {
-            try {
-                graph.refreshFeeds()
-            } finally {
-                refreshing.value = false
-            }
-        }
-    }
+    /** Pull down, or Check now: ignored while a refresh is already running. */
+    fun onRefresh() = graph.feedRefreshes.refresh()
 
 }

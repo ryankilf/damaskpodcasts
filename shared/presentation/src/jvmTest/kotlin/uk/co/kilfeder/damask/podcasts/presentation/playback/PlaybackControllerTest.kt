@@ -82,6 +82,7 @@ class PlaybackControllerTest {
     private val graph = AppGraph(
         desktopDriverFactory(file),
         wallClockMs = { now },
+        autoRefresh = false,
         engineFactory = { engine },
         mainDispatcher = Dispatchers.Default.limitedParallelism(1),
     )
@@ -328,6 +329,7 @@ class PlaybackControllerTest {
         val again = AppGraph(
             desktopDriverFactory(file),
             wallClockMs = { now },
+            autoRefresh = false,
             engineFactory = { restarted },
             mainDispatcher = Dispatchers.Default.limitedParallelism(1),
         )

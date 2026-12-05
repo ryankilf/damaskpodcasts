@@ -93,6 +93,8 @@ class AppGraph internal constructor(
     internal val licencesJson: () -> String? = { null },
     downloadPlatform: DownloadPlatform = NoDownloads,
     audioTransfer: () -> AudioTransfer = { AudioTransfer() },
+    /** Check feeds by themselves when stale (off in tests, which fetch when they choose). */
+    autoRefresh: Boolean = true,
 ) {
     internal val dbDispatcher = Dispatchers.IO.limitedParallelism(1)
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -142,6 +144,9 @@ class AppGraph internal constructor(
     /** When the app last checked feeds for new episodes (null: never), for Home's "Checked …". */
     internal val lastChecked: Flow<Long?> = db.feedFetchStateQueries.selectLastChecked().asFlow()
         .map { query -> onDb { query.executeAsOneOrNull()?.last_checked } }
+
+    /** Feed refresh, by hand and by itself. */
+    internal val feedRefreshes = FeedRefreshes(this)
 
     /** Search text for Discover to open with ("Find more comedy" on an empty genre); taken once. */
     internal val discoverSeed = MutableStateFlow<String?>(null)
@@ -210,6 +215,7 @@ class AppGraph internal constructor(
 
     init {
         downloads.start()
+        if (autoRefresh) feedRefreshes.start()
     }
 
     /** Each platform adds its own `create` (it knows how to open the database). */

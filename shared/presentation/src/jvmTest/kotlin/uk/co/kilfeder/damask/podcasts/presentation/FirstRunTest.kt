@@ -55,6 +55,7 @@ class FirstRunTest {
         driverFactory = DriverFactory {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), DamaskDatabase.Schema)
         },
+        autoRefresh = false,
         wallClockMs = { now },
         fetcher = FeedFetcher(client),
     )
