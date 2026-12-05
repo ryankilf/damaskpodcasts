@@ -8,11 +8,9 @@ import org.bytedeco.javacv.FrameGrabber
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.ShortBuffer
+import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioStreams
 
 private const val MICROS_PER_MS = 1_000L
-
-/** Sent to audio hosts, which count listeners by app. */
-private const val USER_AGENT = "Damask/1.0 (desktop)"
 
 /**
  * One episode's audio through FFmpeg: opens [uri] (a URL or a file), decodes to 44.1 kHz stereo
@@ -25,7 +23,7 @@ internal class FfmpegDecoder(uri: String) : AutoCloseable {
         sampleFormat = avutil.AV_SAMPLE_FMT_S16
         sampleRate = SAMPLE_RATE
         audioChannels = CHANNELS
-        setOption("user_agent", USER_AGENT)
+        setOption("user_agent", AudioStreams.USER_AGENT)
         // Follow redirects and keep reconnecting through dropped connections while streaming.
         setOption("reconnect", "1")
         setOption("reconnect_streamed", "1")

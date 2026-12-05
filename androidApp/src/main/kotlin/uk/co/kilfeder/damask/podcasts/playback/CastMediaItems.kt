@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import com.google.android.gms.cast.MediaQueueItem
+import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioStreams
 
 /** Where [Media3Engine] keeps the cover's web address, for a Chromecast to fetch. */
 internal const val WEB_ARTWORK_KEY = "web_artwork"
@@ -44,7 +45,7 @@ internal class CastMediaItems(private val context: Context) : MediaItemConverter
     }
 
     /** A Chromecast plays from a secure page, so plain `http://` audio is asked for over HTTPS. */
-    private fun Uri.overHttps(): Uri = if (scheme == "http") buildUpon().scheme("https").build() else this
+    private fun Uri.overHttps(): Uri = AudioStreams.secure(toString()).toUri()
 
     /** Feeds rarely say; the file's extension does, and MP3 is by far the commonest. */
     private fun mimeTypeOf(uri: Uri): String = when (uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()) {

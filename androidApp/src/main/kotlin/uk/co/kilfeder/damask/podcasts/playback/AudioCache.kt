@@ -8,8 +8,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
@@ -21,31 +19,21 @@ private const val FREE_SPACE_SHARE = 0.05
 /** When the OS can't say how much cache it allows. */
 private const val FALLBACK_CACHE_BYTES = 500L * 1024 * 1024
 
-/** Sent to audio and video hosts, which count listeners by app. */
-internal const val USER_AGENT = "Damask/1.0 (Android)"
-
 /**
  * Streamed audio goes through one on-disk cache in `cacheDir` (the OS may clear it), so listening
- * again or seeking back doesn't download again. Plain `http://` enclosures are asked for over
- * HTTPS: Android blocks cleartext traffic, and most hosts serve both.
+ * again or seeking back doesn't download again. What isn't cached comes from [network]: the app's
+ * own networking, as downloads use (see [StreamDataSource]).
  */
 @OptIn(UnstableApi::class)
 internal object AudioCache {
     @Volatile
     private var cache: SimpleCache? = null
 
-    fun dataSourceFactory(context: Context): DataSource.Factory {
-        val http = DefaultHttpDataSource.Factory()
-            .setUserAgent(USER_AGENT)
-            .setAllowCrossProtocolRedirects(true)
-        val upgraded = ResolvingDataSource.Factory(DefaultDataSource.Factory(context, http)) { spec ->
-            if (spec.uri.scheme == "http") spec.withUri(spec.uri.buildUpon().scheme("https").build()) else spec
-        }
-        return CacheDataSource.Factory()
+    fun dataSourceFactory(context: Context, network: DataSource.Factory): DataSource.Factory =
+        CacheDataSource.Factory()
             .setCache(cache(context))
-            .setUpstreamDataSourceFactory(upgraded)
+            .setUpstreamDataSourceFactory(DefaultDataSource.Factory(context, network))
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-    }
 
     /** A local file path or a URL, as a [Uri] for Media3. */
     fun uriOf(location: String): Uri =

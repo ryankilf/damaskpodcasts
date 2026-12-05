@@ -52,7 +52,7 @@ class PlaybackService : MediaLibraryService() {
             .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
             .build()
         val local = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(VideoStreams(this))
+            .setMediaSourceFactory(VideoStreams(this, (application as DamaskApplication).graph.audioStreams))
             .setAudioAttributes(attributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)

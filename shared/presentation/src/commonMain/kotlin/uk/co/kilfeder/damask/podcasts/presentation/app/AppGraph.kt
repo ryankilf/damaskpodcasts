@@ -61,6 +61,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.genres.GenresViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.home.HomeViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.importer.ImportViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.played.PlayedViewModel
+import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioStreams
 import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioEngine
 import uk.co.kilfeder.damask.podcasts.presentation.playback.MiniPlayerViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.playback.NoAudioEngine
@@ -149,6 +150,9 @@ class AppGraph internal constructor(
     val playback: PlaybackController by lazy {
         PlaybackController(this, engineFactory(), CoroutineScope(SupervisorJob() + mainDispatcher))
     }
+
+    /** Streaming for the platform's player: the same network rules as downloads. */
+    val audioStreams: AudioStreams by lazy { AudioStreams() }
 
     /** Downloads on this device: the queue, the sweeps, and what screens show of them. */
     internal val downloads: Downloads by lazy { Downloads(this, downloadPlatform, scope, audioTransfer()) }
