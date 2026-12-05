@@ -23,6 +23,6 @@ class CarControls internal constructor(private val graph: AppGraph) {
         graph.playback.markPlayed(playing, playNext = true)
     }
 
-    /** The Speed button: the car's [Speeds], then round again. Returns the new speed. */
-    fun cycleSpeed(): Float = graph.playback.cycleSpeed(Speeds.CAR)
+    /** The Speed button: the car's [Speeds], then round again. */
+    fun cycleSpeed() = graph.playback.cycleSpeed(Speeds.CAR)
 }

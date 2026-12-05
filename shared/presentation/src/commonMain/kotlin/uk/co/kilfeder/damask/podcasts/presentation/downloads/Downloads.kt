@@ -91,7 +91,7 @@ internal class Downloads(
         }
     }
 
-    /** Runs auto download and auto delete now (the periodic worker, and settings changes). */
+    /** Runs auto download and auto delete now ([AppGraph.sweepDownloads]). */
     suspend fun sweepNow() = sweeps.sweep()
 
     /** Asks for these downloads; [mobileOk] = "Download now on mobile data". */
@@ -105,11 +105,14 @@ internal class Downloads(
     /**
      * Keep: an auto download becomes yours; a temporary copy is copied out of the streaming cache
      * into a download, with no network. If the copy has been cleared meanwhile, it's downloaded.
+     * Never during a sweep, which could otherwise delete it half-way.
      */
-    suspend fun keep(key: EpisodeKey, audioUrl: String?) {
-        val record = records.value[key]
-        if (record != null) return graph.onDb { graph.downloadRepository.keep(key) }
-        if (audioUrl == null) return
+    suspend fun keep(key: EpisodeKey, audioUrl: String?): Unit = sweeps.between {
+        if (records.value[key] != null) {
+            graph.onDb { graph.downloadRepository.keep(key) }
+            return@between
+        }
+        if (audioUrl == null) return@between
         val file = files.fileFor(key, audioUrl)
         val bytes = platform.cache.copyTo(audioUrl, file)
         graph.onDb {

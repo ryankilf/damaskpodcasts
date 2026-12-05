@@ -49,6 +49,12 @@ internal class DownloadSweep(
         }
     }
 
+    /**
+     * Runs [block] with no sweep in between: for a change a sweep could undo half-way, such as
+     * Keep (a file written before its record, or an auto download made yours after the sweep read it).
+     */
+    suspend fun <T> between(block: suspend () -> T): T = mutex.withLock { block() }
+
     suspend fun sweep() = mutex.withLock {
         requeueBroken()
         // Records before the library: a record's episode is stored before the record is, so the

@@ -83,6 +83,7 @@ class GenreColourTest {
         assertNull(library.category(CategoryId("news")), "deleted genres leave the list")
         assertEquals(CategoryId("uncategorised"), library.effectiveCategory(library.showsById.values.first()))
         settings.delete(CategoryId("uncategorised"))
+        settings.rename(CategoryId("uncategorised"), "Misc")
         assertEquals("Uncategorised", LibraryRepository(db).load().category(CategoryId("uncategorised"))?.name)
     }
 }

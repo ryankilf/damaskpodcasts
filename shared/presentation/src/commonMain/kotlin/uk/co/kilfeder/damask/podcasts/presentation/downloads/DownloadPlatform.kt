@@ -29,7 +29,7 @@ interface DownloadPlatform {
     val cache: StreamingCache get() = NoStreamingCache
 
     /**
-     * Downloads are waiting to run ([pending]) or not. Android keeps a foreground worker going
+     * Downloads are waiting to run ([pending]) or not. Android keeps a foreground service going
      * meanwhile, so they carry on with the app closed.
      */
     fun onPendingChanged(pending: Boolean) = Unit
@@ -48,6 +48,11 @@ interface StreamingCache {
 
     /** Clears these from the cache. */
     suspend fun remove(urls: Collection<String>)
+
+    companion object {
+        /** [copyTo] copies a chunk at a time, the size downloads use. */
+        const val COPY_CHUNK_BYTES: Int = uk.co.kilfeder.damask.podcasts.core.model.COPY_CHUNK_BYTES
+    }
 }
 
 /** A platform with no streaming cache (desktop streams straight from FFmpeg for now). */

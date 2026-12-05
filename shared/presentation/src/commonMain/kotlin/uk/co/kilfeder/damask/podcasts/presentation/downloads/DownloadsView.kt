@@ -57,7 +57,7 @@ internal data class DownloadsView(
             else -> when (DownloadRules.hold(record, connection, policy)) {
                 Hold.WIFI -> DownloadUi(DownloadKind.WAITING_FOR_WIFI, size)
                 null -> DownloadUi(if (spaceFull) DownloadKind.WAITING_FOR_SPACE else DownloadKind.QUEUED, size)
-                Hold.OFFLINE, Hold.SPACE -> DownloadUi(DownloadKind.QUEUED, size)
+                Hold.OFFLINE -> DownloadUi(DownloadKind.QUEUED, size)
             }
         }
     }

@@ -61,12 +61,13 @@ button's menu) and [› The Downloads list](../../spec.md#the-downloads-list).
 
 ## Clear all
 
-- The storage card's Clear all asks first
+- The storage card's Clear all, offered once something has finished downloading, asks first
   ([`ClearAllDialog`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/DownloadsScreen.kt),
   from [`ClearAllUi`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt)),
   then [`DownloadsViewModel.onClearAll`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt)
   calls [`Downloads.removeAll`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt):
-  every download, done or on its way, with no Undo (the dialog is the safeguard). Listening
+  every download, done or on its way, with no Undo (the dialog is the safeguard; its size and
+  count are both the finished downloads, which is what it frees). Listening
   positions are untouched.
 - Temporary copies' own Clear all is
   [`DownloadsViewModel.onClearTemporary`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt),

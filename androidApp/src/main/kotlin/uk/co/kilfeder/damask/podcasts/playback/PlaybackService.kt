@@ -31,6 +31,9 @@ import uk.co.kilfeder.damask.podcasts.car.CarSessionCallback
 import uk.co.kilfeder.damask.podcasts.MainActivity
 
 
+/** How long the library must be quiet before the car's lists refresh. */
+private const val LIST_REFRESH_MS = 1_000L
+
 /**
  * Background playback: ExoPlayer in a media library session, so playback carries on with the app
  * closed and the notification, lock screen, headphones, Bluetooth and Android Auto can control
@@ -39,9 +42,6 @@ import uk.co.kilfeder.damask.podcasts.MainActivity
  * headphones are unplugged. Speed changes keep the pitch. The app's [Media3Engine] drives it
  * through a MediaController; the car browses and plays through [CarSessionCallback].
  */
-/** How long the library must be quiet before the car's lists refresh. */
-private const val LIST_REFRESH_MS = 1_000L
-
 @OptIn(UnstableApi::class, FlowPreview::class)
 class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null

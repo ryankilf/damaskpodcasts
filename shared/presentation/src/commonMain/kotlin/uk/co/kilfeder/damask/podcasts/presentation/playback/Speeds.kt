@@ -25,9 +25,5 @@ enum class Speeds(val steps: List<Float>) {
     }
 }
 
-/** Steps the playing episode's speed through [speeds]. Returns the new speed. */
-internal fun PlaybackController.cycleSpeed(speeds: Speeds): Float {
-    val next = speeds.next(state.value?.speed ?: 1f)
-    setSpeed(next)
-    return next
-}
+/** Steps the playing episode's speed through [speeds]. */
+internal fun PlaybackController.cycleSpeed(speeds: Speeds) = setSpeed(speeds.next(state.value?.speed ?: 1f))

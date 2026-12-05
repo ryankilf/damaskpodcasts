@@ -15,7 +15,7 @@ class CategoryPrefill(private val db: DamaskDatabase) {
 
     /**
      * Seeds Apple's top-level categories and their `apple_category_map` rows. Idempotent: seeded
-     * rows have fixed IDs and HLC 0, so they never overwrite a user's rename, merge or delete.
+     * rows have fixed IDs and HLC 0, so they never overwrite a user's rename or delete.
      */
     fun seedAppleCategories() = db.transaction {
         AppleCategories.TOP_LEVEL.forEach { name ->

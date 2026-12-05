@@ -64,8 +64,8 @@ data class DownloadRecord(
     val path: String? = null,
 )
 
-/** Why a queued download isn't running. */
-enum class Hold { OFFLINE, WIFI, SPACE }
+/** Why a queued download isn't running, by the network rules. A full device is told apart in the view. */
+enum class Hold { OFFLINE, WIFI }
 
 /** What auto download should do now: start these, delete those. */
 data class AutoPlan(val fetch: List<EpisodeKey>, val drop: List<EpisodeKey>)

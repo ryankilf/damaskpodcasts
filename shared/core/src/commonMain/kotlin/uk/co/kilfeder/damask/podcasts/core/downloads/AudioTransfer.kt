@@ -1,6 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.downloads
 
-import uk.co.kilfeder.damask.podcasts.core.model.KIBIBYTE
+import uk.co.kilfeder.damask.podcasts.core.model.COPY_CHUNK_BYTES
 import io.ktor.http.HttpStatusCode
 import io.ktor.client.HttpClient
 import okio.FileSystem
@@ -8,8 +8,6 @@ import okio.Path
 import okio.Path.Companion.toPath
 import okio.buffer
 import okio.use
-
-private const val CHUNK_BYTES = (64 * KIBIBYTE).toInt()
 
 /**
  * Fetches an episode's audio into a file, carrying on from whatever is already in it (an HTTP
@@ -57,7 +55,7 @@ class AudioTransfer(
     ): Long {
         val sink = (if (append) fileSystem.appendingSink(path) else fileSystem.sink(path)).buffer()
         var done = start
-        val buffer = ByteArray(CHUNK_BYTES)
+        val buffer = ByteArray(COPY_CHUNK_BYTES)
         sink.use {
             while (true) {
                 val read = body.read(buffer, 0, buffer.size)

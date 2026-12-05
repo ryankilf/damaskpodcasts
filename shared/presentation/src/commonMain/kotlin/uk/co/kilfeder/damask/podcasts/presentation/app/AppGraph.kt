@@ -160,7 +160,7 @@ class AppGraph internal constructor(
     /** Asking for downloads (with the mobile-data question) and deletes that can be undone. */
     internal val downloadRequests: DownloadRequests by lazy { DownloadRequests(downloads, scope) }
 
-    /** The periodic worker (Android) runs auto download and auto delete through this. */
+    /** Auto download and auto delete, now: for the periodic background worker (not built yet; spec › Storage). */
     suspend fun sweepDownloads() = downloads.sweepNow()
 
     /** A rotation over the current snapshot, computed off the main thread. */

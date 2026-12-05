@@ -84,8 +84,9 @@ class DownloadsViewModel internal constructor(private val graph: AppGraph) : Vie
                 val size = Sizes.bytes(view.temporary[e.audioUrl] ?: 0)
                 e.toRow(library, rotation, now, view).copy(length = Summarised(size, size))
             },
-            clearAll = records.takeIf { it.isNotEmpty() }
-                ?.let { ClearAllUi(Sizes.bytes(done.sumOf { r -> r.bytes ?: 0 }), it.size) },
+            // What it frees: the finished downloads (it cancels any still in progress too).
+            clearAll = done.takeIf { it.isNotEmpty() }
+                ?.let { ClearAllUi(Sizes.bytes(it.sumOf { r -> r.bytes ?: 0 }), it.size) },
         )
     }.stateInUi(viewModelScope, DownloadsUiState())
 

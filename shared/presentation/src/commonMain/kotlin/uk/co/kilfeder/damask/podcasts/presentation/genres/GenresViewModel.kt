@@ -23,8 +23,6 @@ data class GenreRowUi(
     val covers: List<ArtworkUi>,
 )
 
-/** One show's cover in a genre row's stack. */
-
 /** Up to [COVER_COUNT] covers of the shows next in a genre's queue, front first. */
 internal fun Rotation.covers(id: CategoryId): List<ArtworkUi> = coverShows(id, COVER_COUNT).map(library::artworkOf)
 

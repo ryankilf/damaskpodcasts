@@ -32,7 +32,7 @@ data class ShowRowUi(
 
 data class ShowsUiState(
     val loading: Boolean = true,
-    /** Subscribed shows matching [query], A–Z. */
+    /** Subscribed shows matching the search, in the chosen [ShowsOrder]. */
     val shows: List<ShowRowUi> = emptyList(),
     /** How many shows you subscribe to, matching or not. */
     val total: Int = 0,

@@ -8,15 +8,11 @@ import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
 
 /**
- * What you change about a genre from its page: its order, which sets its queue, the episodes it
- * offers Up Next, and what autoplay picks within it. A synced write with a fresh HLC. Not
- * thread-safe; call on the database dispatcher.
+ * Making, renaming, recolouring and deleting genres, and each genre's order. Every change is a
+ * synced write with a fresh HLC. Uncategorised can't be renamed or deleted: the queries skip
+ * the system genre. Not thread-safe; call on the database dispatcher.
  */
 class GenreRepository(private val db: DamaskDatabase, private val clock: DeviceClock) {
-    /**
-     * Oldest first needs every episode, so its shows' feeds are marked to download in full on
-     * their next refresh (refresh them straight after, to bring the older episodes back).
-     */
     /** A new genre (Manage genres, or the show page's genre sheet), in [colour]. */
     @OptIn(ExperimentalUuidApi::class)
     fun create(name: String, colour: GenreColour): CategoryId = db.transactionWithResult {
@@ -38,6 +34,12 @@ class GenreRepository(private val db: DamaskDatabase, private val clock: DeviceC
     /** At start-up: colours for genres synced in without one (see [DamaskDatabase.assignMissingColours]). */
     fun assignMissingColours() = db.assignMissingColours(clock)
 
+    /**
+     * A genre's order, which sets its queue, the episodes it offers Up Next, and what autoplay
+     * picks within it. Oldest first needs every episode, so its shows' feeds are marked to
+     * download in full on their next refresh (refresh them straight after, to bring the older
+     * episodes back).
+     */
     fun setOrder(id: CategoryId, order: GenreOrder) = db.transaction {
         db.categoryQueries.setEpisodeOrder(Columns.genreOrder(order), clock.issue().value, id.value)
         if (order == GenreOrder.OLDEST_FIRST) db.feedFetchStateQueries.forgetValidatorsInCategory(id.value)

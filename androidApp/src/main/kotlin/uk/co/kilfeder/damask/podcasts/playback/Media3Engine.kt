@@ -24,15 +24,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.playback.CastTarget
 import uk.co.kilfeder.damask.podcasts.presentation.playback.EngineEvent
 import uk.co.kilfeder.damask.podcasts.presentation.playback.MediaRequest
 
-/**
- * The shared [AudioEngine] on Android: a MediaController connected to [PlaybackService]. Commands
- * issued before the connection is ready are queued. Events come from the session, so a pause
- * from the notification or headphones reaches the shared controller just like one from the app.
- *
- * "Playing" means playWhenReady (the listener's intent), not "producing sound": buffering
- * mid-episode isn't a stop, so it doesn't trigger saves or the finish rule. Every load reports
- * the play state, because the engine contract says so and Media3 only reports changes.
- */
 /** The playing episode's cover, in pixels: big enough for a car's or lock screen's player. */
 private const val NOW_PLAYING_ART = 512
 
@@ -43,6 +34,15 @@ private const val NOW_PLAYING_ART = 512
 internal fun nowPlayingArtwork(context: Context, mediaId: String): Uri =
     ArtworkProvider.uriOf(context, CarIds.episodeArtwork(mediaId), NOW_PLAYING_ART)
 
+/**
+ * The shared [AudioEngine] on Android: a MediaController connected to [PlaybackService]. Commands
+ * issued before the connection is ready are queued. Events come from the session, so a pause
+ * from the notification or headphones reaches the shared controller just like one from the app.
+ *
+ * "Playing" means playWhenReady (the listener's intent), not "producing sound": buffering
+ * mid-episode isn't a stop, so it doesn't trigger saves or the finish rule. Every load reports
+ * the play state, because the engine contract says so and Media3 only reports changes.
+ */
 class Media3Engine(private val context: Context) : AudioEngine {
     override val available = true
 

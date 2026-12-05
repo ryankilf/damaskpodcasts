@@ -62,6 +62,10 @@ Behaviour: [spec › The Downloads list](../../spec.md#the-downloads-list) and
   [`CachedAudio`](../../../androidApp/src/main/kotlin/uk/co/kilfeder/damask/podcasts/downloads/CachedAudio.kt))
   into the download's file, and records it as done
   ([`DownloadRepository.markDone`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/DownloadRepository.kt)).
+- Either way it runs between sweeps
+  ([`DownloadSweep.between`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadSweep.kt)):
+  a sweep in the middle could delete the copied file as a stray before its record exists, or
+  drop an auto download it had read just before Keep made it yours.
   If the cache has cleared it meanwhile, it's queued as a download instead.
 
 ## Download settings

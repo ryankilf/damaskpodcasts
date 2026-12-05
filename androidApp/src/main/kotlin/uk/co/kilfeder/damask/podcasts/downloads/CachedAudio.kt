@@ -52,7 +52,7 @@ internal class CachedAudio(private val context: Context) : StreamingCache {
         try {
             source.open(DataSpec.Builder().setUri(url).setKey(url).build())
             File(path).outputStream().use { out ->
-                val buffer = ByteArray(BUFFER_BYTES)
+                val buffer = ByteArray(StreamingCache.COPY_CHUNK_BYTES)
                 while (true) {
                     val read = source.read(buffer, 0, buffer.size)
                     if (read == C.RESULT_END_OF_INPUT) break
@@ -71,9 +71,5 @@ internal class CachedAudio(private val context: Context) : StreamingCache {
     override suspend fun remove(urls: Collection<String>) {
         withContext(Dispatchers.IO) { urls.forEach(cache::removeResource) }
         refresh()
-    }
-
-    private companion object {
-        const val BUFFER_BYTES = 64 * 1024
     }
 }

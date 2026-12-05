@@ -9,8 +9,6 @@ import kotlin.concurrent.thread
 
 private val log: System.Logger = System.getLogger("damask.playback")
 
-/** Plain English for the UI when an episode can't be opened or decoded. */
-
 /**
  * The shared [AudioEngine] on desktop (spec › Desktop playback): FFmpeg through JavaCV, PCM out
  * through `javax.sound`. One playback thread owns the decoder and the sound line; the UI's calls

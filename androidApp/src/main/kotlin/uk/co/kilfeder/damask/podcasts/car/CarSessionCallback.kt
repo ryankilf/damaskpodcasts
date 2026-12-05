@@ -150,7 +150,8 @@ internal class CarSessionCallback(
         args: Bundle,
     ): ListenableFuture<SessionResult> {
         when (customCommand.customAction) {
-            CarCommands.SPEED -> session.setMediaButtonPreferences(CarCommands.buttons(context, controls.cycleSpeed()))
+            // The button follows the new speed through PlaybackService, as it does for the phone's.
+            CarCommands.SPEED -> controls.cycleSpeed()
             CarCommands.MARK_PLAYED -> scope.launch { controls.markPlayed() }
             else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
         }
