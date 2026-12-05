@@ -45,6 +45,7 @@
     <string name="genre_queue_empty_body">%1$s drops out of Up next until one of its shows publishes a new episode.</string>
     <string name="mark_played">Mark played</string>
     <string name="mark_unplayed">Mark unplayed</string>
+    <string name="mark_played_and_next">Mark played and play the next podcast episode in your queue</string>
     <string name="episode_title">Episode</string>
     <string name="now_playing_empty_title">Nothing playing</string>
     <string name="now_playing_empty_body">Tap an episode and it plays here.</string>

@@ -27,6 +27,12 @@ internal class ListeningSession(
 
     var durationMs: Long? = null
 
+    /**
+     * Marked played while it's playing. It carries on, but its place is no longer saved: a position
+     * written after the mark would make it In Progress again (that's how a re-listen is told
+     * apart). Listening time still counts, and reaching the end still finishes it.
+     */
+    var markedPlayed = false
 
     /** The engine has reported a play state for this episode at least once. */
     var hasStarted = false
@@ -60,18 +66,24 @@ internal class ListeningSession(
         val wallMs = stretchWallMs?.let { now - it } ?: 0
         val contentMs = if (stretchWallMs == null) 0 else (listenedToMs - stretchPositionMs).coerceAtLeast(0)
         val finished = stopped && graph.rules.isFinishedOnStop(savedMs, durationMs, reachedEnd = false)
-        // One transaction, so the position, the listening time and the finish land together.
-        graph.onDb {
-            graph.db.transaction {
-                graph.listening.savePosition(key, savedMs, durationMs, context)
-                categoryId?.let { graph.listening.addListenTime(it, today(now), wallMs, contentMs) }
-                if (finished) graph.listening.markPlayed(key, PlayedBy.FINISHED)
-            }
-        }
+        write(savedMs, finished, today(now), wallMs, contentMs)
         lastSaveWallMs = now
         stretchWallMs = continueFromMs?.let { now }
         stretchPositionMs = continueFromMs ?: stretchPositionMs
     }
+
+    /**
+     * One transaction, so the position, the listening time and the finish land together. Once
+     * [markedPlayed], only the listening time is written.
+     */
+    private suspend fun write(savedMs: Long, finished: Boolean, day: String, wallMs: Long, contentMs: Long) =
+        graph.onDb {
+            graph.db.transaction {
+                if (!markedPlayed) graph.listening.savePosition(key, savedMs, durationMs, context)
+                categoryId?.let { graph.listening.addListenTime(it, day, wallMs, contentMs) }
+                if (finished && !markedPlayed) graph.listening.markPlayed(key, PlayedBy.FINISHED)
+            }
+        }
 
     /** Played to the true end: the position goes to the end, and the episode is finished. */
     suspend fun finish(positionMs: Long) {

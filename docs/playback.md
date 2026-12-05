@@ -23,7 +23,7 @@ iOS has no engine yet (`NoAudioEngine`), so its controls show disabled.
 - **Play.** If the episode is already loaded, it resumes. Otherwise the current episode is saved (it stays In Progress) and the new one loads at its resume point: the saved position if it's in progress, rewound 30 seconds when the copy's length changed (dynamic ad insertion, `ResumePosition`), else the start. The context comes from where it was started; resuming from In Progress uses the context saved with it.
 - **Write triggers** (spec › Sync): the position is saved every 30 seconds while playing, and on pause, stop and seek. Each save adds the time listened since the last one to today's `listen_stats` row for the show's category, as wall time and audio time. Time skipped by seeking never counts. The position, the time and any finish are written in one transaction.
 - **Finishing.** Pausing or stopping with 2 minutes or less left finishes the episode. Reaching the true end does too, and then autoplay picks the next episode for the context from a freshly read rotation (the cached one may predate the finish), or stops.
-- **Mark played on the playing episode** stops it without saving a position over the mark.
+- **Mark played on the playing episode** leaves it playing; its place stops being saved, so it stays played. Holding the tick marks it played and plays the next episode in its queue.
 - **The player's duration** replaces the feed's once the media is prepared.
 
 ## In the app

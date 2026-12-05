@@ -1,5 +1,13 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.resources.mark_played_and_next
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.rounded.Bedtime
@@ -58,6 +66,8 @@ internal class PlayerActions(
     val onCycleSpeed: () -> Unit,
     val onSeek: (Float) -> Unit,
     val onPlayedChange: (Boolean) -> Unit,
+    /** Holding the Played tick: marked played, and on to the next in its queue. */
+    val onPlayedHold: () -> Unit,
     /** Watch the video (true) or back to audio (false). */
     val onWatchChange: (Boolean) -> Unit,
     /** The download button. */
@@ -75,6 +85,7 @@ internal fun playerActions(viewModel: EpisodeViewModel, source: PlaySource? = nu
     onCycleSpeed = viewModel::onCycleSpeed,
     onSeek = viewModel::onSeek,
     onPlayedChange = viewModel::onPlayedChange,
+    onPlayedHold = viewModel::onPlayedAndNext,
     onWatchChange = { viewModel.onWatchChange(it, source) },
     download = viewModel,
 )
@@ -112,7 +123,7 @@ internal fun TransportRow(
         )
         val forward = stringResource(Res.string.skip_forward)
         SkipButton(Icons.Rounded.Forward30, forward, live, actions.onSkipForward, size = skipSize, iconSize = skipIcon)
-        PlayedToggle(state.isPlayed, actions.onPlayedChange)
+        PlayedToggle(state.isPlayed, actions.onPlayedChange, onHold = actions.onPlayedHold.takeIf { live })
     }
 }
 
@@ -128,11 +139,38 @@ private enum class TransportSizes(val skip: Dp, val skipIcon: Dp, val play: Dp, 
     Compact(Sizes.MinTouchTarget, Sizes.Icon, Sizes.MinTouchTarget, Sizes.Icon, Sizes.DamaskPitchSmall),
 }
 
-/** Mark played (an outlined tick), or Mark unplayed once played (a filled one). */
+/**
+ * Mark played (an outlined tick), or Mark unplayed once played (a filled one). Marking the episode
+ * that's playing leaves it playing. With [onHold] (only while it's the one loaded), holding it
+ * marks it played and moves on to the next in its queue, with a buzz to say so.
+ */
 @Composable
-internal fun PlayedToggle(isPlayed: Boolean, onPlayedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+internal fun PlayedToggle(
+    isPlayed: Boolean,
+    onPlayedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    onHold: (() -> Unit)? = null,
+) {
     val colors = MaterialTheme.colorScheme
-    IconButton(onClick = { onPlayedChange(!isPlayed) }, modifier = modifier) {
+    val haptics = LocalHapticFeedback.current
+    val holdLabel = stringResource(Res.string.mark_played_and_next)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .clip(CircleShape)
+            .combinedClickable(
+                role = Role.Button,
+                onClick = { onPlayedChange(!isPlayed) },
+                onLongClickLabel = holdLabel.takeIf { onHold != null },
+                onLongClick = onHold?.let { hold ->
+                    {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        hold()
+                    }
+                },
+            ),
+    ) {
         Icon(
             imageVector = if (isPlayed) Icons.Rounded.CheckCircle else Icons.Outlined.CheckCircle,
             contentDescription = stringResource(if (isPlayed) Res.string.mark_unplayed else Res.string.mark_played),
@@ -140,7 +178,6 @@ internal fun PlayedToggle(isPlayed: Boolean, onPlayedChange: (Boolean) -> Unit, 
         )
     }
 }
-
 
 /**
  * A round toggle for watching the episode's video or only listening, on the picture's corner: a

@@ -46,7 +46,7 @@ An episode has three states. The 30% mark is an event that updates the rotation;
 
 &#91;embedded content: episode lifecycle · 3 states, 1 rotation event\]
 
-An unplayed episode can also be marked played directly. Marking an episode unplayed resets its position to 0, so it starts again from the beginning and stops counting towards the rotation.
+An unplayed episode can also be marked played directly. Marking the episode that's playing leaves it playing (it stays played, whatever you hear after); holding the Played tick marks it played and plays the next episode in the queue it came from. Marking an episode unplayed resets its position to 0, so it starts again from the beginning and stops counting towards the rotation.
 
 ## Finishing and autoplay
 

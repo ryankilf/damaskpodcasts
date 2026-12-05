@@ -122,20 +122,31 @@ class PlaybackController internal constructor(
     }
 
     /**
-     * Mark played by hand. If [id] is the one loaded it stops, or with [playNext] (the car, so it
-     * doesn't fall silent) moves on to what's next, and the mark is written inside the same lock,
-     * so no position saved on the way out can land after it and make it In Progress again.
+     * Mark played by hand. If [id] is the one loaded it carries on playing, its place no longer
+     * saved ([ListeningSession.markedPlayed]); with [playNext] (holding the tick, or the car's
+     * button) it moves on to what's next in its context instead. All inside the playback lock, so
+     * no position saved meanwhile can land after the mark and make it In Progress again.
      */
     suspend fun markPlayed(id: EpisodeId, playNext: Boolean = false) = core.locked {
         suspend fun mark() = graph.onDb { graph.listening.markPlayed(id.toKey(), PlayedBy.MARKED) }
+        val loaded = session?.takeIf { it.key == id.toKey() }
         when {
-            session?.key != id.toKey() -> mark()
+            loaded == null -> mark()
             playNext -> moveOn { mark() }
             else -> {
-                stopWithoutSaving()
                 mark()
+                loaded.markedPlayed = true
             }
         }
+    }
+
+    /**
+     * Mark unplayed: back to the start (spec). If it's the one loaded and still playing, it's being
+     * listened to after all, so its place is saved again from the next save on.
+     */
+    suspend fun markUnplayed(id: EpisodeId) = core.locked {
+        graph.onDb { graph.listening.markUnplayed(id.toKey()) }
+        session?.takeIf { it.key == id.toKey() }?.markedPlayed = false
     }
 
     companion object {

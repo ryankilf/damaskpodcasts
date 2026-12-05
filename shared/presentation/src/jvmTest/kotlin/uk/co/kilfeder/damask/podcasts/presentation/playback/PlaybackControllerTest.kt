@@ -250,12 +250,33 @@ class PlaybackControllerTest {
     }
 
     @Test
-    fun markingThePlayingEpisodePlayedStopsWithoutSavingOverIt() = runBlocking {
+    fun markingThePlayingEpisodePlayedKeepsItPlayingWithoutSavingOverIt() = runBlocking {
         seed()
-        startPlaying(EpisodeId("hist", "h1"), PlayContext.None)
-        playback.markPlayed(EpisodeId("hist", "h1"))
-        awaitThat("stopped") { playback.state.value == null }
-        assertNull(position("hist", "h1"))
+        val h1 = EpisodeId("hist", "h1")
+        startPlaying(h1, PlayContext.UpNext)
+        now += 5 * MINUTE_MS
+        engine.positionMs = 5 * MINUTE_MS
+        playback.markPlayed(h1)
+        assertEquals("MARKED", played("hist", "h1")?.played_by)
+        assertEquals(h1, playback.state.value?.id)
+        assertEquals(true, playback.state.value?.isPlaying, "still playing")
+        // Listening on: the time counts, but no position is saved over the mark.
+        now += 5 * MINUTE_MS
+        engine.positionMs = 10 * MINUTE_MS
+        engine.pause()
+        val device = graph.db.deviceQueries.selectDevice().executeAsOne().id
+        awaitThat("listening counted") {
+            graph.db.listenStatsQueries.selectByDevice(device).executeAsList().sumOf { it.wall_ms } == 10 * MINUTE_MS
+        }
+        assertNull(position("hist", "h1")?.takeIf { it.position_ms == 10 * MINUTE_MS }, "no place saved after the mark")
+        // Unmarked while it's loaded: it's being listened to after all, so its place saves again.
+        playback.markUnplayed(h1)
+        engine.play()
+        now += MINUTE_MS
+        engine.positionMs = 11 * MINUTE_MS
+        engine.pause()
+        awaitThat("place saved again") { position("hist", "h1")?.position_ms == 11 * MINUTE_MS }
+        assertEquals(0L, played("hist", "h1")?.played)
     }
 
     @Test
@@ -300,7 +321,7 @@ class PlaybackControllerTest {
     }
 
     @Test
-    fun theCarsMarkPlayedMovesOnWithoutLeavingItInProgress() = runBlocking {
+    fun holdingMarkPlayedMovesOnWithoutLeavingItInProgress() = runBlocking {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
         engine.positionMs = 20 * MINUTE_MS

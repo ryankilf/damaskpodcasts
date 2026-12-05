@@ -109,10 +109,16 @@ class EpisodeViewModel internal constructor(
         graph.playback.cycleSpeed(Speeds.PLAYER)
     }
 
-    /** The Played tick: marks played, or unplayed (which also resets the position, per the spec). */
+    /**
+     * The Played tick: marks played (it keeps playing), or unplayed (which also resets the position,
+     * per the spec).
+     */
     fun onPlayedChange(played: Boolean) {
         viewModelScope.launch { if (played) graph.markPlayed(id) else graph.markUnplayed(id) }
     }
+
+    /** Holding the Played tick: marks it played and moves on to the next in its queue. Only while it's loaded. */
+    fun onPlayedAndNext() = whenCurrent { viewModelScope.launch { graph.markPlayed(id, playNext = true) } }
 
 
     /**
