@@ -77,7 +77,7 @@ class DownloadRulesTest {
     fun autoDownloadTakesTheFirstFewWithinTheLimit() {
         val upNext = listOf(sized("a", "1", 400), sized("b", "2", 400), sized("c", "3", 400), sized("d", "4", 10))
         val policy = DownloadPolicy(autoDownload = true, autoCount = 3)
-        val plan = DownloadRules.autoPlan(upNext, emptyMap(), library(*upNext.toTypedArray()), policy)
+        val plan = DownloadRules.autoPlan(upNext.asSequence(), emptyMap(), library(*upNext.toTypedArray()), policy)
         assertEquals(listOf("1", "2"), plan.fetch.map { it.guid }, "the third would pass 1 GB")
     }
 
@@ -86,7 +86,7 @@ class DownloadRulesTest {
         val a = sized("a", "1", 10)
         val b = sized("b", "2", 10)
         val records = listOf(record(a), record(b, state = DownloadState.QUEUED)).associateBy { it.key }
-        val plan = DownloadRules.autoPlan(listOf(a, b), records, library(a, b), DownloadPolicy())
+        val plan = DownloadRules.autoPlan(sequenceOf(a, b), records, library(a, b), DownloadPolicy())
         assertEquals(emptyList(), plan.fetch)
         assertEquals(listOf("2"), plan.drop.map { it.guid })
     }
@@ -96,7 +96,7 @@ class DownloadRulesTest {
         val a = sized("a", "1", 900)
         val b = sized("b", "2", 900)
         val records = mapOf(a.key to record(a, DownloadOrigin.CHOSEN, bytes = 900 * mb))
-        val plan = DownloadRules.autoPlan(listOf(a, b), records, library(a, b), DownloadPolicy(autoDownload = true))
+        val plan = DownloadRules.autoPlan(sequenceOf(a, b), records, library(a, b), DownloadPolicy(autoDownload = true))
         assertEquals(listOf("2"), plan.fetch.map { it.guid })
     }
 
@@ -108,7 +108,7 @@ class DownloadRulesTest {
         val newPart = sized("serial", "p2", 10, daysAgo = 1)
         val records = listOf(record(old), record(oldPart)).associateBy { it.key }
         val plan = DownloadRules.autoPlan(
-            listOf(new, newPart), records, library(old, new, oldPart, newPart, serial = setOf("serial")),
+            sequenceOf(new, newPart), records, library(old, new, oldPart, newPart, serial = setOf("serial")),
             DownloadPolicy(autoDownload = true),
         )
         assertEquals(setOf("new", "p2"), plan.fetch.map { it.guid }.toSet())
@@ -123,7 +123,7 @@ class DownloadRulesTest {
         val gone = sized("e", "4", 300)
         val records = listOf(slipped, serial, gone).map { record(it, bytes = 300 * mb) }.associateBy { it.key }
         val plan = DownloadRules.autoPlan(
-            listOf(first, serial, slipped), records, library(first, slipped, serial, gone, serial = setOf("s")),
+            sequenceOf(first, serial, slipped), records, library(first, slipped, serial, gone, serial = setOf("s")),
             DownloadPolicy(autoDownload = true, autoCount = 1),
         )
         assertEquals(listOf("1"), plan.fetch.map { it.guid })

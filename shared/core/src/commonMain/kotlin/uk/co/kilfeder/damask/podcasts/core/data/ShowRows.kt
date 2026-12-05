@@ -3,7 +3,12 @@ package uk.co.kilfeder.damask.podcasts.core.data
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.model.Hlc
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
+import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 import uk.co.kilfeder.damask.podcasts.core.db.Show as ShowRow
+
+/** The row with [url] as its feed, as written (trimmed) and in the form matched on ([FeedUrl.normalise]). */
+internal fun ShowRow.withFeedUrl(url: String): ShowRow =
+    copy(feed_url = url.trim(), feed_url_norm = FeedUrl.normalise(url))
 
 /** A show's synced row, or null if there isn't one. */
 internal fun DamaskDatabase.showRow(id: ShowId): ShowRow? = showQueries.selectById(id.value).executeAsOneOrNull()

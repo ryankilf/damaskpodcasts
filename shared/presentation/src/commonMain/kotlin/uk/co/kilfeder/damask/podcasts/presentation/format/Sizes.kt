@@ -1,12 +1,15 @@
 package uk.co.kilfeder.damask.podcasts.presentation.format
 
+import uk.co.kilfeder.damask.podcasts.core.model.KIBIBYTE
+import uk.co.kilfeder.damask.podcasts.core.model.MEBIBYTE
+import uk.co.kilfeder.damask.podcasts.core.model.GIBIBYTE
 import kotlin.math.roundToLong
 
 /** File sizes as people read them: "640 MB", "1.1 GB" (binary units, as phones' storage screens use). */
 object Sizes {
-    private const val KB = 1024.0
-    private const val MB = KB * 1024
-    private const val GB = MB * 1024
+    private val KB = KIBIBYTE.toDouble()
+    private val MB = MEBIBYTE.toDouble()
+    private val GB = GIBIBYTE.toDouble()
 
     fun bytes(bytes: Long): String = when {
         bytes >= GB -> "${Numbers.tenths(bytes / GB)} GB"

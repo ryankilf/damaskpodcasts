@@ -3,7 +3,6 @@ package uk.co.kilfeder.damask.podcasts.core.data
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.db.Download
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadRecord
-import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
@@ -33,7 +32,7 @@ class DownloadRepository(private val db: DamaskDatabase) {
     private fun Download.toRecord() = DownloadRecord(
         key = EpisodeKey(ShowId(show_id), guid),
         origin = Columns.downloadOrigin(origin) ?: DownloadOrigin.CHOSEN,
-        state = DownloadState.entries.firstOrNull { it.name == state } ?: DownloadState.FAILED,
+        state = Columns.downloadState(state),
         mobileOk = Columns.bool(mobile_ok),
         requestedAtMs = requested_at,
         completedAtMs = completed_at,

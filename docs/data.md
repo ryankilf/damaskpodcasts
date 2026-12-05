@@ -80,6 +80,10 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 `migrations/11.sqm` adds `episode.enclosure_length` and `episode.enclosure_type` (size estimates; a `video/*` enclosure can't be downloaded) and the `download` table: one row per download on this device, never synced (spec › Storage). `episode.download_path` is no longer used; SQLite 3.32 can't drop it. Feeds are re-read in full once so the new columns fill in. `core/data/DownloadRepository` writes the table; progress is kept in memory only, so a download running doesn't reload the library on every chunk.
 
+## Schema 13: one view of an episode with its state
+
+`migrations/12.sqm` adds the view `feed_episode_state` (`Library.sq`): a feed-cache episode with its show's art, its download, the length the player found, its position and its played state. `selectEpisodes` (with the leftover `episode_meta` rows) and `selectFeedEpisodesForShow` both read it, so the two can't drift apart. No data changes. Any new query for episodes with their state reads the view too.
+
 ## Changing the schema
 
 1. Edit the `.sq` files.

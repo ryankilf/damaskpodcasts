@@ -8,7 +8,6 @@ import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.UserAgent
-import kotlinx.coroutines.CancellationException
 
 private const val TIMEOUT_MS = 30 * SECOND_MS
 private const val MAX_RETRIES = 2
@@ -16,8 +15,6 @@ private const val RETRY_BASE_DELAY_MS = SECOND_MS
 private const val RETRY_MAX_DELAY_MS = 8 * SECOND_MS
 private const val RETRY_JITTER_MS = 500L
 private const val RETRY_GROWTH = 3.0
-private const val TOO_MANY_REQUESTS = 429
-private const val FIRST_SERVER_ERROR = 500
 
 /** Sent everywhere: hosts count listeners by app. */
 const val DAMASK_USER_AGENT = "Damask/0.1"
@@ -97,7 +94,7 @@ internal fun HttpClientConfig<*>.followUpgradedRedirects() {
 internal fun HttpClientConfig<*>.retryTransientFailures(baseDelayMs: Long = RETRY_BASE_DELAY_MS) {
     install(HttpRequestRetry) {
         retryIf(MAX_RETRIES) { _, response ->
-            response.status.value == TOO_MANY_REQUESTS || response.status.value >= FIRST_SERVER_ERROR
+            response.status.isTransient
         }
         retryOnExceptionIf(MAX_RETRIES) { _, cause -> isTransientNetworkFailure(cause) }
         exponentialDelay(
@@ -109,16 +106,3 @@ internal fun HttpClientConfig<*>.retryTransientFailures(baseDelayMs: Long = RETR
         )
     }
 }
-
-/**
- * Worth another try? Platform exception types differ (JVM, Android, Darwin), so TLS and
- * certificate failures are recognised by name, like [describeNetworkFailure].
- */
-internal fun isTransientNetworkFailure(cause: Throwable): Boolean {
-    if (cause is CancellationException) return false
-    val names = generateSequence(cause) { it.cause }.take(MAX_CAUSE_DEPTH).map { it::class.simpleName.orEmpty() }
-    return names.none { name -> PERMANENT_FAILURES.any { it in name } }
-}
-
-private const val MAX_CAUSE_DEPTH = 8
-private val PERMANENT_FAILURES = listOf("SSL", "Certificate", "CertPath", "Cleartext", "UnknownServiceException")

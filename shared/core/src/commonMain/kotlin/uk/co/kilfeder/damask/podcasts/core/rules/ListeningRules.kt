@@ -41,7 +41,7 @@ class ListeningRules(val settings: ListeningSettings = ListeningSettings()) {
     }
 
     private fun isFinished(episode: Episode): Boolean =
-        episode.played?.let { it.played && it.playedBy == PlayedBy.FINISHED } == true
+        episode.isPlayed && episode.played?.playedBy == PlayedBy.FINISHED
 
     private fun isPastThreshold(episode: Episode): Boolean =
         episode.position?.let { it.positionMs >= thresholdMs(episode) } == true
@@ -86,8 +86,8 @@ class ListeningRules(val settings: ListeningSettings = ListeningSettings()) {
     private fun startedPosition(episode: Episode): PositionState? {
         val position = episode.position ?: return null
         if (position.positionMs <= 0) return null
-        val played = episode.played
-        val started = played == null || !played.played || position.hlc > played.hlc
+        val playedAt = episode.played?.hlc?.takeIf { episode.isPlayed }
+        val started = playedAt == null || position.hlc > playedAt
         return position.takeIf { started }
     }
 

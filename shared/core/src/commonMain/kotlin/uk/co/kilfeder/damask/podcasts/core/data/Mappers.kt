@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.data
 
+import uk.co.kilfeder.damask.podcasts.core.feed.isVideoType
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
@@ -59,7 +60,7 @@ internal fun episodeRow(
     imageUrl = imageUrl,
     hasVideo = hasVideo,
     enclosureBytes = enclosureLength,
-    videoOnly = enclosureType?.startsWith("video/") == true,
+    videoOnly = isVideoType(enclosureType),
     audioUrl = enclosureUrl,
     position = positionMs?.let { ms ->
         PositionState(

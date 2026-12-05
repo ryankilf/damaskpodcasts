@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.downloads
 
+import uk.co.kilfeder.damask.podcasts.core.model.MEBIBYTE
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -20,7 +21,7 @@ import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 
 /** Below this much free space, downloads pause ("Waiting for space"). */
-private const val RESERVE_BYTES = 200L * 1024 * 1024
+private const val RESERVE_BYTES = 200 * MEBIBYTE
 
 /** While storage is full, look again this often. */
 private const val SPACE_RETRY_MS = 60_000L
@@ -29,7 +30,7 @@ private const val SPACE_RETRY_MS = 60_000L
 private const val PROGRESS_EVERY_MS = 500L
 
 /** Free space is checked again after every this many bytes. */
-private const val SPACE_CHECK_BYTES = 8L * 1024 * 1024
+private const val SPACE_CHECK_BYTES = 8 * MEBIBYTE
 
 /**
  * Runs downloads one at a time: the first queued one the network allows, yours before auto

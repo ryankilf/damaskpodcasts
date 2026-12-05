@@ -17,9 +17,6 @@ import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.freshRotation
 
-/** Up Next is read this far for auto download. */
-private const val UP_NEXT_LOOKAHEAD = 200
-
 /** A sweep waits for the library to settle this long (a feed refresh writes in bursts). */
 private const val SETTLE_MS = 10_000L
 
@@ -63,7 +60,7 @@ internal class DownloadSweep(
         val policy = downloads.settings.value.policy
         val expired = DownloadRules.toDelete(all, library, graph.rules, policy, graph.wallClockMs()).toSet()
         val left = all.filter { it.key !in expired }.associateBy { it.key }
-        val plan = DownloadRules.autoPlan(rotation.upNext().take(UP_NEXT_LOOKAHEAD).toList(), left, library, policy)
+        val plan = DownloadRules.autoPlan(rotation.upNext(), left, library, policy)
         downloads.remove(expired + plan.drop)
         graph.onDb {
             plan.fetch.forEach {

@@ -15,7 +15,6 @@ private const val GUESS_BYTES_PER_SECOND = 16_000L
 /** A guess for an episode with neither a size nor a length: an hour at that bitrate. */
 private const val GUESS_BYTES = HOUR_MS / SECOND_MS * GUESS_BYTES_PER_SECOND
 
-
 /** Up Next is looked at this far for auto download's "furthest back" (further = furthest). */
 private const val UP_NEXT_LOOKAHEAD = 200
 
@@ -66,7 +65,7 @@ object DownloadRules {
      * drops only what it hasn't fetched yet.
      */
     fun autoPlan(
-        upNext: List<Episode>,
+        upNext: Sequence<Episode>,
         records: Map<EpisodeKey, DownloadRecord>,
         library: Library,
         policy: DownloadPolicy,
@@ -75,12 +74,13 @@ object DownloadRules {
         if (!policy.autoDownload) {
             return AutoPlan(emptyList(), autos.filter { it.state != DownloadState.DONE }.map { it.key })
         }
-        val wanted = wanted(upNext, records, policy)
+        val ahead = upNext.take(UP_NEXT_LOOKAHEAD).toList()
+        val wanted = wanted(ahead, records, policy)
         val fetch = wanted.filter { records[it.key].let { r -> r == null || r.state == DownloadState.FAILED } }
         val drop = replacedByNewer(fetch, autos, library, wanted).toMutableSet()
         val kept = autos.filter { it.key !in drop && wanted.none { w -> w.key == it.key } }
         var total = wanted.sumOf { sizeOf(it, records) } + kept.sumOf { sizeOf(it, library) }
-        val position = upNext.take(UP_NEXT_LOOKAHEAD).withIndex().associate { (i, e) -> e.key to i }
+        val position = ahead.withIndex().associate { (i, e) -> e.key to i }
         val victims = kept.sortedWith(
             compareBy<DownloadRecord> { library.showsById[it.key.showId]?.type == ShowType.SERIAL }
                 .thenByDescending { position[it.key] ?: Int.MAX_VALUE },

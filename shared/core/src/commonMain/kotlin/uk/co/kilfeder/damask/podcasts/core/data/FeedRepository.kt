@@ -52,7 +52,7 @@ class FeedRepository(
                 subscribe -> (existing ?: fresh).copy(category_id = categoryId.value, subscribed = 1)
                 else -> existing ?: fresh.copy(category_id = categoryId.value, subscribed = 0)
             }
-            writeShow(row.copy(feed_url = feedUrl.trim(), feed_url_norm = FeedUrl.normalise(feedUrl)))
+            writeShow(row.withFeedUrl(feedUrl))
             feed?.let { applyFeed(id, it) }
             db.assignMissingColours(clock)
         }
@@ -114,7 +114,7 @@ class FeedRepository(
         // Exactly as written, not FeedUrl.same: callers have already decided it moved, and a move
         // the normalised form hides (http → https) is still worth storing.
         if (show.feed_url == newUrl.trim()) return@transaction
-        writeShow(show.copy(feed_url = newUrl.trim(), feed_url_norm = FeedUrl.normalise(newUrl)))
+        writeShow(show.withFeedUrl(newUrl))
     }
 
     private fun prune(id: ShowId, type: ShowType) {
@@ -130,14 +130,14 @@ class FeedRepository(
 
     private fun newShowRow(id: ShowId, feedUrl: String) = ShowRow(
         id = id.value,
-        feed_url = feedUrl,
-        feed_url_norm = FeedUrl.normalise(feedUrl),
+        feed_url = "",
+        feed_url_norm = "",
         category_id = Category.UNCATEGORISED_ID.value,
         episode_order = null,
         keep_mode = null,
         keep_count = Show.DEFAULT_KEEP_COUNT.toLong(),
         subscribed = 1,
         hlc = 0,
-    )
+    ).withFeedUrl(feedUrl)
 
     private fun writeShow(row: ShowRow) = db.writeShow(row, clock.issue())}

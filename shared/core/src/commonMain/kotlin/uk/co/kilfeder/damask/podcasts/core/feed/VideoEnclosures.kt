@@ -22,9 +22,12 @@ internal object VideoEnclosures {
     private fun XmlNode.toVideo(): Video? {
         val type = attr("type")?.lowercase() ?: return null
         val hls = "mpegurl" in type
-        if (!hls && !type.startsWith("video/")) return null
+        if (!hls && !isVideoType(type)) return null
         val url = children("source", Namespace.PODCAST).mapNotNull { it.attr("uri") }
             .firstOrNull { it.startsWith("https://") || it.startsWith("http://") } ?: return null
         return Video(url, hls, attr("height")?.toIntOrNull() ?: 0)
     }
 }
+
+/** A video's media type ("video/mp4"), in any case: such an enclosure can't be downloaded as audio. */
+internal fun isVideoType(type: String?): Boolean = type?.lowercase()?.startsWith("video/") == true

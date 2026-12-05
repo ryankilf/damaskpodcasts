@@ -51,12 +51,12 @@ class FeedFetcher(private val client: HttpClient) {
         repeat(MAX_REDIRECTS + 1) {
             val response = request(current, etag, lastModified)
             val location = response.headers[HttpHeaders.Location]
-            if (response.status.value !in REDIRECTS || location == null) {
+            if (!response.status.isRedirect || location == null) {
                 // An http -> https upgrade alone isn't a move: the stored URL stays as subscribed.
                 val moved = allPermanent && !FeedUrl.same(current, url)
                 return response.toResult(movedTo = current.takeIf { moved })
             }
-            allPermanent = allPermanent && response.status.value in PERMANENT_REDIRECTS
+            allPermanent = allPermanent && response.status.isPermanent
             current = URLBuilder(current).takeFrom(location).buildString()
         }
         return FetchResult.Failed("Too many redirects")
@@ -78,16 +78,17 @@ class FeedFetcher(private val client: HttpClient) {
             lastModified = headers[HttpHeaders.LastModified],
         )
         HttpStatusCode.NotModified -> FetchResult.NotModified
-        HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden -> FetchResult.Unavailable(status.value)
-        else -> FetchResult.Failed(describeStatus(status.value))
+        else -> if (status.needsLogin) {
+            FetchResult.Unavailable(status.value)
+        } else {
+            FetchResult.Failed(describeStatus(status.value))
+        }
     }
 
     companion object {
         const val USER_AGENT = DAMASK_USER_AGENT
         private const val ACCEPT = "application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5"
         private const val MAX_REDIRECTS = 5
-        private val REDIRECTS = setOf(301, 302, 303, 307, 308)
-        private val PERMANENT_REDIRECTS = setOf(301, 308)
 
         /** The fetcher the app uses, on the shared feed client ([HttpClients.feeds]). */
         fun create(): FeedFetcher = FeedFetcher(HttpClients.feeds)

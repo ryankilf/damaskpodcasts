@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.core.downloads
 
+import uk.co.kilfeder.damask.podcasts.core.model.KIBIBYTE
+import io.ktor.http.HttpStatusCode
 import io.ktor.client.HttpClient
 import okio.FileSystem
 import okio.Path
@@ -7,8 +9,7 @@ import okio.Path.Companion.toPath
 import okio.buffer
 import okio.use
 
-private const val CHUNK_BYTES = 64 * 1024
-private const val RANGE_NOT_SATISFIABLE = 416
+private const val CHUNK_BYTES = (64 * KIBIBYTE).toInt()
 
 /**
  * Fetches an episode's audio into a file, carrying on from whatever is already in it (an HTTP
@@ -33,7 +34,7 @@ class AudioTransfer(
             audio.open(url, from = existing)
         } catch (failure: TransferFailed) {
             // Asked for past the end: it's all here already.
-            if (failure.status == RANGE_NOT_SATISFIABLE && existing > 0) return existing
+            if (failure.status == HttpStatusCode.RequestedRangeNotSatisfiable.value && existing > 0) return existing
             throw failure
         }
         return try {

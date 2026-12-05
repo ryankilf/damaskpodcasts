@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.directory
 
+import io.ktor.http.HttpStatusCode
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -61,7 +62,7 @@ class AppleDirectory(private val client: HttpClient) {
             if (hideExplicit) parameter("explicit", "No")
         }
         when {
-            response.status.value in REFUSED -> DirectoryResult.Busy
+            response.status in REFUSED -> DirectoryResult.Busy
             !response.status.isSuccess() -> DirectoryResult.Failed("HTTP ${response.status.value}")
             else -> DirectoryResult.Found(parse(response.bodyAsText()).filter { !hideExplicit || !it.explicit })
         }
@@ -77,10 +78,9 @@ class AppleDirectory(private val client: HttpClient) {
         private const val SEARCH_URL = "https://itunes.apple.com/search"
         /** Apple's maximum: its search matches names and hosts loosely, so the one you want can be well down. */
         private const val LIMIT = 200
+        /** Apple's rate limit says no these ways. */
+        private val REFUSED = setOf(HttpStatusCode.Forbidden, HttpStatusCode.TooManyRequests)
         private const val COUNTRY_CODE_LENGTH = 2
-        private const val FORBIDDEN = 403
-        private const val TOO_MANY_REQUESTS = 429
-        private val REFUSED = setOf(FORBIDDEN, TOO_MANY_REQUESTS)
 
         /** Every podcast's genre list includes the store section itself. */
         private const val PODCASTS_GENRE = "Podcasts"
