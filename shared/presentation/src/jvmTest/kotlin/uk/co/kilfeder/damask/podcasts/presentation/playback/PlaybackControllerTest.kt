@@ -325,8 +325,10 @@ class PlaybackControllerTest {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
         engine.positionMs = 20 * MINUTE_MS
+        val moved = async(start = CoroutineStart.UNDISPATCHED) { playback.movedOn.first() }
         playback.markPlayed(EpisodeId("hist", "h1"), playNext = true)
         awaitThat("moved on") { playback.state.value?.id == EpisodeId("pol", "p1") }
+        assertEquals(MovedOn(EpisodeId("hist", "h1"), EpisodeId("pol", "p1")), moved.await(), "Now Playing is told")
         assertEquals("MARKED", played("hist", "h1")?.played_by)
         // No position was saved on the way out, so nothing can count as listening after the mark.
         assertNull(position("hist", "h1"))

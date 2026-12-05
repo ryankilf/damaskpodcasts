@@ -70,6 +70,15 @@ data class NavState(
     fun openIn(tab: Tab, destination: Destination): NavState =
         if (this.tab == tab) replaceTop(destination) else NavState(tab = tab, stack = listOf(destination))
 
+    /**
+     * Playback moved on by itself from [from] to [to]: if [from]'s screen is open, it becomes
+     * [to]'s, keeping where it was opened from (for its Play button). Anything else stays.
+     */
+    fun follow(from: EpisodeId, to: EpisodeId): NavState {
+        val shown = top as? Destination.Episode
+        return if (shown?.id == from) replaceTop(shown.copy(id = to)) else this
+    }
+
     /** Pushes [destination], replacing the top one if it's the same kind (another show, say). */
     fun replaceTop(destination: Destination): NavState {
         val current = top

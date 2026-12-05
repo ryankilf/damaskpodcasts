@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.format
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
+import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import kotlinx.datetime.TimeZone
 import uk.co.kilfeder.damask.podcasts.presentation.genres.CategoryOptionUi
 import uk.co.kilfeder.damask.podcasts.presentation.genres.matching
@@ -58,6 +60,17 @@ class FormatsTest {
         // Your shows search by the same rule.
         val shows = listOf("Kermode & Mayo's Take", "The Rest Is History")
         assertEquals(listOf("Kermode & Mayo's Take"), shows.matchingName("kermode and") { it })
+    }
+
+    @Test
+    fun nowPlayingFollowsPlaybackWhenItMovesOn() {
+        val old = EpisodeId("hist", "h1")
+        val new = EpisodeId("pol", "p1")
+        val open = NavState().push(Destination.Episode(old, PlaySource.UpNext))
+        assertEquals(Destination.Episode(new, PlaySource.UpNext), open.follow(old, new).top)
+        assertEquals(1, open.follow(old, new).stack.size, "replaced, so Back doesn't go to the old one")
+        val other = NavState().push(Destination.Episode(EpisodeId("x", "y")))
+        assertEquals(other, other.follow(old, new), "another episode's screen stays")
     }
 
     @Test

@@ -30,6 +30,9 @@ data class NowPlaying(
     val watching: Boolean = false,
 )
 
+/** Playback moved on by itself from [from] to [to]: autoplay, holding Mark played, the car's Next. */
+data class MovedOn(val from: EpisodeId, val to: EpisodeId)
+
 /**
  * The one playback controller for the process: what the UI calls. The rules live in
  * [PlaybackCore]; this only hands intents to it on the main thread.
@@ -48,6 +51,9 @@ class PlaybackController internal constructor(
 
     /** Casting ended with an episode loaded, now paused here at this position (ms). */
     val castEnded: SharedFlow<Long> get() = core.castEnded
+
+    /** Each time playback moves on to another episode by itself, so Now Playing can follow it. */
+    val movedOn: SharedFlow<MovedOn> get() = core.movedOn
 
     /** false where the platform has no engine yet: controls show disabled. */
     val available: Boolean get() = engine.available

@@ -105,6 +105,11 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
 
     init {
         viewModelScope.launch {
+            // Now Playing follows playback when it moves on by itself, if it was showing the one
+            // that was playing (keeping where it was opened from, for its Play button).
+            graph.playback.movedOn.collect { moved -> nav.update { it.follow(moved.from, moved.to) } }
+        }
+        viewModelScope.launch {
             graph.playback.castEnded.collect { message.value = AppMessage.CastStopped(Formats.clock(it)) }
         }
         viewModelScope.launch {

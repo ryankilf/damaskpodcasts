@@ -50,6 +50,8 @@ internal class PlaybackCore(
 
     /** Casting ended with an episode loaded: it's paused here, at this position (ms). */
     val castEnded: SharedFlow<Long> = _castEnded.asSharedFlow()
+    private val _movedOn = MutableSharedFlow<MovedOn>(extraBufferCapacity = 1)
+    val movedOn: SharedFlow<MovedOn> = _movedOn.asSharedFlow()
 
     init {
         engine.setListener { event -> scope.launch { locked { onEvent(event) } } }
@@ -177,7 +179,10 @@ internal class PlaybackCore(
         val playable = graph.downloads.view.value::playable
         val next = Autoplay.next(graph.freshRotation(), current.context, current.key, autoplay, playable)
         when {
-            next != null -> start(next.key, current.context)
+            next != null -> {
+                start(next.key, current.context)
+                _movedOn.tryEmit(MovedOn(current.key.toId(), next.key.toId()))
+            }
             finish != null -> stopWithoutSaving()
         }
     }
