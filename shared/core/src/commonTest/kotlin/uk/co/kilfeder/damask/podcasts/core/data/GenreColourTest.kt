@@ -65,7 +65,9 @@ class GenreColourTest {
         settings.setColour(CategoryId("news"), GenreColour.RED)
         settings.assignMissingColours()
         assertEquals(GenreColour.RED, colourOf("news"))
-        assertEquals(GenreColour.ORANGE, settings.nextColour())
+        genre("sport")
+        settings.assignMissingColours()
+        assertEquals(GenreColour.ORANGE, colourOf("sport"), "red is taken, so the next is orange")
     }
 
     @Test

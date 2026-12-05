@@ -22,7 +22,10 @@ downloads are pending. Behaviour: [spec › Offline](../../spec.md#offline),
   [`CachedAudio`](../../../androidApp/src/main/kotlin/uk/co/kilfeder/damask/podcasts/downloads/CachedAudio.kt).
 - Desktop:
   [`DesktopDownloads`](../../../shared/presentation/src/jvmMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/DesktopDownloads.kt),
-  always on Wi-Fi, with no temporary copies.
+  with no temporary copies, on the network
+  [`DesktopNetwork`](../../../shared/presentation/src/jvmMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/DesktopNetwork.kt)
+  sees: it looks at the computer's network interfaces every `POLL_MS` (the JVM can't be told
+  when they change), offline when none is up, and never metered.
 - iOS for now:
   [`NoDownloads`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadPlatform.kt):
   not available, so no buttons and nothing ever dimmed.

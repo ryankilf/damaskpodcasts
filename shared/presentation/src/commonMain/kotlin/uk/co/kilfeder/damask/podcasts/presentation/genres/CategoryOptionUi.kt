@@ -2,6 +2,7 @@ package uk.co.kilfeder.damask.podcasts.presentation.genres
 
 import uk.co.kilfeder.damask.podcasts.core.model.GenreColour
 import uk.co.kilfeder.damask.podcasts.core.rotation.Library
+import uk.co.kilfeder.damask.podcasts.presentation.format.matchingName
 
 /** A genre to choose in the genre sheet (Import's review, a show's page). */
 data class CategoryOptionUi(
@@ -11,17 +12,8 @@ data class CategoryOptionUi(
     val hue: GenreHue = GenreHue.GREY,
 )
 
-/**
- * The categories matching a search: case-insensitive, and "&" matches "and" both ways, so
- * "health and" finds "Health & Fitness". An empty query matches everything.
- */
-fun List<CategoryOptionUi>.matching(query: String): List<CategoryOptionUi> {
-    val wanted = searchKey(query)
-    return if (wanted.isEmpty()) this else filter { searchKey(it.name).contains(wanted) }
-}
-
-private fun searchKey(text: String): String =
-    text.lowercase().replace("&", " and ").split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+/** The categories matching a search, by the one name-search rule ([matchingName]). */
+fun List<CategoryOptionUi>.matching(query: String): List<CategoryOptionUi> = matchingName(query) { it.name }
 
 /** Every genre, as genres are listed for choosing or managing: A–Z, with Uncategorised last. */
 internal fun Library.sortedCategories() = categories.sortedWith(compareBy({ it.isSystem }, { it.name.lowercase() }))

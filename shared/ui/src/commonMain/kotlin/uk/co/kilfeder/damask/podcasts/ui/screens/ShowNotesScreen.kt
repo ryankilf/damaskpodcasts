@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import uk.co.kilfeder.damask.podcasts.ui.components.sheetSurface
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -79,10 +80,12 @@ internal fun ShowNotesScreen(
     id: EpisodeId,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    source: PlaySource? = null,
     viewModel: EpisodeViewModel = viewModel(key = episodeKey(id)) { graph.episodeViewModel(id) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val controls = playerActions(viewModel)
+    // Play here starts it where its screen would: in the context it was opened from.
+    val controls = playerActions(viewModel, source)
     Box(modifier) {
         EpisodeLoaded(state) { episode -> ShowNotesContent(state, episode, controls, onClose) }
     }

@@ -17,7 +17,8 @@ sealed interface Destination {
      */
     data class Episode(val id: EpisodeId, val source: PlaySource? = null) : Destination
 
-    data class ShowNotes(val id: EpisodeId) : Destination
+    /** [source]: where the episode was opened from, so Play here starts it in that context too. */
+    data class ShowNotes(val id: EpisodeId, val source: PlaySource? = null) : Destination
 
     data object InProgress : Destination
 

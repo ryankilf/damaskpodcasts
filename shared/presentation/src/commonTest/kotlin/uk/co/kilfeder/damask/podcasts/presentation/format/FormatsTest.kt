@@ -55,6 +55,9 @@ class FormatsTest {
         assertEquals(listOf("TV & Film"), options.matching("tv & f").map { it.name })
         assertEquals(options, options.matching(""))
         assertEquals(emptyList(), options.matching("zzz"))
+        // Your shows search by the same rule.
+        val shows = listOf("Kermode & Mayo's Take", "The Rest Is History")
+        assertEquals(listOf("Kermode & Mayo's Take"), shows.matchingName("kermode and") { it })
     }
 
     @Test

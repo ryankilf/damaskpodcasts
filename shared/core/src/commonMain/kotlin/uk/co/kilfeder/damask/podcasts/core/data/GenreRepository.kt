@@ -38,9 +38,6 @@ class GenreRepository(private val db: DamaskDatabase, private val clock: DeviceC
     /** At start-up: colours for genres synced in without one (see [DamaskDatabase.assignMissingColours]). */
     fun assignMissingColours() = db.assignMissingColours(clock)
 
-    /** The colour a new genre would get now. */
-    fun nextColour(): GenreColour = GenreColour.leastUsed(db.usedColours())
-
     fun setOrder(id: CategoryId, order: GenreOrder) = db.transaction {
         db.categoryQueries.setEpisodeOrder(Columns.genreOrder(order), clock.issue().value, id.value)
         if (order == GenreOrder.OLDEST_FIRST) db.feedFetchStateQueries.forgetValidatorsInCategory(id.value)

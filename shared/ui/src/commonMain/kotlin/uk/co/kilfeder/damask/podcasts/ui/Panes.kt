@@ -159,7 +159,8 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
                 FadeThrough(shownTop ?: state.playing, { it }, m) { shown ->
                     val fill = Modifier.fillMaxSize()
                     when (shown) {
-                        is Destination.ShowNotes -> ShowNotesScreen(graph, shown.id, actions::onBack, fill)
+                        is Destination.ShowNotes ->
+                            ShowNotesScreen(graph, shown.id, actions::onBack, fill, shown.source)
                         is Destination.Episode -> PlayingPane(shown.id, graph, actions, fill, shown.source, state.cast)
                         is EpisodeId -> PlayingPane(shown, graph, actions, fill, cast = state.cast)
                         else -> PlayingPane(null, graph, actions, fill)
@@ -185,7 +186,8 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
             is Destination.Show -> ShellShowScreen(top.showId, graph, actions, readable)
             Destination.InProgress ->
                 InProgressScreen(graph, actions::onOpenEpisode, actions.rowPlayer, modifier = readable)
-            is Destination.ShowNotes -> ShowNotesScreen(graph, top.id, onClose = actions::onBack, modifier = readable)
+            is Destination.ShowNotes ->
+                ShowNotesScreen(graph, top.id, onClose = actions::onBack, modifier = readable, source = top.source)
             Destination.Settings -> SettingsScreen(
                 graph = graph,
                 onImport = actions::onImport,
@@ -259,7 +261,7 @@ internal fun EpisodeScreen(
         graph = graph,
         id = id,
         links = EpisodeLinks(onOpenShow = actions::onOpenShow, onOpenGenre = actions::onOpenGenre),
-        onOpenNotes = { actions.onNavigate(Destination.ShowNotes(id)) },
+        onOpenNotes = { actions.onNavigate(Destination.ShowNotes(id, source)) },
         modifier = modifier,
         source = source,
     )

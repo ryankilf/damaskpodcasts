@@ -13,7 +13,8 @@ straight to a show. The behaviour is in [spec › Screens](../../spec.md#screens
   [`ShowsScreen`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/ShowsScreen.kt),
   on [`SearchField`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/SearchField.kt))
   calls [`ShowsViewModel.onQueryChange`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/shows/ShowsViewModel.kt);
-  the trimmed text filters titles, ignoring case.
+  titles are filtered by [`matchingName`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/format/NameSearch.kt),
+  the same name search as the genre sheet ("&" and "and" match each other).
 - The matches are put in order by
   [`sortShows`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/shows/ShowsOrder.kt),
   one of the [`ShowsOrder`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/shows/ShowsOrder.kt)

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.shows
 
+import uk.co.kilfeder.damask.podcasts.presentation.format.matchingName
 import uk.co.kilfeder.damask.podcasts.presentation.app.write
 import uk.co.kilfeder.damask.podcasts.presentation.format.artworkOf
 import uk.co.kilfeder.damask.podcasts.presentation.format.lastPlayed
@@ -51,11 +52,10 @@ class ShowsViewModel internal constructor(private val graph: AppGraph) : ViewMod
     ) { rotation, q, order ->
         val library = rotation.library
         val now = graph.wallClockMs()
-        val needle = q.trim()
         ShowsUiState(
             loading = false,
             shows = sortShows(
-                library.subscribedShows.filter { needle.isEmpty() || it.title.contains(needle, ignoreCase = true) },
+                library.subscribedShows.matchingName(q) { it.title },
                 order,
                 rotation,
             ).map { it.toRow(library, rotation, now) },
