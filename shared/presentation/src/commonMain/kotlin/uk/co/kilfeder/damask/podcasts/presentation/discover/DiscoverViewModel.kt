@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.discover
 
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,8 +23,6 @@ import uk.co.kilfeder.damask.podcasts.core.rotation.Library
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
-import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
 
 /** Wait this long after the last keystroke before searching (spec › Search: never per keystroke). */
 private const val TYPING_PAUSE_MS = 500L
@@ -188,8 +187,7 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
                 key = key,
                 title = show.title,
                 author = show.author,
-                artworkUrl = show.artworkUrl,
-                fallback = ArtworkFallback.of(show.title, GenreHue.GREY),
+                artwork = ArtworkUi.of(show.artworkUrl, show.title),
                 state = when {
                     mine != null -> DiscoverRowState.SUBSCRIBED
                     else -> fetching[key] ?: DiscoverRowState.NEW

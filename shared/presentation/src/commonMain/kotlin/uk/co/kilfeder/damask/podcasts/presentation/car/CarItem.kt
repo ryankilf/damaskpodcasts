@@ -1,6 +1,5 @@
 package uk.co.kilfeder.damask.podcasts.presentation.car
 
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 
 /**
  * A row's second line in the car (design: Row text). The car shows a title and one subtitle and
@@ -38,4 +37,3 @@ data class CarItem(
 )
 
 /** A row's picture: the image's address, else the initials tile. */
-data class CarArtwork(val url: String?, val fallback: ArtworkFallback)

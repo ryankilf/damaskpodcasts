@@ -4,7 +4,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.ShowNotes
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.format.Formats
 import uk.co.kilfeder.damask.podcasts.presentation.format.Summarised
 import uk.co.kilfeder.damask.podcasts.core.model.DAY_MS
@@ -20,8 +20,7 @@ data class ShowPageUi(
     val title: String,
     /** Blank when the feed doesn't say. */
     val author: String,
-    val artworkUrl: String?,
-    val fallback: ArtworkFallback,
+    val artwork: ArtworkUi,
     val subscribed: Boolean,
     val genreId: String,
     val genre: String?,

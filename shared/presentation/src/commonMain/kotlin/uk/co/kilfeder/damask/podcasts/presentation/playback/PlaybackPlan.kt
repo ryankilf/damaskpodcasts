@@ -1,7 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
+import uk.co.kilfeder.damask.podcasts.presentation.episodes.toId
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.key
-import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
@@ -31,7 +31,7 @@ internal data class PlaybackPlan(
             val show = library.showsById[key.showId]
             return PlaybackPlan(
                 request = MediaRequest(
-                    mediaId = EpisodeId(key.showId.value, key.guid).key,
+                    mediaId = key.toId().key,
                     uri = media.localPath ?: media.url,
                     startMs = startPosition(graph, library, episode),
                     title = episode.title,

@@ -70,8 +70,8 @@ private fun GenresContent(
             return@Loadable
         }
         LazyColumn(Modifier.fillMaxSize()) {
-            items(state.genres, key = { it.categoryId }) { genre ->
-                GenreRow(genre, selected = genre.categoryId == selectedId, onClick = { onOpenGenre(genre.categoryId) })
+            items(state.genres, key = { it.genre.id }) { row ->
+                GenreRow(row, selected = row.genre.id == selectedId, onClick = { onOpenGenre(row.genre.id) })
             }
         }
     }
@@ -81,8 +81,8 @@ private fun GenresContent(
 private const val GENRE_ROW_TINT = 0.45f
 
 @Composable
-private fun GenreRow(genre: GenreRowUi, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val tones = genreTones(genre.hue)
+private fun GenreRow(row: GenreRowUi, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val tones = genreTones(row.genre.hue)
     SelectableListRow(
         selected = selected,
         onClick = onClick,
@@ -95,15 +95,15 @@ private fun GenreRow(genre: GenreRowUi, selected: Boolean, onClick: () -> Unit, 
         selectedBackground = tones.container,
         selectedRing = tones.stripe,
     ) {
-        CoverStack(genre.covers, maxCovers = COVER_COUNT)
-        GenreText(genre, Modifier.weight(1f))
+        CoverStack(row.covers, maxCovers = COVER_COUNT)
+        GenreText(row, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun GenreText(genre: GenreRowUi, modifier: Modifier = Modifier) {
+private fun GenreText(row: GenreRowUi, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space1), modifier = modifier) {
-        Text(genre.name, style = DamaskTextStyles.Title, color = MaterialTheme.colorScheme.onSurface)
-        LastPlayedText(genre.lastListened)
+        Text(row.genre.name, style = DamaskTextStyles.Title, color = MaterialTheme.colorScheme.onSurface)
+        LastPlayedText(row.lastListened)
     }
 }

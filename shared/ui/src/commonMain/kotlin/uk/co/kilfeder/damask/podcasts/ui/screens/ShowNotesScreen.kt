@@ -1,7 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
 import uk.co.kilfeder.damask.podcasts.ui.components.sheetSurface
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,14 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Forward30
-import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,18 +50,12 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeUiState
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NotesBlock
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NotesLink
 import uk.co.kilfeder.damask.podcasts.ui.components.Artwork
-import uk.co.kilfeder.damask.podcasts.ui.components.PlayButton
 import uk.co.kilfeder.damask.podcasts.ui.components.PositionBar
-import uk.co.kilfeder.damask.podcasts.ui.components.SkipButton
 import uk.co.kilfeder.damask.podcasts.ui.components.rememberSafeIntent
-import uk.co.kilfeder.damask.podcasts.ui.components.SpeedButton
 import uk.co.kilfeder.damask.podcasts.ui.components.sheetDrag
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_no_notes
-import uk.co.kilfeder.damask.podcasts.ui.resources.playback_speed
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_notes
-import uk.co.kilfeder.damask.podcasts.ui.resources.skip_back
-import uk.co.kilfeder.damask.podcasts.ui.resources.skip_forward
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_notes_close
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_notes_links
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
@@ -182,7 +172,7 @@ private fun Header(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = Spacing.Space3, end = Spacing.Space1),
         ) {
-            Artwork(episode.artworkUrl, episode.fallback, size = Sizes.NotesHeaderArtwork)
+            Artwork(episode.artwork, size = Sizes.NotesHeaderArtwork)
             Column(Modifier.weight(1f)) {
                 Text(
                     text = episode.title,

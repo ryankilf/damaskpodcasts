@@ -15,14 +15,13 @@ import uk.co.kilfeder.damask.podcasts.core.importer.ImportListener
 import uk.co.kilfeder.damask.podcasts.core.importer.OpmlEntry
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.genres.CategoryOptionUi
 
 data class ImportRowUi(
     val index: Int,
     val title: String,
-    val artworkUrl: String?,
-    val fallback: ArtworkFallback,
+    val artwork: ArtworkUi,
     val categoryId: String,
     /** Why the feed couldn't be read; it can still be subscribed and is retried on refresh. */
     val problem: String?,
@@ -38,14 +37,33 @@ data class LatestShowUi(
     /** null when neither the OPML nor the feed names it. */
     val name: String?,
     val artworkUrl: String,
-)
+) {
+    companion object {
+        /** The card for a show called [title] with [artworkUrl]; null without artwork (the card keeps the last). */
+        fun of(title: String, artworkUrl: String?): LatestShowUi? =
+            artworkUrl?.let { LatestShowUi(title.ifBlank { null }, it) }
+    }
+}
+
+/** Which half of an import is under way. */
+enum class ImportStage {
+    /** Fetching every feed in the file. */
+    READING,
+
+    /** Saving the ticked shows and their episodes. */
+    SUBSCRIBING,
+}
 
 /** Import: choose an OPML file, confirm or change every show's category, subscribe. */
 sealed interface ImportUiState {
     data object ChooseFile : ImportUiState
 
-    /** Fetching feeds: [done] of [total] read so far; [latest] is the newest one with artwork. */
-    data class Reading(
+    /**
+     * Reading feeds, or saving shows ([stage]): [done] of [total] so far; [latest] is the newest
+     * with artwork. Both halves look alike, so they're one state.
+     */
+    data class Working(
+        val stage: ImportStage,
         val done: Int = 0,
         val total: Int = 0,
         val latest: LatestShowUi? = null,
@@ -55,13 +73,6 @@ sealed interface ImportUiState {
         val selectedCount: Int get() = rows.count { it.selected }
         val allSelected: Boolean get() = rows.isNotEmpty() && rows.all { it.selected }
     }
-
-    /** Saving shows and their episodes: [done] of [total]; [latest] is the newest saved with artwork. */
-    data class Subscribing(
-        val done: Int = 0,
-        val total: Int = 0,
-        val latest: LatestShowUi? = null,
-    ) : ImportUiState
 
     /** Finished: the screen hands [count] to the app (which goes to Home) and resets. */
     data class Done(val count: Int) : ImportUiState
@@ -76,7 +87,7 @@ class ImportViewModel internal constructor(private val graph: AppGraph) : ViewMo
     private var candidates: List<ImportCandidate> = emptyList()
 
     fun onFileChosen(opml: String) {
-        state.value = ImportUiState.Reading()
+        state.value = ImportUiState.Working(ImportStage.READING)
         viewModelScope.launch {
             state.value = try {
                 candidates = graph.onDbSuspend { graph.importer.prepare(opml, listener = ReadTracker()) }
@@ -96,7 +107,8 @@ class ImportViewModel internal constructor(private val graph: AppGraph) : ViewMo
                 } else {
                     // The placeholder tile takes the new genre's colour.
                     val hue = current.categories.hueOf(categoryId)
-                    it.copy(categoryId = categoryId, fallback = it.fallback.copy(hue = hue))
+                    val fallback = it.artwork.fallback.copy(hue = hue)
+                    it.copy(categoryId = categoryId, artwork = it.artwork.copy(fallback = fallback))
                 }
             },
         )
@@ -119,15 +131,15 @@ class ImportViewModel internal constructor(private val graph: AppGraph) : ViewMo
         val review = state.value as? ImportUiState.Review ?: return
         if (review.selectedCount == 0) return
         val selected = review.rows.filter { it.selected }
-        state.value = ImportUiState.Subscribing(0, selected.size)
+        state.value = ImportUiState.Working(ImportStage.SUBSCRIBING, 0, selected.size)
         viewModelScope.launch {
             val choices = selected.map { candidates[it.index] to CategoryId(it.categoryId) }
             var latest: LatestShowUi? = null
             graph.onDb {
                 graph.importer.confirm(choices) { done, total ->
                     val row = selected[done - 1]
-                    row.artworkUrl?.let { latest = LatestShowUi(row.title.ifBlank { null }, it) }
-                    state.value = ImportUiState.Subscribing(done, total, latest)
+                    latest = LatestShowUi.of(row.title, row.artwork.url) ?: latest
+                    state.value = ImportUiState.Working(ImportStage.SUBSCRIBING, done, total, latest)
                 }
             }
             state.value = ImportUiState.Done(choices.size)
@@ -152,15 +164,12 @@ class ImportViewModel internal constructor(private val graph: AppGraph) : ViewMo
 
         override fun onFeedRead(index: Int, candidate: ImportCandidate) {
             done++
-            val artwork = candidate.imageUrl
-            if (candidate.feed != null && artwork != null) {
-                latest = LatestShowUi(candidate.title.ifBlank { null }, artwork)
-            }
+            if (candidate.feed != null) latest = LatestShowUi.of(candidate.title, candidate.imageUrl) ?: latest
             publish()
         }
 
         private fun publish() {
-            state.value = ImportUiState.Reading(done, total, latest)
+            state.value = ImportUiState.Working(ImportStage.READING, done, total, latest)
         }
     }
 
@@ -170,8 +179,7 @@ class ImportViewModel internal constructor(private val graph: AppGraph) : ViewMo
             ImportRowUi(
                 index = index,
                 title = c.title,
-                artworkUrl = c.imageUrl,
-                fallback = ArtworkFallback.of(c.title, categories.hueOf(categoryIds[index])),
+                artwork = ArtworkUi.of(c.imageUrl, c.title, categories.hueOf(categoryIds[index])),
                 categoryId = categoryIds[index],
                 problem = c.problem,
                 selected = c.problem == null,

@@ -190,7 +190,7 @@ private fun RowContent(
             .heightIn(min = Sizes.RowMinHeight)
             .padding(horizontal = Spacing.Space4, vertical = Spacing.Space2),
     ) {
-        Artwork(row.artworkUrl, row.fallback, Modifier.alpha(if (dimmed) DIMMED_ART_ALPHA else 1f))
+        Artwork(row.artwork, Modifier.alpha(if (dimmed) DIMMED_ART_ALPHA else 1f))
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.Space1),
             modifier = Modifier.weight(1f),

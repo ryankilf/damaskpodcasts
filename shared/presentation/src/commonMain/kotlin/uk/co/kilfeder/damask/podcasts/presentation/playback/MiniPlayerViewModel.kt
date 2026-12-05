@@ -1,10 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
-import uk.co.kilfeder.damask.podcasts.presentation.genres.hueOf
-import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
+import uk.co.kilfeder.damask.podcasts.presentation.format.episodeArtwork
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import uk.co.kilfeder.damask.podcasts.presentation.format.fraction
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
 import androidx.lifecycle.ViewModel
@@ -12,15 +10,14 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 
 /** The mini-player above the tabs (design hand-off › MiniPlayer). */
 data class MiniPlayerUi(
     val id: EpisodeId,
     val title: String,
     val showTitle: String,
-    val artworkUrl: String?,
-    val fallback: ArtworkFallback,
+    val artwork: ArtworkUi,
     val isPlaying: Boolean,
     val buffering: Boolean,
     /** 0..1; null when the length isn't known. */
@@ -49,12 +46,7 @@ class MiniPlayerViewModel internal constructor(private val graph: AppGraph) : Vi
                     id = it.id,
                     title = it.title,
                     showTitle = it.showTitle,
-                    artworkUrl = it.artworkUrl,
-                    fallback = ArtworkFallback.of(
-                        it.showTitle,
-                        show?.let(library::hueOf) ?: GenreHue.GREY,
-                        show?.imageUrl,
-                    ),
+                    artwork = library.episodeArtwork(it.artworkUrl, show, it.showTitle),
                     isPlaying = it.isPlaying,
                     buffering = it.buffering,
                     progress = fraction(it.positionMs, it.durationMs),

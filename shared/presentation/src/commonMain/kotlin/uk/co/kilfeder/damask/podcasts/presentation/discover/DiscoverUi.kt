@@ -1,6 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.discover
 
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 
 /** Where a search result stands for you. */
 enum class DiscoverRowState {
@@ -20,8 +20,7 @@ data class DiscoverRowUi(
     val key: String,
     val title: String,
     val author: String,
-    val artworkUrl: String?,
-    val fallback: ArtworkFallback,
+    val artwork: ArtworkUi,
     val state: DiscoverRowState,
     /** Set when [state] is [DiscoverRowState.SUBSCRIBED]. */
     val showId: String? = null,

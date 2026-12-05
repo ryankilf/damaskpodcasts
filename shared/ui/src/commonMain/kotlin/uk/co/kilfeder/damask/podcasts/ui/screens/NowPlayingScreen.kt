@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackFailure
 import uk.co.kilfeder.damask.podcasts.ui.resources.playback_error_insecure
 import uk.co.kilfeder.damask.podcasts.ui.resources.playback_error_missing
@@ -12,10 +13,8 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.episode_open_genre
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_open_show
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import uk.co.kilfeder.damask.podcasts.ui.components.sheetSurface
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,28 +27,18 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.Forward30
 import androidx.compose.material.icons.rounded.Podcasts
-import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -58,7 +47,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
@@ -66,29 +54,19 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.key
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeUiState
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeViewModel
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 import uk.co.kilfeder.damask.podcasts.ui.components.AmbientGlow
 import uk.co.kilfeder.damask.podcasts.ui.components.Artwork
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreChip
-import uk.co.kilfeder.damask.podcasts.ui.components.PlayButton
 import uk.co.kilfeder.damask.podcasts.ui.components.PositionBar
 import uk.co.kilfeder.damask.podcasts.ui.components.SheetHandle
-import uk.co.kilfeder.damask.podcasts.ui.components.SkipButton
-import uk.co.kilfeder.damask.podcasts.ui.components.SpeedButton
 import uk.co.kilfeder.damask.podcasts.ui.components.sheetDrag
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_gone_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_gone_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_no_notes
-import uk.co.kilfeder.damask.podcasts.ui.resources.mark_played
-import uk.co.kilfeder.damask.podcasts.ui.resources.mark_unplayed
-import uk.co.kilfeder.damask.podcasts.ui.resources.playback_speed
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_notes
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_notes_open
-import uk.co.kilfeder.damask.podcasts.ui.resources.skip_back
-import uk.co.kilfeder.damask.podcasts.ui.resources.skip_forward
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
-import uk.co.kilfeder.damask.podcasts.ui.theme.PillShape
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 
@@ -177,7 +155,7 @@ private fun Player(
                 state = state,
                 controls = controls,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                cover = { PlayerArtwork(episode.artworkUrl, episode.fallback, Modifier.fillMaxSize()) },
+                cover = { PlayerArtwork(episode.artwork, Modifier.fillMaxSize()) },
             )
             Details(state, episode, links, controls, Modifier.padding(top = Spacing.Space6))
             state.position?.let {
@@ -213,15 +191,16 @@ private fun Player(
  * the artwork (still square) instead of squashing it. Too small to make out, it's left out.
  */
 @Composable
-private fun PlayerArtwork(url: String?, fallback: ArtworkFallback, modifier: Modifier = Modifier) {
+private fun PlayerArtwork(artwork: ArtworkUi, modifier: Modifier = Modifier) {
     BoxWithConstraints(contentAlignment = Alignment.Center, modifier = modifier) {
         val glow = Sizes.AmbientGlowInset * 2
         // The glow's margin comes off the width: leaving it out made the artwork wider than its
         // space in narrow panes, so it was squeezed into a tall frame and cropped.
         val side = min(min(maxWidth - glow, maxHeight), Sizes.NowPlayingArtworkMax)
         if (side >= Sizes.NowPlayingArtworkMin) {
-            AmbientGlow(artworkUrl = url, shape = MaterialTheme.shapes.medium, Modifier.requiredSize(side + glow)) {
-                Artwork(url, fallback, size = side, shape = MaterialTheme.shapes.medium)
+            val glowSize = Modifier.requiredSize(side + glow)
+            AmbientGlow(artworkUrl = artwork.url, shape = MaterialTheme.shapes.medium, glowSize) {
+                Artwork(artwork, size = side, shape = MaterialTheme.shapes.medium)
             }
         }
     }
@@ -237,7 +216,7 @@ private fun Details(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space2), modifier = modifier.fillMaxWidth()) {
         // The genre chip opens the genre; the show's name opens the show.
-        state.genre?.let { genre ->
+        episode.genre?.let { genre ->
             val genreId = state.genreId
             val label = stringResource(Res.string.episode_open_genre, genre)
             GenreChip(

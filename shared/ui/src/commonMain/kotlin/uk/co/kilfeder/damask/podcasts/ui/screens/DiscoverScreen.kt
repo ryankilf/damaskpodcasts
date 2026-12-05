@@ -210,7 +210,7 @@ private fun DiscoverBody(state: DiscoverUiState, actions: DiscoverActions, modif
 private fun DiscoverRow(row: DiscoverRowUi, actions: DiscoverActions, modifier: Modifier = Modifier) {
     val open = { row.showId?.let(actions.onOpenShow) ?: actions.onOpen(row.key) }
     SelectableListRow(selected = false, onClick = open, minHeight = Sizes.ShowRowMinHeight, modifier = modifier) {
-        Artwork(row.artworkUrl, row.fallback, size = Sizes.ShowRowArtwork)
+        Artwork(row.artwork, size = Sizes.ShowRowArtwork)
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space1 / 2), modifier = Modifier.weight(1f)) {
             Text(
                 text = row.title.ifBlank { stringResource(Res.string.shows_untitled) },

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.ui.theme.genreTones
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 import androidx.compose.ui.text.font.FontWeight
@@ -28,7 +29,7 @@ private const val INITIALS_SCALE = 0.32f
 
 /**
  * Show or episode artwork. Decorative: the title next to it says what it is, so screen readers
- * skip it. Behind it sits the show's [fallback] tile (its initials on its genre's colour), which shows
+ * skip it. Behind it sits the show's [ArtworkUi.fallback] tile (its initials on its genre's colour), which shows
  * while the image loads, and in its place when there's none or it fails. For an episode, the
  * show's cover ([ArtworkFallback.imageUrl]) sits over the initials, so a row shows the show's art
  * rather than a placeholder while the episode's own art loads.
@@ -39,12 +40,12 @@ private const val INITIALS_SCALE = 0.32f
  */
 @Composable
 internal fun Artwork(
-    url: String?,
-    fallback: ArtworkFallback,
+    artwork: ArtworkUi,
     modifier: Modifier = Modifier,
     size: Dp = Sizes.RowArtwork,
     shape: Shape = MaterialTheme.shapes.small,
 ) {
+    val (url, fallback) = artwork
     val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = EDGE_ALPHA)
     val tones = genreTones(fallback.hue)
     Box(

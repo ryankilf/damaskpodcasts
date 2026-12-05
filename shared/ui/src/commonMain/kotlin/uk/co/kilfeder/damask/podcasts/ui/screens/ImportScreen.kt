@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.presentation.importer.ImportStage
 import uk.co.kilfeder.damask.podcasts.presentation.genres.nameOf
 
 
@@ -117,9 +118,16 @@ private fun ImportContent(
             onAction = onChooseFile,
             modifier = modifier,
         )
-        is ImportUiState.Reading ->
+        is ImportUiState.Working ->
             Working(
-                label = stringResource(Res.string.import_reading, state.done, state.total),
+                label = stringResource(
+                    when (state.stage) {
+                        ImportStage.READING -> Res.string.import_reading
+                        ImportStage.SUBSCRIBING -> Res.string.import_subscribing
+                    },
+                    state.done,
+                    state.total,
+                ),
                 done = state.done,
                 total = state.total,
                 latest = state.latest,
@@ -133,14 +141,6 @@ private fun ImportContent(
             onConfirm = onConfirm,
             modifier = modifier,
         )
-        is ImportUiState.Subscribing ->
-            Working(
-                label = stringResource(Res.string.import_subscribing, state.done, state.total),
-                done = state.done,
-                total = state.total,
-                latest = state.latest,
-                modifier = modifier,
-            )
         // Momentary: the app leaves this screen as soon as it sees Done.
         is ImportUiState.Done -> Unit
         is ImportUiState.Failed -> Message(
@@ -260,7 +260,7 @@ private fun ImportRow(
         modifier = modifier.heightIn(min = Sizes.RowMinHeight),
         contentPadding = PaddingValues(horizontal = Spacing.Space4, vertical = Spacing.Space2),
     ) {
-        Artwork(row.artworkUrl, row.fallback)
+        Artwork(row.artwork)
         Column(
             Modifier.weight(1f).padding(start = Spacing.Space2),
             verticalArrangement = Arrangement.spacedBy(Spacing.Space1),

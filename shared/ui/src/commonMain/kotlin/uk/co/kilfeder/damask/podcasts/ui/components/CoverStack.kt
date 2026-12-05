@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
-import uk.co.kilfeder.damask.podcasts.presentation.genres.CoverUi
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 
 /** Each cover further back is this much smaller than the one in front of it. */
@@ -35,13 +35,13 @@ private const val SHADE_PER_STEP = 0.18f
  */
 @Composable
 internal fun CoverStack(
-    covers: List<CoverUi>,
+    covers: List<ArtworkUi>,
     maxCovers: Int,
     modifier: Modifier = Modifier,
     size: Dp = Sizes.RowArtwork,
     shape: Shape = MaterialTheme.shapes.small,
 ) {
-    val shown = covers.take(maxCovers).ifEmpty { listOf(CoverUi(null, ArtworkFallback("", GenreHue.GREY))) }
+    val shown = covers.take(maxCovers).ifEmpty { listOf(ArtworkUi(null, ArtworkFallback("", GenreHue.GREY))) }
     val endOrigin = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1f else 0f
     // The peek grows with the stack, so a big stack (a genre's page) looks like a small one (a row).
     val peek = Sizes.CoverStackPeek * (size / Sizes.RowArtwork)
@@ -54,8 +54,7 @@ internal fun CoverStack(
         shown.indices.reversed().forEach { depth ->
             val scale = 1f - depth * SHRINK_PER_STEP
             Artwork(
-                url = shown[depth].url,
-                fallback = shown[depth].fallback,
+                artwork = shown[depth],
                 size = size,
                 shape = shape,
                 modifier = Modifier

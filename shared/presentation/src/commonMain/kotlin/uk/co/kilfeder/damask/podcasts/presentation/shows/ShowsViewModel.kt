@@ -1,6 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.shows
 
-import uk.co.kilfeder.damask.podcasts.presentation.genres.hueOf
+import uk.co.kilfeder.damask.podcasts.presentation.format.artworkOf
 import uk.co.kilfeder.damask.podcasts.presentation.format.lastPlayed
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
 import androidx.lifecycle.ViewModel
@@ -14,7 +14,7 @@ import uk.co.kilfeder.damask.podcasts.core.model.Show
 import uk.co.kilfeder.damask.podcasts.core.rotation.Library
 import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.format.Summarised
 
 /** One subscribed show (design hand-off › ShowListPane). */
@@ -22,8 +22,7 @@ data class ShowRowUi(
     val showId: String,
     /** The feed's title; blank until the feed has been read. */
     val title: String,
-    val artworkUrl: String?,
-    val fallback: ArtworkFallback,
+    val artwork: ArtworkUi,
     /** Its genre's name. */
     val genre: String?,
     /** null = never listened. */
@@ -79,8 +78,7 @@ class ShowsViewModel internal constructor(private val graph: AppGraph) : ViewMod
 internal fun Show.toRow(library: Library, rotation: Rotation, nowMs: Long) = ShowRowUi(
     showId = id.value,
     title = title,
-    artworkUrl = imageUrl,
-    fallback = ArtworkFallback.of(title, library.hueOf(this)),
+    artwork = library.artworkOf(this),
     genre = library.categoryOf(this)?.name,
     lastListened = rotation.lastPlayed(id, nowMs),
 )

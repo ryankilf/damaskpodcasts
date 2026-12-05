@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
+import uk.co.kilfeder.damask.podcasts.presentation.episodes.toId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -20,7 +21,6 @@ import uk.co.kilfeder.damask.podcasts.core.model.PlayContext
 import uk.co.kilfeder.damask.podcasts.core.playback.Autoplay
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.freshRotation
-import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 
 /** How often the position on screen moves on while playing. */
 private const val TICK_MS = 500L
@@ -87,7 +87,7 @@ internal class PlaybackCore(
         session = ListeningSession(graph, key, plan.context, plan.categoryId).also { it.durationMs = plan.durationMs }
         engine.load(plan.request, playWhenReady = true)
         _state.value = NowPlaying(
-            id = EpisodeId(key.showId.value, key.guid),
+            id = key.toId(),
             title = plan.request.title,
             showTitle = plan.request.showTitle,
             artworkUrl = plan.request.artworkUrl,

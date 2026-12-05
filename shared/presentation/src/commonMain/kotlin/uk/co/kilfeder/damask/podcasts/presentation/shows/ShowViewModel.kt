@@ -1,9 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.shows
 
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadBanner
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.selecting
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelectionUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
@@ -36,7 +34,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.discover.PreviewState
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toRow
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 import uk.co.kilfeder.damask.podcasts.presentation.genres.CategoryOptionUi
 
 data class ShowUiState(
@@ -129,8 +126,7 @@ class ShowViewModel internal constructor(
         showId = id.value,
         title = title,
         author = author,
-        artworkUrl = artworkUrl,
-        fallback = ArtworkFallback.of(title, GenreHue.GREY),
+        artwork = ArtworkUi.of(artworkUrl, title),
         subscribed = false,
         genreId = "",
         genre = null,
@@ -148,8 +144,8 @@ class ShowViewModel internal constructor(
             showId = id.value,
             title = show.title,
             author = show.author,
-            artworkUrl = show.imageUrl,
-            fallback = ArtworkFallback.of(show.title, library.hueOf(show), previewArt),
+            // Opened from Discover: Apple's artwork stays behind the feed's while that loads.
+            artwork = ArtworkUi.of(show.imageUrl, show.title, library.hueOf(show), previewArt),
             subscribed = show.subscribed,
             genreId = (category?.id ?: show.categoryId).value,
             genre = category?.name,

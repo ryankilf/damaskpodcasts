@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.genres
 
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
+import uk.co.kilfeder.damask.podcasts.presentation.format.artworkOf
 import uk.co.kilfeder.damask.podcasts.core.model.Category
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
@@ -10,27 +12,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 import uk.co.kilfeder.damask.podcasts.presentation.format.Summarised
 
 data class GenreRowUi(
-    val categoryId: String,
-    val name: String,
-    val showCount: Int,
+    /** The genre itself; its colour is the row's tint (and ring, when selected on tablets). */
+    val genre: ManagedGenreUi,
     /** null = never listened (these sort first). */
     val lastListened: Summarised?,
-    /** The genre's colour: the row's tint (and ring, when selected on tablets). */
-    val hue: GenreHue,
     /** Up to [COVER_COUNT] covers, front first: the shows that come next in this genre's queue. */
-    val covers: List<CoverUi>,
+    val covers: List<ArtworkUi>,
 )
 
 /** One show's cover in a genre row's stack. */
-data class CoverUi(val url: String?, val fallback: ArtworkFallback)
 
 /** Up to [COVER_COUNT] covers of the shows next in a genre's queue, front first. */
-internal fun Rotation.covers(id: CategoryId): List<CoverUi> =
-    coverShows(id, COVER_COUNT).map { CoverUi(it.imageUrl, ArtworkFallback.of(it.title, library.hueOf(it))) }
+internal fun Rotation.covers(id: CategoryId): List<ArtworkUi> = coverShows(id, COVER_COUNT).map(library::artworkOf)
 
 /** The genres Genres lists (and the car): least recently played first, empty ones hidden. */
 internal fun Rotation.genresWithShows(): List<Category> = genres().filter { library.showsIn(it.id).isNotEmpty() }
@@ -50,12 +46,9 @@ class GenresViewModel internal constructor(graph: AppGraph) : ViewModel() {
         val now = graph.wallClockMs()
         val rows = rotation.genresWithShows().map { category ->
             GenreRowUi(
-                categoryId = category.id.value,
-                name = category.name,
-                showCount = library.showsIn(category.id).size,
+                genre = library.managed(category),
                 lastListened = rotation.lastPlayed(category.id, now),
                 covers = rotation.covers(category.id),
-                hue = category.colour.toHue(),
             )
         }
         GenresUiState(loading = false, genres = rows)

@@ -1,16 +1,16 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NextUpUi
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 
 /** The page's cover, small, for a collapsed bar ([CollapsingTopBar]). */
 @Composable
-internal fun BarArtwork(url: String?, fallback: ArtworkFallback, modifier: Modifier = Modifier) {
-    Artwork(url, fallback, modifier, size = Sizes.BarArtwork)
+internal fun BarArtwork(artwork: ArtworkUi, modifier: Modifier = Modifier) {
+    Artwork(artwork, modifier, size = Sizes.BarArtwork)
 }
 
 /**

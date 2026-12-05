@@ -113,7 +113,7 @@ class FirstRunTest {
         home.uiState.await { it.upNext.size == 4 }
 
         val genres = graph.genresViewModel().uiState.await { it.genres.isNotEmpty() }.genres
-        assertEquals(listOf("History", "News"), genres.map { it.name }, "empty categories hidden")
+        assertEquals(listOf("History", "News"), genres.map { it.genre.name }, "empty categories hidden")
     }
 
     /** Collects [this] while waiting, so WhileSubscribed flows stay live. */

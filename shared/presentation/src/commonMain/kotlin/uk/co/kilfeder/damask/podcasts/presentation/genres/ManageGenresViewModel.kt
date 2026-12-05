@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.genres
 
+import uk.co.kilfeder.damask.podcasts.core.model.Category
+import uk.co.kilfeder.damask.podcasts.core.rotation.Library
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +17,15 @@ data class ManagedGenreUi(
     val showCount: Int,
     /** Uncategorised: always grey, can't be renamed, recoloured or deleted. */
     val isSystem: Boolean,
+)
+
+/** A genre with what managing it needs: Manage genres' rows and a genre page's menu alike. */
+internal fun Library.managed(category: Category) = ManagedGenreUi(
+    id = category.id.value,
+    name = category.name,
+    hue = category.colour.toHue(),
+    showCount = showsIn(category.id).size,
+    isSystem = category.isSystem,
 )
 
 data class ManageGenresUiState(
@@ -39,11 +50,7 @@ class ManageGenresViewModel internal constructor(
         val library = rotation.library
         ManageGenresUiState(
             loading = false,
-            categories = library.categories
-                .sortedWith(compareBy({ it.isSystem }, { it.name.lowercase() }))
-                .map {
-                    ManagedGenreUi(it.id.value, it.name, it.colour.toHue(), library.showsIn(it.id).size, it.isSystem)
-                },
+            categories = library.sortedCategories().map { library.managed(it) },
             nextHue = library.nextHue(),
         )
     }.stateInUi(viewModelScope, ManageGenresUiState())

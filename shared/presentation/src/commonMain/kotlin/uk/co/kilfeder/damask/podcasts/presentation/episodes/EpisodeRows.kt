@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.episodes
 
+import uk.co.kilfeder.damask.podcasts.presentation.format.episodeArtwork
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.RowSelection
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsView
@@ -11,7 +12,7 @@ import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.core.rotation.Library
 import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.format.Formats
 import uk.co.kilfeder.damask.podcasts.presentation.format.Summarised
 
@@ -27,9 +28,7 @@ data class EpisodeRowUi(
     val genre: String?,
     /** The genre's colour: its chip, or the row's stripe in a genre's queue. */
     val genreHue: GenreHue,
-    val artworkUrl: String?,
-    /** Initials on a colour, behind the artwork and in its place when there isn't any. */
-    val fallback: ArtworkFallback,
+    val artwork: ArtworkUi,
     val published: Summarised,
     /** Length, or time left once started; null when unknown. */
     val length: Summarised?,
@@ -49,6 +48,9 @@ data class EpisodeRowUi(
 
 internal fun EpisodeId.toKey() = EpisodeKey(ShowId(showId), guid)
 
+/** The UI's id for an episode: [toKey] the other way. */
+internal fun EpisodeKey.toId() = EpisodeId(showId.value, guid)
+
 /** One string per episode: list keys, media IDs. */
 val EpisodeId.key: String get() = "$showId/$guid"
 
@@ -60,13 +62,12 @@ internal fun Episode.toRow(library: Library, rotation: Rotation, nowMs: Long, do
     val showTitle = show?.title.orEmpty()
     val hue = show?.let(library::hueOf) ?: GenreHue.GREY
     return EpisodeRowUi(
-        id = EpisodeId(key.showId.value, key.guid),
+        id = key.toId(),
         title = title,
         showTitle = showTitle,
         genre = show?.let(library::categoryOf)?.name,
         genreHue = hue,
-        artworkUrl = imageUrl,
-        fallback = ArtworkFallback.of(showTitle, hue, show?.imageUrl),
+        artwork = library.episodeArtwork(imageUrl, show, showTitle),
         published = Formats.date(publishedAt, nowMs),
         length = Formats.length(total, position),
         progress = fraction(position, total),

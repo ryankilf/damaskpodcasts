@@ -4,7 +4,6 @@ import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
 import androidx.compose.foundation.lazy.LazyListScope
 import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
 import uk.co.kilfeder.damask.podcasts.ui.components.tapOr
-import uk.co.kilfeder.damask.podcasts.ui.components.DownloadEpisodesButton
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadSelectionFrame
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_episodes_loading
@@ -20,15 +19,9 @@ import uk.co.kilfeder.damask.podcasts.ui.components.CollapsingTopBar
 import uk.co.kilfeder.damask.podcasts.ui.components.CollapsingTitleState
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_episodes_heading
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.ListOrder
-import uk.co.kilfeder.damask.podcasts.ui.components.BackButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -52,7 +45,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -77,7 +69,6 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.show_options
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_unsubscribe
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_untitled
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
-import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 
 /** Items above the first episode: details, the button and description, the Episodes heading. */
 private const val ITEMS_BEFORE_EPISODES = 3
@@ -277,7 +268,7 @@ private fun ShowTopBar(
         modifier = modifier,
         background = background,
         onBack = actions.onBack,
-        art = show?.let { { BarArtwork(it.artworkUrl, it.fallback) } },
+        art = show?.let { { BarArtwork(it.artwork) } },
         collapsedAction = if (show != null && next != null) {
             { BarPlayButton(next, rowPlayer, PlaySource.Show(show.showId)) }
         } else {

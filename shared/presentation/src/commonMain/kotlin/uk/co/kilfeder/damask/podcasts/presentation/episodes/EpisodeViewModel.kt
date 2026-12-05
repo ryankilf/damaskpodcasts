@@ -44,8 +44,7 @@ data class EpisodeUiState(
     val loading: Boolean = true,
     /** null once loaded means the episode no longer exists (e.g. pruned and never played). */
     val episode: EpisodeRowUi? = null,
-    /** The show's genre, for the chip; null when it has none. */
-    val genre: String? = null,
+    /** The id of the show's genre, which the chip opens (its name is [EpisodeRowUi.genre]); null: none. */
     val genreId: String? = null,
     val position: PlayerPositionUi? = null,
     /** "1×": the speed button's label. */
@@ -137,7 +136,6 @@ class EpisodeViewModel internal constructor(
         return EpisodeUiState(
             loading = false,
             episode = episode.toRow(library, rotation, graph.wallClockMs(), downloads),
-            genre = category?.name,
             genreId = category?.id?.value,
             position = position(positionMs, episode.durationMs),
             isPlayed = episode.isPlayed,

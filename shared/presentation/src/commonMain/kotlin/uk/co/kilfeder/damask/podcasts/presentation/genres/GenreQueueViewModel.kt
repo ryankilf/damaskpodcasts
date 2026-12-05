@@ -1,12 +1,10 @@
 package uk.co.kilfeder.damask.podcasts.presentation.genres
 
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.selecting
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelectionUi
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadBanner
 import kotlinx.coroutines.flow.first
 import uk.co.kilfeder.damask.podcasts.presentation.app.refreshShows
 import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
@@ -36,19 +34,18 @@ import uk.co.kilfeder.damask.podcasts.presentation.format.Summarised
 
 data class GenreQueueUiState(
     val loading: Boolean = true,
-    val name: String = "",
-    val showCount: Int = 0,
+    /**
+     * The genre: its name, its colour (the bar by its name and its rows' stripes), its show
+     * count, and whether it's Uncategorised (no colour, name or delete to change: no ⋮ menu).
+     */
+    val genre: ManagedGenreUi = ManagedGenreUi("", "", GenreHue.GREY, 0, isSystem = false),
     /** null = never listened. */
     val lastListened: Summarised? = null,
     /** The shows next in the queue, for the stack at the top. */
-    val covers: List<CoverUi> = emptyList(),
+    val covers: List<ArtworkUi> = emptyList(),
     /** What the big button plays: the start of the queue (resuming, if it's in progress). */
     val nextUp: NextUpUi? = null,
     val order: ListOrder = ListOrder.VARIETY,
-    /** The genre's colour: the bar by its name and its rows' stripes. */
-    val hue: GenreHue = GenreHue.GREY,
-    /** Uncategorised: no colour, name or delete to change (no ⋮ menu). */
-    val isSystem: Boolean = false,
     /** The queue's in-progress episodes (it starts with them), shown in their own panel. */
     val inProgress: List<EpisodeRowUi> = emptyList(),
     /** The rest of the queue, in the genre's [order]. */
@@ -83,13 +80,10 @@ class GenreQueueViewModel internal constructor(
         val (inProgress, upNext) = rows.partition { it.progress != null }
         GenreQueueUiState(
             loading = false,
-            name = library.category(id)?.name.orEmpty(),
-            showCount = library.showsIn(id).size,
+            genre = library.category(id)?.let(library::managed) ?: GenreQueueUiState().genre,
             covers = rotation.covers(id),
             nextUp = queue.firstOrNull()?.let { nextUpOf(it, rows.first(), rotation) },
             order = (library.category(id)?.order ?: GenreOrder.VARIETY).toListOrder(),
-            hue = library.hueOf(id),
-            isSystem = library.category(id)?.isSystem ?: false,
             lastListened = rotation.lastPlayed(id, now),
             inProgress = inProgress,
             upNext = upNext,
@@ -111,7 +105,7 @@ class GenreQueueViewModel internal constructor(
 
     /** "Find more comedy" on an empty genre: Discover opens searching for the genre's name. */
     fun onFindMore() {
-        graph.discoverSeed.value = uiState.value.name
+        graph.discoverSeed.value = uiState.value.genre.name
     }
 
     private suspend fun currentShows() = graph.rotation.first().library.showsIn(id).map { it.id }

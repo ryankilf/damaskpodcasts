@@ -8,7 +8,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.resources.genre_queue_find_more
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.fillMaxSize
-import uk.co.kilfeder.damask.podcasts.presentation.genres.ManagedGenreUi
 import uk.co.kilfeder.damask.podcasts.ui.components.rememberGenreEditState
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreMenu
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditState
@@ -160,13 +159,10 @@ private fun GenreQueueContent(
                     onBack = onBack,
                     rowPlayer = rowPlayer,
                     source = PlaySource.Genre(categoryId),
-                    menu = if (state.isSystem) {
+                    menu = if (state.genre.isSystem) {
                         null
                     } else {
-                        {
-                            val genre = ManagedGenreUi(categoryId, state.name, state.hue, state.showCount, false)
-                            GenreMenu(genre, editing)
-                        }
+                        { GenreMenu(state.genre, editing) }
                     },
                 )
             }
@@ -174,7 +170,7 @@ private fun GenreQueueContent(
                 state.downloads,
                 selection,
                 Modifier.weight(1f),
-                subtitle = state.name,
+                subtitle = state.genre.name,
                 onManageDownloads = onManageDownloads,
             ) {
                 GenreQueueList(
@@ -267,12 +263,12 @@ private fun EmptyQueue(state: GenreQueueUiState, onFindMore: () -> Unit, modifie
     val last = state.lastListened
     EmptyState(
         icon = Icons.Rounded.Category,
-        title = stringResource(Res.string.genre_queue_empty_title, state.name),
-        body = stringResource(Res.string.genre_queue_empty_body, state.name),
+        title = stringResource(Res.string.genre_queue_empty_title, state.genre.name),
+        body = stringResource(Res.string.genre_queue_empty_body, state.genre.name),
         modifier = modifier,
         meta = last?.let { { LastPlayedText(it) } },
     ) {
-        TextButton(onClick = onFindMore) { Text(stringResource(Res.string.genre_queue_find_more, state.name)) }
+        TextButton(onClick = onFindMore) { Text(stringResource(Res.string.genre_queue_find_more, state.genre.name)) }
     }
 }
 
@@ -292,11 +288,11 @@ private fun GenreTopBar(
     val next = state.nextUp
     CollapsingTopBar(
         state = titleState,
-        title = state.name,
+        title = state.genre.name,
         modifier = modifier,
         background = background,
         onBack = onBack,
-        art = cover?.let { { BarArtwork(it.url, it.fallback) } },
+        art = cover?.let { { BarArtwork(it) } },
         collapsedAction = next?.let { { BarPlayButton(it, rowPlayer, source) } },
     ) { menu?.invoke() }
 }
@@ -338,7 +334,7 @@ private fun GenreHeader(
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
 ) {
-    val shows = pluralStringResource(Res.plurals.genres_shows, state.showCount, state.showCount)
+    val shows = pluralStringResource(Res.plurals.genres_shows, state.genre.showCount, state.genre.showCount)
     Column(modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Space4),
@@ -361,10 +357,10 @@ private fun GenreHeader(
                     Box(
                         Modifier
                             .size(Sizes.GenreStripeWidth, Sizes.GenreTitleBarHeight)
-                            .background(genreTones(state.hue).stripe, MaterialTheme.shapes.extraSmall),
+                            .background(genreTones(state.genre.hue).stripe, MaterialTheme.shapes.extraSmall),
                     )
                     Text(
-                        text = state.name,
+                        text = state.genre.name,
                         style = DamaskTextStyles.TitleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = titleModifier.semantics { heading() },

@@ -23,10 +23,12 @@ fun List<CategoryOptionUi>.matching(query: String): List<CategoryOptionUi> {
 private fun searchKey(text: String): String =
     text.lowercase().replace("&", " and ").split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
 
-/** Every genre, as the genre sheet lists them everywhere: A–Z, with Uncategorised last. */
-internal fun Library.categoryOptions(): List<CategoryOptionUi> = categories
-    .sortedWith(compareBy({ it.isSystem }, { it.name.lowercase() }))
-    .map { CategoryOptionUi(it.id.value, it.name, it.colour.toHue()) }
+/** Every genre, as genres are listed for choosing or managing: A–Z, with Uncategorised last. */
+internal fun Library.sortedCategories() = categories.sortedWith(compareBy({ it.isSystem }, { it.name.lowercase() }))
+
+/** Every genre, as the genre sheet lists them everywhere. */
+internal fun Library.categoryOptions(): List<CategoryOptionUi> =
+    sortedCategories().map { CategoryOptionUi(it.id.value, it.name, it.colour.toHue()) }
 
 /** The colour of the genre with [id] (grey if it's gone or has none). */
 fun List<CategoryOptionUi>.hueOf(id: String): GenreHue = firstOrNull { it.id == id }?.hue ?: GenreHue.GREY

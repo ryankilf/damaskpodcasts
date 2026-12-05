@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.car
 
+import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
+import uk.co.kilfeder.damask.podcasts.presentation.format.artworkOf
 import io.ktor.client.request.get
 import io.ktor.client.statement.readRawBytes
 import io.ktor.http.isSuccess
@@ -8,22 +10,19 @@ import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.freshRotation
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
 import uk.co.kilfeder.damask.podcasts.presentation.genres.covers
-import uk.co.kilfeder.damask.podcasts.presentation.genres.hueOf
 
 /** Pictures for the car's rows: a show's cover, or a genre's next show's (design: Layout and artwork). */
 class CarArtworkSource internal constructor(private val graph: AppGraph) {
     /** A row's picture, by the path in [CarItem.artworkPath]. */
-    suspend fun artwork(path: String): CarArtwork? {
+    suspend fun artwork(path: String): ArtworkUi? {
         val rotation = graph.freshRotation()
         val library = rotation.library
         val parts = path.split('/')
         return when (parts.firstOrNull()) {
             "show" -> library.showsById[ShowId(parts.getOrNull(1).orEmpty())]
-                ?.let { CarArtwork(it.imageUrl, ArtworkFallback.of(it.title, library.hueOf(it))) }
+                ?.let(library::artworkOf)
             "genre" -> rotation.covers(CategoryId(parts.getOrNull(1).orEmpty())).firstOrNull()
-                ?.let { CarArtwork(it.url, it.fallback) }
             else -> null
         }
     }

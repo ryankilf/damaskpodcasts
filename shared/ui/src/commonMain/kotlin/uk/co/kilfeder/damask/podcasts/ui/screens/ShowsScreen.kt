@@ -113,7 +113,7 @@ private fun ShowsContent(
 @Composable
 private fun ShowRow(show: ShowRowUi, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     SelectableListRow(selected, onClick, Sizes.ShowRowMinHeight, modifier) {
-        Artwork(show.artworkUrl, show.fallback, size = Sizes.ShowRowArtwork)
+        Artwork(show.artwork, size = Sizes.ShowRowArtwork)
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space1 / 2), modifier = Modifier.weight(1f)) {
             Text(
                 text = show.title.ifBlank { stringResource(Res.string.shows_untitled) },

@@ -77,7 +77,7 @@ internal fun ShowDetails(
         modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.Space4),
     ) {
         val artShape = MaterialTheme.shapes.medium
-        Artwork(show.artworkUrl, show.fallback, size = Sizes.ShowHeaderArtwork, shape = artShape)
+        Artwork(show.artwork, size = Sizes.ShowHeaderArtwork, shape = artShape)
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space1), modifier = Modifier.weight(1f)) {
             Text(
                 text = show.title.ifBlank { stringResource(Res.string.shows_untitled) },
