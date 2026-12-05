@@ -127,7 +127,7 @@ internal class PlaybackCore(
             EngineEvent.Ended -> onEnded(current)
             is EngineEvent.Failed -> {
                 stopTicker()
-                _state.update { it?.copy(isPlaying = false, buffering = false, error = event.message) }
+                _state.update { it?.copy(isPlaying = false, buffering = false, error = event.reason) }
             }
         }
     }

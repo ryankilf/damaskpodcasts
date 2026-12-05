@@ -44,8 +44,23 @@ sealed interface EngineEvent {
     /** Played to the true end of the stream. */
     data object Ended : EngineEvent
 
-    /** Couldn't play; [message] is plain English for the user. */
-    data class Failed(val message: String) : EngineEvent
+    /** Couldn't play, and roughly why: the engine classifies, the UI words it (one copy for every platform). */
+    data class Failed(val reason: PlaybackFailure) : EngineEvent
+}
+
+/** Why an episode couldn't play, as far as the listener needs to know. */
+enum class PlaybackFailure {
+    /** The network: offline, timed out, or the connection failed. */
+    NETWORK,
+
+    /** The host answered but sent no audio: moved, taken down, or an error status. */
+    MISSING,
+
+    /** Only offered over plain HTTP, which the platform blocks. */
+    INSECURE,
+
+    /** Anything else (a file it can't decode, say). */
+    OTHER,
 }
 
 /**

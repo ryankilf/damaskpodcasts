@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.playback
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackFailure
 import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioEngine
 import uk.co.kilfeder.damask.podcasts.presentation.playback.EngineEvent
 import uk.co.kilfeder.damask.podcasts.presentation.playback.MediaRequest
@@ -9,7 +10,6 @@ import kotlin.concurrent.thread
 private val log: System.Logger = System.getLogger("damask.playback")
 
 /** Plain English for the UI when an episode can't be opened or decoded. */
-private const val COULD_NOT_PLAY = "This episode couldn’t be played. Check your connection and try again."
 
 /**
  * The shared [AudioEngine] on desktop (spec › Desktop playback): FFmpeg through JavaCV, PCM out
@@ -95,7 +95,9 @@ class FfmpegEngine internal constructor(private val newSink: () -> PcmSink) : Au
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 log.log(System.Logger.Level.WARNING, "Couldn't open ${request.mediaId}", e)
                 clear()
-                emit(EngineEvent.Failed(COULD_NOT_PLAY))
+                // A file that won't open is the file; a URL that won't is, nearly always, the network.
+                val local = request.uri.startsWith("/")
+                emit(EngineEvent.Failed(if (local) PlaybackFailure.OTHER else PlaybackFailure.NETWORK))
                 return
             }
             emit(EngineEvent.Prepared(decoder?.durationMs))
@@ -130,7 +132,7 @@ class FfmpegEngine internal constructor(private val newSink: () -> PcmSink) : Au
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 log.log(System.Logger.Level.WARNING, "Decoding failed", e)
                 isPlaying = false
-                emit(EngineEvent.Failed(COULD_NOT_PLAY))
+                emit(EngineEvent.Failed(PlaybackFailure.OTHER))
                 return
             }
             if (!more) {

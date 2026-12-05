@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.car
 
+import uk.co.kilfeder.damask.podcasts.presentation.format.Numbers
+import uk.co.kilfeder.damask.podcasts.ui.platform.PlatformText
+import uk.co.kilfeder.damask.podcasts.ui.platform.textNow
 import android.content.Context
 import android.os.Bundle
 import androidx.annotation.OptIn
@@ -26,27 +29,27 @@ internal object CarCommands {
     fun buttons(context: Context, speed: Float): List<CommandButton> = listOf(
         CommandButton.Builder(CommandButton.ICON_SKIP_BACK_10)
             .setPlayerCommand(Player.COMMAND_SEEK_BACK)
-            .setDisplayName(context.getString(R.string.playback_skip_back))
+            .setDisplayName(PlatformText.SKIP_BACK.textNow())
             .setSlots(CommandButton.SLOT_BACK)
             .build(),
         CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD_30)
             .setPlayerCommand(Player.COMMAND_SEEK_FORWARD)
-            .setDisplayName(context.getString(R.string.playback_skip_forward))
+            .setDisplayName(PlatformText.SKIP_FORWARD.textNow())
             .setSlots(CommandButton.SLOT_FORWARD)
             .build(),
         CommandButton.Builder(speedIcon(speed))
             .setSessionCommand(this.speed)
-            .setDisplayName(context.getString(R.string.car_speed, speedText(speed)))
+            .setDisplayName(context.getString(R.string.car_speed, Numbers.speed(speed)))
             .setSlots(CommandButton.SLOT_OVERFLOW)
             .build(),
-        markPlayedButton(context),
+        markPlayedButton(),
     )
 
     /** Mark played on the playback screen: the episode playing; the car moves on to the next. */
-    private fun markPlayedButton(context: Context): CommandButton =
+    private fun markPlayedButton(): CommandButton =
         CommandButton.Builder(CommandButton.ICON_CHECK_CIRCLE_UNFILLED)
             .setSessionCommand(markPlayed)
-            .setDisplayName(context.getString(R.string.car_mark_played))
+            .setDisplayName(PlatformText.MARK_PLAYED.textNow())
             .setSlots(CommandButton.SLOT_OVERFLOW)
             .build()
 
@@ -55,9 +58,6 @@ internal object CarCommands {
         speed >= SPEED_1_2 -> CommandButton.ICON_PLAYBACK_SPEED_1_2
         else -> CommandButton.ICON_PLAYBACK_SPEED_1_0
     }
-
-    private fun speedText(speed: Float): String =
-        if (speed % 1f == 0f) speed.toInt().toString() else speed.toString()
 
     private const val SPEED_1_5 = 1.5f
     private const val SPEED_1_2 = 1.2f

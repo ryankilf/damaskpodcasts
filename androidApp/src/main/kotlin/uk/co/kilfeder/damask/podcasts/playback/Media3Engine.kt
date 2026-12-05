@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.playback
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackFailure
 import uk.co.kilfeder.damask.podcasts.car.ArtworkProvider
 import android.content.ComponentName
 import android.content.Context
@@ -178,19 +179,17 @@ class Media3Engine(private val context: Context) : AudioEngine {
             }
         }
 
-        override fun onPlayerError(error: PlaybackException) = emit(EngineEvent.Failed(message(error)))
+        override fun onPlayerError(error: PlaybackException) = emit(EngineEvent.Failed(reason(error)))
     }
 
-    private fun message(error: PlaybackException): String = context.getString(
-        when (error.errorCode) {
-            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
-            -> R.string.playback_error_network
-            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
-            PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
-            -> R.string.playback_error_missing
-            PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> R.string.playback_error_insecure
-            else -> R.string.playback_error_other
-        },
-    )
+    private fun reason(error: PlaybackException): PlaybackFailure = when (error.errorCode) {
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
+        -> PlaybackFailure.NETWORK
+        PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
+        PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
+        -> PlaybackFailure.MISSING
+        PlaybackException.ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED -> PlaybackFailure.INSECURE
+        else -> PlaybackFailure.OTHER
+    }
 }

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.episodes
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackFailure
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.EpisodeDownloadActions
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.EpisodeDownloads
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsView
@@ -17,8 +18,8 @@ import uk.co.kilfeder.damask.podcasts.core.rotation.Library
 import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.format.Formats
+import uk.co.kilfeder.damask.podcasts.presentation.format.Numbers
 import uk.co.kilfeder.damask.podcasts.presentation.playback.NowPlaying
-import kotlin.math.roundToInt
 
 /** The position bar under the artwork: "22:06" played, "−32:04" left. */
 data class PlayerPositionUi(
@@ -56,7 +57,7 @@ data class EpisodeUiState(
     val isPlaying: Boolean = false,
     val buffering: Boolean = false,
     /** Why it couldn't play, in plain English. */
-    val error: String? = null,
+    val error: PlaybackFailure? = null,
     val isPlayed: Boolean = false,
     /** Show notes as styled blocks ([ShowNotes]); empty when the feed gave none. */
     val notes: List<NotesBlock> = emptyList(),
@@ -160,7 +161,7 @@ class EpisodeViewModel internal constructor(
             buffering = now.buffering,
             error = now.error,
             position = position(now.positionMs, now.durationMs),
-            speed = speedLabel(now.speed),
+            speed = Numbers.speed(now.speed),
             canWatch = now.canWatch,
             watching = now.watching,
         )
@@ -172,12 +173,6 @@ class EpisodeViewModel internal constructor(
         /** The speed button steps through these, then wraps to the slowest. */
         val SPEEDS = listOf(0.8f, 1f, 1.2f, 1.5f, 1.8f, 2f)
     }
-}
-
-private fun speedLabel(speed: Float): String {
-    val tenths = (speed * TENTHS).roundToInt()
-    val text = if (tenths % TENTHS == 0) "${tenths / TENTHS}" else "${tenths / TENTHS}.${tenths % TENTHS}"
-    return "$text×"
 }
 
 private fun position(positionMs: Long, totalMs: Long?): PlayerPositionUi {
@@ -194,4 +189,3 @@ private fun position(positionMs: Long, totalMs: Long?): PlayerPositionUi {
 }
 
 private const val PERCENT = 100
-private const val TENTHS = 10

@@ -371,4 +371,8 @@
     <string name="dl_hide_unplayable_body">Instead of dimming them</string>
     <string name="dl_count_title">Episodes to keep downloaded</string>
     <string name="dl_limit_title">Auto downloads can use up to</string>
+    <string name="playback_error_network">Couldn’t reach this episode’s audio. Check your connection and try again.</string>
+    <string name="playback_error_missing">The show’s host didn’t send this episode’s audio. It may have moved or been taken down.</string>
+    <string name="playback_error_insecure">This episode’s audio is only offered over an insecure connection, which your phone blocks.</string>
+    <string name="playback_error_other">This episode couldn’t be played.</string>
 </resources>

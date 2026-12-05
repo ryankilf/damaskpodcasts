@@ -24,7 +24,7 @@ data class NowPlaying(
     val durationMs: Long?,
     val speed: Float,
     /** Plain English, when the episode couldn't play. */
-    val error: String? = null,
+    val error: PlaybackFailure? = null,
     /** It has a video version this device can show. */
     val canWatch: Boolean = false,
     /** Showing its video rather than playing its audio. */

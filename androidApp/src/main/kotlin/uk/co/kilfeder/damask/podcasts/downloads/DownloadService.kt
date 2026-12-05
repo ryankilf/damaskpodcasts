@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.downloads
 
+import uk.co.kilfeder.damask.podcasts.ui.platform.PlatformText
+import uk.co.kilfeder.damask.podcasts.ui.platform.textNow
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
@@ -46,7 +48,7 @@ class DownloadService : Service() {
 
         private fun notification(context: Context): Notification {
             val manager = context.getSystemService(NotificationManager::class.java)
-            val name = context.getString(R.string.downloads_channel)
+            val name = PlatformText.DOWNLOADS.textNow()
             manager.createNotificationChannel(NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_LOW))
             val open = PendingIntent.getActivity(
                 context,

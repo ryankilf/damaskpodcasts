@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.car
 
+import uk.co.kilfeder.damask.podcasts.ui.platform.PlatformText
+import uk.co.kilfeder.damask.podcasts.ui.platform.textNow
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
@@ -42,8 +44,8 @@ internal fun carRoot(): MediaItem = MediaItem.Builder()
 @OptIn(UnstableApi::class)
 internal fun CarItem.toMediaItem(context: Context, artSize: Int): MediaItem {
     val metadata = MediaMetadata.Builder()
-        .setTitle(tab?.let { context.getString(it.label) } ?: title)
-        .setSubtitle(subtitle.words(context))
+        .setTitle(tab?.label?.textNow() ?: title)
+        .setSubtitle(subtitle.words())
         .setIsBrowsable(browsable)
         .setIsPlayable(!browsable)
         .setMediaType(mediaType())
@@ -72,21 +74,23 @@ private fun progressExtras(progress: Float) = Bundle().apply {
     putDouble(MediaConstants.EXTRAS_KEY_COMPLETION_PERCENTAGE, progress.toDouble())
 }
 
-private fun CarSubtitle.words(context: Context): String? = when (this) {
+/** The phone's row wording: the same strings, so the car can't drift from it. */
+private fun CarSubtitle.words(): String? = when (this) {
     CarSubtitle.None -> null
-    is CarSubtitle.GenreAndShow -> genre?.let { context.getString(R.string.car_meta, it, show) } ?: show
-    is CarSubtitle.ShowAndLength -> length?.let { context.getString(R.string.car_meta, show, it) } ?: show
-    is CarSubtitle.LastPlayed -> summary?.let { context.getString(R.string.car_last_played, it) }
-        ?: context.getString(R.string.car_not_played)
-    is CarSubtitle.DateAndLength -> length?.let { context.getString(R.string.car_meta, date, it) } ?: date
+    is CarSubtitle.GenreAndShow -> genre?.let { PlatformText.META.textNow(it, show) } ?: show
+    is CarSubtitle.ShowAndLength -> length?.let { PlatformText.META.textNow(show, it) } ?: show
+    is CarSubtitle.LastPlayed ->
+        summary?.let { PlatformText.LAST_PLAYED.textNow(it) } ?: PlatformText.NOT_PLAYED.textNow()
+    is CarSubtitle.DateAndLength -> length?.let { PlatformText.META.textNow(date, it) } ?: date
 }
 
-private val CarTab.label: Int
+/** The car's tabs are the phone's: the same names. */
+private val CarTab.label: PlatformText
     get() = when (this) {
-        CarTab.UP_NEXT -> R.string.car_tab_up_next
-        CarTab.IN_PROGRESS -> R.string.car_tab_in_progress
-        CarTab.GENRES -> R.string.car_tab_genres
-        CarTab.SHOWS -> R.string.car_tab_shows
+        CarTab.UP_NEXT -> PlatformText.UP_NEXT
+        CarTab.IN_PROGRESS -> PlatformText.IN_PROGRESS
+        CarTab.GENRES -> PlatformText.GENRES
+        CarTab.SHOWS -> PlatformText.SHOWS
     }
 
 /** The tab icons, matching the phone's tabs where one exists (design: Tab icons). */

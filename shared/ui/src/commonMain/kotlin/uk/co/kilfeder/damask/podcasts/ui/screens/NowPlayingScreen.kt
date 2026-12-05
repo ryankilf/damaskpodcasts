@@ -1,5 +1,10 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackFailure
+import uk.co.kilfeder.damask.podcasts.ui.resources.playback_error_insecure
+import uk.co.kilfeder.damask.podcasts.ui.resources.playback_error_missing
+import uk.co.kilfeder.damask.podcasts.ui.resources.playback_error_network
+import uk.co.kilfeder.damask.podcasts.ui.resources.playback_error_other
 import uk.co.kilfeder.damask.podcasts.ui.components.downloadMeta
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadButton
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -186,7 +191,7 @@ private fun Player(
             TransportRow(state, controls, Modifier.padding(top = Spacing.Space3))
             state.error?.let {
                 Text(
-                    text = it,
+                    text = stringResource(it.message),
                     style = DamaskTextStyles.BodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = Spacing.Space2),
@@ -319,3 +324,12 @@ private fun NotesPeek(preview: String?, onOpen: () -> Unit, modifier: Modifier =
         )
     }
 }
+
+/** Why it couldn't play, in words: the same on every platform. */
+private val PlaybackFailure.message
+    get() = when (this) {
+        PlaybackFailure.NETWORK -> Res.string.playback_error_network
+        PlaybackFailure.MISSING -> Res.string.playback_error_missing
+        PlaybackFailure.INSECURE -> Res.string.playback_error_insecure
+        PlaybackFailure.OTHER -> Res.string.playback_error_other
+    }
