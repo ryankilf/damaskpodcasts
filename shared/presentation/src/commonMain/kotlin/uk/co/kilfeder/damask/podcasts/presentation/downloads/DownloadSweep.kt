@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadRules
+import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
@@ -52,10 +53,14 @@ internal class DownloadSweep(
     }
 
     suspend fun sweep() = mutex.withLock {
+        requeueBroken()
+        // Records before the library: a record's episode is stored before the record is, so the
+        // library read after has it. The other way round, one asked for in between would look
+        // like an episode that's gone, and be deleted.
+        val all = graph.onDb { graph.downloadRepository.all() }
         val rotation = graph.freshRotation()
         val library = rotation.library
         val policy = downloads.settings.value.policy
-        val all = graph.onDb { graph.downloadRepository.all() }
         val expired = DownloadRules.toDelete(all, library, graph.rules, policy, graph.wallClockMs()).toSet()
         val left = all.filter { it.key !in expired }.associateBy { it.key }
         val plan = DownloadRules.autoPlan(rotation.upNext().take(UP_NEXT_LOOKAHEAD).toList(), left, library, policy)
@@ -66,6 +71,23 @@ internal class DownloadSweep(
             }
         }
         clearStrays()
+    }
+
+    /**
+     * Downloads that say they're done but whose file is gone or empty (deleted from outside, or
+     * saved empty by an older build) go back in the queue, as they were asked for.
+     */
+    private suspend fun requeueBroken() {
+        val broken = graph.onDb { graph.downloadRepository.all() }.filter { record ->
+            record.state == DownloadState.DONE && (record.path?.let(downloads.files::sizeOf) ?: 0L) == 0L
+        }
+        broken.forEach { record -> record.path?.let(downloads.files::delete) }
+        graph.onDb {
+            broken.forEach { record ->
+                graph.downloadRepository.markFailed(record.key)
+                graph.downloadRepository.request(record.key, record.origin, record.mobileOk, record.requestedAtMs)
+            }
+        }
     }
 
     /** Files nothing points to: left by a crash, a killed download or a deleted row. */

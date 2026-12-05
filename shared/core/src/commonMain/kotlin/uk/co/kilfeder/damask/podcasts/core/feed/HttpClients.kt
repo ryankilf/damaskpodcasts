@@ -2,6 +2,7 @@ package uk.co.kilfeder.damask.podcasts.core.feed
 
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
+import io.ktor.client.plugins.HttpRedirect
 import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
@@ -55,7 +56,7 @@ object HttpClients {
 
     val feeds: HttpClient by lazy { base.config { followRedirects = false }.upgradeHttpToHttps() }
 
-    val images: HttpClient by lazy { base.config { followRedirects = true }.upgradeHttpToHttps() }
+    val images: HttpClient by lazy { base.config { followUpgradedRedirects() }.upgradeHttpToHttps() }
 
     val directory: HttpClient by lazy { base.config { followRedirects = true } }
 
@@ -65,7 +66,7 @@ object HttpClients {
      */
     val audio: HttpClient by lazy {
         base.config {
-            followRedirects = true
+            followUpgradedRedirects()
             install(HttpTimeout) {
                 requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
                 socketTimeoutMillis = TIMEOUT_MS
@@ -73,6 +74,17 @@ object HttpClients {
             }
         }.upgradeHttpToHttps()
     }
+}
+
+/**
+ * Follow redirects, including from https to http. [upgradeHttpToHttps] sends an `http://` URL as
+ * `https://`, and hosts that redirect to `http://` (podcast trackers often do) would otherwise be
+ * refused as a downgrade, handing back the empty redirect as if it were the answer. The upgrade
+ * then tries each `http://` hop over https first anyway.
+ */
+internal fun HttpClientConfig<*>.followUpgradedRedirects() {
+    followRedirects = true
+    install(HttpRedirect) { allowHttpsDowngrade = true }
 }
 
 /**

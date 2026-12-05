@@ -100,6 +100,18 @@ class DownloadsTest {
     }
 
     @Test
+    fun aDownloadWhoseFileIsEmptyIsFetchedAgain() = runBlocking {
+        seed()
+        graph.downloads.request(listOf(key), mobileOk = false)
+        awaitThat("done") { graph.downloadRepository.all().singleOrNull()?.state == DownloadState.DONE }
+        val path = graph.downloadRepository.all().single().path!!
+        File(path).writeBytes(ByteArray(0))
+        graph.sweepDownloads()
+        awaitThat("fetched again") { File(path).length() == audio.size.toLong() }
+        assertEquals(DownloadOrigin.CHOSEN, graph.downloadRepository.all().single().origin)
+    }
+
+    @Test
     fun onMobileDataItWaitsForWifi() = runBlocking {
         seed()
         platform.network.value = NetworkStatus(NetworkType.MOBILE)

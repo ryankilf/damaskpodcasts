@@ -7,6 +7,7 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentLength
+import io.ktor.http.isSuccess
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readAvailable
 import okio.FileSystem
@@ -45,8 +46,8 @@ class AudioTransfer(
             when {
                 // Asked for past the end: it's all here already.
                 status == HttpStatusCode.RequestedRangeNotSatisfiable && existing > 0 -> existing
-                status.value >= HttpStatusCode.BadRequest.value ->
-                    throw TransferFailed(status.value, "The server said ${status.value}")
+                // Anything but 2xx isn't the audio: an error, or a redirect left unfollowed.
+                !status.isSuccess() -> throw TransferFailed(status.value, "The server said ${status.value}")
                 else -> {
                     val resuming = status == HttpStatusCode.PartialContent
                     val start = if (resuming) existing else 0L
@@ -80,6 +81,7 @@ class AudioTransfer(
             }
         }
         if (total != null && done < total) throw TransferFailed(null, "The connection closed early")
+        if (done == 0L) throw TransferFailed(null, "The server sent nothing")
         return done
     }
 }

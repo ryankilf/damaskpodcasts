@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -32,7 +34,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelectionUi
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.NextUnit
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.PickBy
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_fewer
@@ -43,9 +45,14 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.dl_select_close
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_select_confirm
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_select_summary
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_select_title
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_unit_episodes
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_unit_hours
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_by_episodes
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_by_hand
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_by_hand_hint
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_by_hours
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_next_episodes
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_next_hours
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
+import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 
 /** "Download episodes…" beside a list's heading: starts choosing episodes to download. */
@@ -59,7 +66,8 @@ internal fun DownloadEpisodesButton(onClick: () -> Unit, modifier: Modifier = Mo
 /**
  * A list, with the offline or storage-full banner over it ([banner]); in Download episodes
  * (spec › Storage › Downloading), one sheet docked under it: the title and close,
- * "Next [− n +] episodes | hours", then how much that is against what's free, and the button.
+ * "Episodes | Hours | I'll choose", then "Next [− n +] episodes" (or how to pick by hand),
+ * then how much that is against what's free, and the button.
  * It isn't modal: the list above stays tappable. Back leaves it. With [selecting] null, just the list.
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -106,7 +114,17 @@ private fun SelectionSheet(selecting: DownloadSelectionUi, actions: DownloadSele
                 Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.dl_select_close))
             }
         }
-        NextChooser(selecting, actions, Modifier.padding(end = Spacing.Space2))
+        PickByChooser(selecting, actions, Modifier.padding(end = Spacing.Space2))
+        if (selecting.by == PickBy.HAND) {
+            Text(
+                text = stringResource(Res.string.dl_by_hand_hint),
+                style = DamaskTextStyles.Body,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.heightIn(min = Sizes.MinTouchTarget).wrapContentHeight(),
+            )
+        } else {
+            NextStepper(selecting, actions)
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.Space3),
@@ -125,37 +143,40 @@ private fun SelectionSheet(selecting: DownloadSelectionUi, actions: DownloadSele
     }
 }
 
-/** "Next [− n +] episodes | hours". */
+/** "Episodes | Hours | I'll choose". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NextChooser(selecting: DownloadSelectionUi, actions: DownloadSelecting, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Space1),
-        modifier = modifier,
-    ) {
+private fun PickByChooser(selecting: DownloadSelectionUi, actions: DownloadSelecting, modifier: Modifier = Modifier) {
+    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
+        PickBy.entries.forEachIndexed { i, by ->
+            SegmentedButton(
+                selected = by == selecting.by,
+                onClick = { actions.onPickChange(selecting.next, by) },
+                shape = SegmentedButtonDefaults.itemShape(i, PickBy.entries.size),
+                icon = {},
+            ) {
+                Text(stringResource(by.label), maxLines = 1)
+            }
+        }
+    }
+}
+
+/** "Next [− n +] episodes" (or hours): ticks the first n as it changes. */
+@Composable
+private fun NextStepper(selecting: DownloadSelectionUi, actions: DownloadSelecting) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Space1)) {
         Text(stringResource(Res.string.dl_next), style = DamaskTextStyles.Body)
         IconButton(
-            onClick = { actions.onNextChange(selecting.next - 1, selecting.unit) },
+            onClick = { actions.onPickChange(selecting.next - 1, selecting.by) },
             enabled = selecting.next > 1,
         ) { Icon(Icons.Rounded.Remove, contentDescription = stringResource(Res.string.dl_fewer)) }
         Text(selecting.next.toString(), style = DamaskTextStyles.Title)
         IconButton(
-            onClick = { actions.onNextChange(selecting.next + 1, selecting.unit) },
+            onClick = { actions.onPickChange(selecting.next + 1, selecting.by) },
             enabled = selecting.next < selecting.max,
         ) { Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.dl_more)) }
-        SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
-            NextUnit.entries.forEachIndexed { i, unit ->
-                SegmentedButton(
-                    selected = unit == selecting.unit,
-                    onClick = { actions.onNextChange(selecting.next, unit) },
-                    shape = SegmentedButtonDefaults.itemShape(i, NextUnit.entries.size),
-                    icon = {},
-                ) {
-                    Text(stringResource(unit.label))
-                }
-            }
-        }
+        val unit = if (selecting.by == PickBy.HOURS) Res.plurals.dl_next_hours else Res.plurals.dl_next_episodes
+        Text(pluralStringResource(unit, selecting.next), style = DamaskTextStyles.Body)
     }
 }
 
@@ -175,10 +196,11 @@ internal fun DownloadSelecting.headingButton(offers: Boolean, selecting: Boolean
         null
     }
 
-private val NextUnit.label
+private val PickBy.label
     get() = when (this) {
-        NextUnit.EPISODES -> Res.string.dl_unit_episodes
-        NextUnit.HOURS -> Res.string.dl_unit_hours
+        PickBy.EPISODES -> Res.string.dl_by_episodes
+        PickBy.HOURS -> Res.string.dl_by_hours
+        PickBy.HAND -> Res.string.dl_by_hand
     }
 
 /** A list's Download episodes intents on their own, to hand down (the ViewModel stays with the screen). */

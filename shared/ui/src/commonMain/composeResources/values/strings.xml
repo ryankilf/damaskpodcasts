@@ -299,8 +299,18 @@
     <string name="dl_select_title">Download episodes</string>
     <string name="dl_select_close">Stop choosing episodes</string>
     <string name="dl_next">Next</string>
-    <string name="dl_unit_episodes">episodes</string>
-    <string name="dl_unit_hours">hours</string>
+    <string name="dl_by_episodes">Episodes</string>
+    <string name="dl_by_hours">Hours</string>
+    <string name="dl_by_hand">I’ll choose</string>
+    <plurals name="dl_next_episodes">
+        <item quantity="one">episode</item>
+        <item quantity="other">episodes</item>
+    </plurals>
+    <plurals name="dl_next_hours">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
+    <string name="dl_by_hand_hint">Tap episodes to tick or untick them.</string>
     <string name="dl_fewer">Fewer</string>
     <string name="dl_more">More</string>
     <string name="dl_select_summary">%1$d to download · ≈ %2$s of %3$s free</string>

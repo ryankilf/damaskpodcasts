@@ -13,19 +13,22 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toKey
 import uk.co.kilfeder.damask.podcasts.presentation.format.Sizes
 
-/** "Next n episodes" or "Next n hours". */
-enum class NextUnit { EPISODES, HOURS }
+/**
+ * How Download episodes ticks rows: the first n episodes, the first n hours' worth, or by hand
+ * (tapping rows). Tapping a row while counting switches to [HAND], keeping what's ticked.
+ */
+enum class PickBy { EPISODES, HOURS, HAND }
 
 /** A row in Download episodes: a checkbox, or the greyed mark of one already downloaded. */
 enum class RowSelection { UNTICKED, TICKED, DOWNLOADED, UNAVAILABLE }
 
 /**
- * Download episodes (spec › Storage › Downloading): the bar at the top and the button at the
- * bottom. [count] episodes to download, about [size], against [free] on the phone.
+ * Download episodes (spec › Storage › Downloading): its sheet. [count] episodes to download,
+ * about [size], against [free] on the phone.
  */
 data class DownloadSelectionUi(
     val next: Int,
-    val unit: NextUnit,
+    val by: PickBy,
     /** The stepper's ceiling: what's loaded in the list (episodes, or whole hours). */
     val max: Int,
     val count: Int,
@@ -41,11 +44,11 @@ interface DownloadSelecting {
     /** The close button, or back. */
     fun onStopSelecting()
 
-    /** Tapping a row while selecting ticks or unticks it. */
+    /** Tapping a row while selecting ticks or unticks it, and switches to picking by hand. */
     fun onToggleSelected(id: EpisodeId)
 
-    /** "Next [− n +] episodes | hours". */
-    fun onNextChange(next: Int, unit: NextUnit)
+    /** "Episodes | Hours | I'll choose", and "Next [− n +]". Counting re-ticks; by hand keeps the ticks. */
+    fun onPickChange(next: Int, by: PickBy)
 
     /** "Download 4 episodes". */
     fun onDownloadSelected()
@@ -60,13 +63,13 @@ internal class DownloadSelection(private val requests: DownloadRequests) : Downl
     /** The list's rows as it last showed them, in order. */
     var loaded: List<Episode> = emptyList()
 
-    private data class State(val ticked: Set<EpisodeKey>, val next: Int, val unit: NextUnit, val fresh: Boolean)
+    private data class State(val ticked: Set<EpisodeKey>, val next: Int, val by: PickBy, val fresh: Boolean)
 
     private val state = MutableStateFlow<State?>(null)
     val active: StateFlow<*> = state.asStateFlow()
 
     override fun onStartSelecting() {
-        state.value = State(emptySet(), DEFAULT_NEXT, NextUnit.EPISODES, fresh = true)
+        state.value = State(emptySet(), DEFAULT_NEXT, PickBy.EPISODES, fresh = true)
     }
 
     override fun onStopSelecting() {
@@ -75,12 +78,12 @@ internal class DownloadSelection(private val requests: DownloadRequests) : Downl
 
     override fun onToggleSelected(id: EpisodeId) = state.update { s ->
         val key = id.toKey()
-        s?.copy(ticked = if (key in s.ticked) s.ticked - key else s.ticked + key, fresh = false)
+        s?.copy(ticked = if (key in s.ticked) s.ticked - key else s.ticked + key, by = PickBy.HAND, fresh = false)
     }
 
-    /** The stepper or the unit: ticks the first [next] episodes (or hours) again. */
-    override fun onNextChange(next: Int, unit: NextUnit) =
-        state.update { it?.copy(next = next.coerceAtLeast(1), unit = unit, fresh = true) }
+    /** Counting ticks the first [next] episodes (or hours) again; [PickBy.HAND] leaves the ticks be. */
+    override fun onPickChange(next: Int, by: PickBy) =
+        state.update { it?.copy(next = next.coerceAtLeast(1), by = by, fresh = by != PickBy.HAND) }
 
     /**
      * The bar's state for [loaded] (the list's rows, in order), applying a fresh "Next n" first.
@@ -90,19 +93,19 @@ internal class DownloadSelection(private val requests: DownloadRequests) : Downl
         this.loaded = loaded
         val s = state.value ?: return null
         val selectable = loaded.filter { canTick(it, downloads) }
-        val max = when (s.unit) {
-            NextUnit.EPISODES -> loaded.size
-            NextUnit.HOURS -> (loaded.sumOf { it.durationMs ?: 0 } / HOUR_MS).toInt().coerceAtLeast(1)
+        val max = when (s.by) {
+            PickBy.EPISODES, PickBy.HAND -> loaded.size
+            PickBy.HOURS -> (loaded.sumOf { it.durationMs ?: 0 } / HOUR_MS).toInt().coerceAtLeast(1)
         }
         val ticked = if (s.fresh) {
-            firstOf(loaded, s.next.coerceAtMost(max), s.unit).filter { it in selectable }
+            firstOf(loaded, s.next.coerceAtMost(max), s.by).filter { it in selectable }
         } else {
             selectable.filter { it.key in s.ticked }
         }
         if (s.fresh) state.value = s.copy(ticked = ticked.map { it.key }.toSet(), fresh = false)
         return DownloadSelectionUi(
             next = s.next.coerceAtMost(max),
-            unit = s.unit,
+            by = s.by,
             max = max,
             count = ticked.size,
             size = Sizes.bytes(ticked.sumOf(DownloadRules::estimateBytes)),
@@ -133,9 +136,9 @@ internal class DownloadSelection(private val requests: DownloadRequests) : Downl
     private fun canTick(episode: Episode, downloads: DownloadsView) =
         downloads.status(episode).kind in TICKABLE
 
-    private fun firstOf(loaded: List<Episode>, next: Int, unit: NextUnit): List<Episode> = when (unit) {
-        NextUnit.EPISODES -> loaded.take(next)
-        NextUnit.HOURS -> {
+    private fun firstOf(loaded: List<Episode>, next: Int, by: PickBy): List<Episode> = when (by) {
+        PickBy.EPISODES, PickBy.HAND -> loaded.take(next)
+        PickBy.HOURS -> {
             var total = 0L
             loaded.takeWhile {
                 total += it.durationMs ?: 0

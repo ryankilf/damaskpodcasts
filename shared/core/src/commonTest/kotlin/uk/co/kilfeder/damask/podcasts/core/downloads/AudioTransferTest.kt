@@ -79,6 +79,23 @@ class AudioTransferTest {
     }
 
     @Test
+    fun aRedirectLeftUnfollowedFails() = runTest {
+        val failure = assertFailsWith<TransferFailed> {
+            AudioTransfer(client { HttpStatusCode.Found to ByteArray(0) })
+                .fetch("https://x/e.mp3", (dir / "e.part").toString()) { _, _ -> }
+        }
+        assertEquals(302, failure.status)
+    }
+
+    @Test
+    fun nothingSentFails() = runTest {
+        assertFailsWith<TransferFailed> {
+            AudioTransfer(client { HttpStatusCode.OK to ByteArray(0) })
+                .fetch("https://x/f.mp3", (dir / "f.part").toString()) { _, _ -> }
+        }
+    }
+
+    @Test
     fun filesAreNamedByEpisodeAndStraysFound() {
         val files = DownloadFiles(dir.toString())
         val key = EpisodeKey(ShowId("show-1"), "https://host/ep?id=7")
