@@ -8,6 +8,8 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import uk.co.kilfeder.damask.podcasts.ui.resources.settings_autoplay
 import androidx.compose.runtime.Composable
@@ -43,11 +45,16 @@ internal fun ManageGenresButton(onClick: () -> Unit, modifier: Modifier = Modifi
 
 /**
  * Autoplay on or off, in Now Playing's heading: the device setting Settings › Listening also
- * switches, with the same icon. Highlighted when on.
+ * switches, with the same icon. On, it sits on a filled circle, the colour a selected tab's
+ * pill uses; off, it's a plain icon.
  */
 @Composable
 internal fun AutoplayButton(on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    IconToggleButton(checked = on, onCheckedChange = onChange, modifier = modifier) {
+    val colours = IconButtonDefaults.iconToggleButtonColors(
+        checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+        checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    )
+    IconToggleButton(checked = on, onCheckedChange = onChange, colors = colours, modifier = modifier) {
         Icon(Icons.AutoMirrored.Rounded.PlaylistPlay, contentDescription = stringResource(Res.string.settings_autoplay))
     }
 }
