@@ -41,11 +41,10 @@ behaviour is in [spec › Screens](../../spec.md#screens) (Home: In Progress) an
   ([`HALF_YEAR_DAYS`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Time.kt)).
   It's measured from the position's last write; serial shows never expire.
 - An expired episode drops out of In Progress at the next snapshot. Being unplayed and no longer
-  in progress, it's an ordinary candidate again in its genre's queue and Up Next, and its row
-  shows no progress.
-- It also loses its protection from pruning
-  ([`Retention.episodesToPrune`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt)),
-  and an automatic download of it is deleted at the next sweep
+  in progress, it's an ordinary candidate again in its genre's queue and Up Next (if it's within
+  its show's [`Show.queueReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt)),
+  and its row shows no progress.
+- An automatic download of it is deleted at the next sweep
   ([`ListeningRules.hasExpiredInProgress`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/rules/ListeningRules.kt),
   used by [`DownloadRules.toDelete`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt)).
 - Playing it again writes a new position, which brings it straight back.

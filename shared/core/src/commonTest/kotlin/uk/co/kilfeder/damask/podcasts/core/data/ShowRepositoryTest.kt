@@ -21,7 +21,7 @@ class ShowRepositoryTest {
 
     init {
         listOf("a", "b").forEach { db.categoryQueries.upsert(it, it, is_system = 0, deleted = 0, hlc = 1) }
-        db.showQueries.upsert("s", "https://s.example.com/feed", "s.example.com/feed", "a", null, null, 10, 1, hlc = 1)
+        db.showQueries.upsert("s", "https://s.example.com/feed", "s.example.com/feed", "a", null, 1, hlc = 1)
     }
 
     @AfterTest
@@ -60,21 +60,19 @@ class ShowRepositoryTest {
     }
 
     @Test
-    fun oldestFirstDownloadsTheFeedInFullNextTime() {
+    fun changingAnOrderNeedsNoFullDownload() {
+        // Every episode is already kept, so the feed's cache headers stay.
         db.feedFetchStateQueries.recordSuccess("s", "etag-1", "Mon", 1)
-        settings.setEpisodeOrder(id, EpisodeOrder.NEWEST_FIRST)
-        assertEquals("etag-1", db.feedFetchStateQueries.selectByShow("s").executeAsOne().etag)
         settings.setEpisodeOrder(id, EpisodeOrder.OLDEST_FIRST)
-        assertEquals(null, db.feedFetchStateQueries.selectByShow("s").executeAsOne().etag)
+        assertEquals(EpisodeOrder.OLDEST_FIRST, show().episodeOrder)
+        assertEquals("etag-1", db.feedFetchStateQueries.selectByShow("s").executeAsOne().etag)
     }
 
     @Test
-    fun aGenreSetToOldestFirstDownloadsItsShowsInFull() {
-        db.feedFetchStateQueries.recordSuccess("s", "etag-1", "Mon", 1)
+    fun aGenresOrderIsStored() {
         val genres = GenreRepository(db, clock)
         genres.setOrder(CategoryId("a"), GenreOrder.OLDEST_FIRST)
         assertEquals(GenreOrder.OLDEST_FIRST, LibraryRepository(db).load().category(CategoryId("a"))?.order)
-        assertEquals(null, db.feedFetchStateQueries.selectByShow("s").executeAsOne().etag)
         genres.setOrder(CategoryId("a"), GenreOrder.VARIETY)
         assertEquals(GenreOrder.VARIETY, LibraryRepository(db).load().category(CategoryId("a"))?.order)
     }

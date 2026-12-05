@@ -25,5 +25,5 @@ fun tempDatabaseFile(name: String): File = File.createTempFile("damask-$name", "
 fun DamaskDatabase.seedShow(show: String, category: String) {
     categoryQueries.upsert(category, category, is_system = 0, deleted = 0, hlc = 1)
     val url = "https://$show.example/feed"
-    showQueries.upsert(show, url, url, category, null, null, 10, 1, 1)
+    showQueries.upsert(show, url, url, category, null, 1, 1)
 }

@@ -2,13 +2,12 @@ package uk.co.kilfeder.damask.podcasts.presentation.genres
 
 import uk.co.kilfeder.damask.podcasts.presentation.app.QueueIntents
 import uk.co.kilfeder.damask.podcasts.presentation.app.QueuePaging
-import uk.co.kilfeder.damask.podcasts.presentation.app.setGenreOrder
+import uk.co.kilfeder.damask.podcasts.presentation.app.write
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
-import kotlinx.coroutines.flow.first
 import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toGenreOrder
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toListOrder
@@ -22,7 +21,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
@@ -91,13 +89,11 @@ class GenreQueueViewModel internal constructor(
 
     /** The order chip: the queue's order, which is also what autoplay plays next in this genre. */
     fun onOrderChange(order: ListOrder) {
-        viewModelScope.launch { graph.setGenreOrder(id, order.toGenreOrder(), currentShows()) }
+        graph.write(viewModelScope) { graph.genres.setOrder(id, order.toGenreOrder()) }
     }
 
     /** "Find more comedy" on an empty genre: Discover opens searching for the genre's name. */
     fun onFindMore() {
         graph.discoverSeed.value = uiState.value.genre.name
     }
-
-    private suspend fun currentShows() = graph.rotation.first().library.showsIn(id).map { it.id }
 }

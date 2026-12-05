@@ -1,10 +1,10 @@
 # Show settings
 
 What you can change about one show from its page besides its genre: the order its episodes are
-listed and played in, and copying its feed URL. How many episodes a show keeps follows from its
-order; it has no setting of its own on screen. The behaviour is in
+listed and played in, and copying its feed URL. Every show keeps every episode; how far back the
+queues reach into it follows from its order. The behaviour is in
 [spec › Screens](../../spec.md#screens) (Show) and
-[spec › Core concepts](../../spec.md#core-concepts) (Retention and show type). For the genre chip
+[spec › Core concepts](../../spec.md#core-concepts) (Every episode is kept, and show type). For the genre chip
 see [genres](genres.md); for Unsubscribe see [unsubscribe and undo](unsubscribe-and-undo.md).
 
 ## The show's order
@@ -18,15 +18,9 @@ see [genres](genres.md); for Unsubscribe see [unsubscribe and undo](unsubscribe-
   which maps the UI's [`ListOrder`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/episodes/ListOrder.kt)
   to core's with
   [`toEpisodeOrder`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/episodes/ListOrder.kt)
-  and calls
-  [`AppGraph.setShowOrder`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/Orders.kt).
+  and writes it on the database thread.
 - [`ShowRepository.setEpisodeOrder`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/ShowRepository.kt)
-  stores it as a synced write. Oldest first also forgets the feed's cache headers
-  ([`forgetValidators`](../../../shared/core/src/commonMain/sqldelight/uk/co/kilfeder/damask/podcasts/core/db/FeedFetchState.sq)),
-  so the next fetch is in full.
-- For oldest first, `refetchIfOldestFirst` then refreshes the show straight away
-  ([`AppGraph.refreshShows`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt)),
-  to bring the older episodes back; see [refresh feeds](refresh-feeds.md).
+  stores it as a synced write. Nothing is fetched: every episode is already stored.
 - The order the show uses is
   [`Show.episodeOrder`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt):
   your choice, else oldest first for serials and newest first otherwise. The page lists
@@ -35,15 +29,16 @@ see [genres](genres.md); for Unsubscribe see [unsubscribe and undo](unsubscribe-
   [`nextUpIn`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/rotation/Orderings.kt)
   of it, and the same order picks the show's candidate in its genre's queue and Up Next.
 
-## How many episodes a show keeps
+## How far back the queues reach
 
-- [`Show.keepMode`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt)
-  decides: serials, and shows listed oldest first by the show or by its genre, keep every episode;
-  others keep the newest `keepCount`
-  ([`Show.DEFAULT_KEEP_COUNT`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt)).
-  A stored `keep_mode` override would win, but nothing in the app writes one yet.
-- It's applied when the feed is next stored, by
-  [`Retention.episodesToPrune`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt).
+- The page lists every episode. The queues take the show's candidates from as far back as
+  [`Show.queueReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt)
+  allows: serials, and shows listed oldest first by the show or by its genre, reach every episode;
+  others reach their newest
+  [`Show.QUEUE_REACH`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt),
+  played or not. It's applied as
+  [`Rotation`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/rotation/Rotation.kt)
+  picks each show's candidates.
 
 ## Copy feed URL
 
@@ -57,5 +52,5 @@ see [genres](genres.md); for Unsubscribe see [unsubscribe and undo](unsubscribe-
 
 - A show's default order: [`Show.episodeOrder`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).
 - Order to comparator: [`EpisodeOrder.comparator`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).
-- What is kept: [`Show.keepMode`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt) and [`Retention`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt).
-- Writing the order and refetching: [`AppGraph.setShowOrder`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/Orders.kt).
+- How far back the queues reach: [`Show.queueReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).
+- Writing the order: [`ShowRepository.setEpisodeOrder`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/ShowRepository.kt).

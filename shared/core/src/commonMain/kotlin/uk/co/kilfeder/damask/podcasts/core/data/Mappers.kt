@@ -18,8 +18,6 @@ internal fun ShowRow.toModel(type: ShowType) = Show(
     categoryId = CategoryId(category_id),
     type = type,
     episodeOrderOverride = Columns.episodeOrder(episode_order),
-    keepModeOverride = Columns.keepMode(keep_mode),
-    keepCount = keep_count.toInt(),
     subscribed = Columns.bool(subscribed),
     feedUrl = feed_url,
 )

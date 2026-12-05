@@ -13,7 +13,6 @@ The rules from the spec's *Core concepts*, *Episode lifecycle*, *Finishing and a
 | `rotation/Rotation` | Every list: Categories, category queue, Up Next, In Progress, Played, a show's own order |
 | `playback/Autoplay` | What plays after an episode finishes |
 | `playback/ResumePosition` | The 30 s rewind for mismatched ad-inserted copies |
-| `retention/Retention` | Which feed-cache episodes to prune |
 
 ## Read-time ordering
 
@@ -58,6 +57,6 @@ A show's category falls back to Uncategorised when its category is missing or to
 
 The global switch and "stop after this episode" both return `null`.
 
-## Retention
+## Queue reach
 
-Applied after every feed fetch. Episodic shows keep the newest `keepCount` (default 10) feed-cache episodes; serial shows keep all. In-progress (unexpired) and downloaded episodes are never pruned. Only the local `episode` table is pruned; `episode_meta` keeps Played intact.
+Every episode is kept; nothing is pruned. The queues (a genre's, and Up Next through them) take a show's candidates only from its newest `Show.QUEUE_REACH` episodes, played or not, unless `Show.queueReach` says the show reaches them all: serial, or listed oldest first by the show or its genre. A show's own order (its page, and autoplay from it) is every episode.

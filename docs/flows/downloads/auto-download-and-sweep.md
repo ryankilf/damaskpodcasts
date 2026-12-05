@@ -67,10 +67,8 @@ deletes files nothing points to. Behaviour:
 
 ## Elsewhere
 
-- Feed retention never prunes an episode you chose to download, but does prune ones auto download
-  fetched
-  ([`Retention`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt));
-  the next sweep then deletes the file, as its episode has gone.
+- Every episode is kept, so a download's episode never disappears from under it. A row whose
+  episode had already been pruned, before every episode was kept, is cleared by the sweep.
 - Unsubscribing removes a show's auto downloads the same way: the sweep that follows the library
   change sees the show is no longer subscribed.
 

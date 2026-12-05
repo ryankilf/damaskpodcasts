@@ -21,7 +21,7 @@ class DownloadRepository(private val db: DamaskDatabase) {
 
     fun markFailed(key: EpisodeKey) = db.downloadQueries.markFailed(key.showId.value, key.guid)
 
-    /** Keep: an auto download becomes one you chose, safe from retention and auto download. */
+    /** Keep: an auto download becomes one you chose, safe from auto download and auto delete. */
     fun keep(key: EpisodeKey) = db.downloadQueries.setOrigin(DownloadOrigin.CHOSEN.name, key.showId.value, key.guid)
 
     fun allowMobile(key: EpisodeKey, allowed: Boolean) =

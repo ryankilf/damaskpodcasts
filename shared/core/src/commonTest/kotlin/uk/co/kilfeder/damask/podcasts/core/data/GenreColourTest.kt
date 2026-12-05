@@ -21,7 +21,7 @@ class GenreColourTest {
     private fun genre(id: String, withShow: Boolean = true) {
         db.categoryQueries.upsert(id, id, is_system = 0, deleted = 0, hlc = 1)
         if (withShow) {
-            db.showQueries.upsert("s-$id", "https://$id.example/f", "$id.example/f", id, null, null, 10, 1, hlc = 1)
+            db.showQueries.upsert("s-$id", "https://$id.example/f", "$id.example/f", id, null, 1, hlc = 1)
         }
     }
 

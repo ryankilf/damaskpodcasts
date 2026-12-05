@@ -73,8 +73,6 @@ WHERE e.show_id = :show_id AND e.guid = :guid;
 selectNotes:
 SELECT notes_html FROM episode WHERE show_id = :show_id AND guid = :guid;
 
-deleteEpisode:
-DELETE FROM episode WHERE show_id = :show_id AND guid = :guid;
 
 selectShowFeeds:
 SELECT * FROM show_feed;

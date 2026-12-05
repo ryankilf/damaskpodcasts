@@ -101,7 +101,7 @@ class AppGraph internal constructor(
     internal val db: DamaskDatabase = driverFactory.createDatabase()
     private val clock = DeviceClock(db, wallClockMs)
     internal val listening = ListeningRepository(db, clock)
-    internal val feeds = FeedRepository(db, clock, rules)
+    internal val feeds = FeedRepository(db, clock)
     internal val shows = ShowRepository(db, clock)
     internal val genres = GenreRepository(db, clock)
     internal val preferences = UserPreferencesRepository(db)

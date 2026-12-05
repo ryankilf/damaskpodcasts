@@ -20,8 +20,6 @@ internal fun DamaskDatabase.writeShow(row: ShowRow, hlc: Hlc) = showQueries.upse
     feed_url_norm = row.feed_url_norm,
     category_id = row.category_id,
     episode_order = row.episode_order,
-    keep_mode = row.keep_mode,
-    keep_count = row.keep_count,
     subscribed = row.subscribed,
     hlc = hlc.value,
 )

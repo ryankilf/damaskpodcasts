@@ -2,7 +2,6 @@ package uk.co.kilfeder.damask.podcasts.core.data
 
 import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeOrder
-import uk.co.kilfeder.damask.podcasts.core.model.KeepMode
 import uk.co.kilfeder.damask.podcasts.core.model.PlayedBy
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.SavedAudio
@@ -29,7 +28,6 @@ internal object Columns {
 
     fun genreOrder(value: GenreOrder): String? = episodeOrder(value.byDate)
 
-    fun keepMode(raw: String?): KeepMode? = KeepMode.entries.firstOrNull { it.name == raw }
 
     fun playedBy(raw: String?): PlayedBy? = PlayedBy.entries.firstOrNull { it.name == raw }
 

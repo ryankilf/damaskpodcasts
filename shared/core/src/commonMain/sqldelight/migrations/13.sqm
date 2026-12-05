@@ -1,0 +1,23 @@
+-- Schema 13 -> 14: every episode is kept (decisions › Every episode is kept).
+-- The show's keep_mode and keep_count go: nothing prunes any more. SQLite before 3.35 (Android 12)
+-- can't drop a column, so the table is rebuilt. Foreign keys aren't enforced, so the tables that
+-- refer to show(id) are untouched.
+CREATE TABLE show_new (
+  id             TEXT NOT NULL PRIMARY KEY,
+  feed_url       TEXT NOT NULL,
+  feed_url_norm  TEXT NOT NULL,
+  category_id    TEXT NOT NULL REFERENCES category(id),
+  episode_order  TEXT,
+  subscribed     INTEGER NOT NULL DEFAULT 1,
+  hlc            INTEGER NOT NULL
+);
+INSERT INTO show_new (id, feed_url, feed_url_norm, category_id, episode_order, subscribed, hlc)
+SELECT id, feed_url, feed_url_norm, category_id, episode_order, subscribed, hlc FROM show;
+DROP INDEX show_category;
+DROP TABLE show;
+ALTER TABLE show_new RENAME TO show;
+CREATE INDEX show_category ON show (category_id);
+
+-- Forget every feed's cache headers, so the next refresh downloads each feed in full and brings
+-- back the older episodes retention had dropped.
+UPDATE feed_fetch_state SET etag = NULL, last_modified = NULL;

@@ -1,6 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.model
 
-/** From the feed's `itunes:type`. Drives the show's default order and retention. */
+/** From the feed's `itunes:type`. Drives the show's default order and how far back queues reach. */
 enum class ShowType {
     EPISODIC,
     SERIAL,
@@ -42,18 +42,12 @@ enum class GenreColour {
     }
 }
 
-enum class KeepMode { LATEST, ALL }
-
 data class Show(
     val id: ShowId,
     val categoryId: CategoryId,
     val type: ShowType = ShowType.EPISODIC,
     /** `episode_order`; null = automatic from [type]. */
     val episodeOrderOverride: EpisodeOrder? = null,
-    /** `keep_mode`; null = automatic from [type]. */
-    val keepModeOverride: KeepMode? = null,
-    /** Used when [keepMode] is [KeepMode.LATEST]. */
-    val keepCount: Int = DEFAULT_KEEP_COUNT,
     /** false = unsubscribed (tombstone). */
     val subscribed: Boolean = true,
     /** Display only, from the feed cache; empty until the feed has been fetched. */
@@ -72,24 +66,19 @@ data class Show(
             ?: if (type == ShowType.SERIAL) EpisodeOrder.OLDEST_FIRST else EpisodeOrder.NEWEST_FIRST
 
     /**
-     * Serial shows, and shows listed oldest first (by the show, or by its genre: [genreOrder]),
-     * keep every episode the feed has, since oldest first means nothing without the old ones;
-     * others keep the latest [keepCount]. A show's own keep setting wins. The one rule for both.
+     * How many of this show's newest episodes, played or not, the queues (Up Next, its genre's)
+     * reach back through (spec › Unplayed is not a backlog); null = all of them. Serial shows, and
+     * shows listed oldest first (by the show, or by its genre: [genreOrder]), reach every episode,
+     * since oldest first means nothing without the old ones. The show's page always lists them all.
      */
-    fun keepMode(genreOrder: GenreOrder = GenreOrder.VARIETY): KeepMode {
-        val keepAll = type == ShowType.SERIAL || listsOldestFirst(genreOrder)
-        return keepModeOverride ?: if (keepAll) KeepMode.ALL else KeepMode.LATEST
+    fun queueReach(genreOrder: GenreOrder): Int? {
+        val oldestFirst = episodeOrder == EpisodeOrder.OLDEST_FIRST || genreOrder == GenreOrder.OLDEST_FIRST
+        return if (type == ShowType.SERIAL || oldestFirst) null else QUEUE_REACH
     }
 
-    /**
-     * Listed oldest first, by the show or its genre: it needs every episode, so it also forgets
-     * the feed's cache headers to download it in full next time (see the repositories).
-     */
-    private fun listsOldestFirst(genreOrder: GenreOrder): Boolean =
-        episodeOrder == EpisodeOrder.OLDEST_FIRST || genreOrder == GenreOrder.OLDEST_FIRST
-
     companion object {
-        const val DEFAULT_KEEP_COUNT = 10
+        /** How far back an episodic, newest-first show reaches into its episodes in the queues. */
+        const val QUEUE_REACH = 10
     }
 }
 

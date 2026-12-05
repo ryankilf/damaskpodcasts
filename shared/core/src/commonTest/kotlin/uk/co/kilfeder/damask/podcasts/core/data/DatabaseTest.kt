@@ -44,8 +44,6 @@ class DatabaseTest {
             feed_url_norm = feedUrl,
             category_id = category,
             episode_order = null,
-            keep_mode = null,
-            keep_count = 10,
             subscribed = 1,
             hlc = hlc,
         )
@@ -185,7 +183,8 @@ class DatabaseTest {
         show("s", "uncategorised")
         feedEpisode("s", "old", publishedDaysAgo = 30)
         store.markPlayed(key("s", "old"), PlayedBy.FINISHED)
-        db.feedQueries.deleteEpisode("s", "old") // pruned by retention
+        // Nothing deletes episodes now, but libraries from before 5 Dec had old ones pruned.
+        driver.execute(null, "DELETE FROM episode WHERE show_id = 's' AND guid = 'old'", 0)
 
         val library = repository.load()
         val rotation = Rotation(library, ListeningRules(), now)

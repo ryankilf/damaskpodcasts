@@ -2,7 +2,7 @@
 
 Checking every subscribed show's feed for new episodes, and storing what changed. Feeds are read
 on the device; nothing of ours sits in between. The behaviour is in
-[spec › Core concepts](../../spec.md#core-concepts) (Retention and show type) and
+[spec › Core concepts](../../spec.md#core-concepts) (Every episode is kept, and show type) and
 [feeds › Refresh](../../feeds.md#refresh-feedrefresher).
 
 ## What starts a refresh
@@ -64,10 +64,7 @@ on the device; nothing of ours sits in between. The behaviour is in
 - [`FeedRepository.applyFeed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
   writes the channel, its categories and every episode in one transaction, through queries such as
   [`upsertEpisode`](../../../shared/core/src/commonMain/sqldelight/uk/co/kilfeder/damask/podcasts/core/db/Feed.sq),
-  then prunes and saves the new cache headers.
-- Pruning asks [`Retention.episodesToPrune`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt),
-  which keeps everything when [`Show.keepMode`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt)
-  says so, else the newest `keepCount`, plus anything pinned. Only the feed cache is pruned.
+  then saves the new cache headers. Nothing is pruned: an episode the feed drops stays.
 - The writes change what
   [`AppGraph.library`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt)
   watches, so every list reorders with no further work; the download sweep reacts to the same
@@ -80,4 +77,4 @@ on the device; nothing of ours sits in between. The behaviour is in
 - Timeouts, retries and the user agent: [`HttpClients`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpClients.kt).
 - Asking for an address securely: [`secureUrl`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpsUpgrade.kt).
 - Moves and what a fetch writes: [`FeedRefresher`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedRefresher.kt) and [`FeedRepository`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).
-- What is kept: [`Retention`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt) and [`Show.keepMode`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).
+- How far back the queues reach (everything is kept): [`Show.queueReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).

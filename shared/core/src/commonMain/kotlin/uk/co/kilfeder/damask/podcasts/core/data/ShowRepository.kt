@@ -24,8 +24,6 @@ class ShowRepository(private val db: DamaskDatabase, private val clock: DeviceCl
      */
     fun setEpisodeOrder(id: ShowId, order: EpisodeOrder?) = db.transaction {
         update(id) { it.copy(episode_order = Columns.episodeOrder(order)) }
-        // Oldest first keeps every episode: download the feed in full next time (see GenreRepository).
-        if (order == EpisodeOrder.OLDEST_FIRST) db.feedFetchStateQueries.forgetValidators(id.value)
     }
 
     /** Unsubscribing keeps the row (a tombstone), so Played keeps the show and undo is a write back. */

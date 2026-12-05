@@ -10,6 +10,7 @@ import uk.co.kilfeder.damask.podcasts.core.model.Show
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.core.model.episodeComparator
 import uk.co.kilfeder.damask.podcasts.core.model.laterOf
+import uk.co.kilfeder.damask.podcasts.core.model.newestFirst
 import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
 
 /**
@@ -102,22 +103,27 @@ class Rotation(
      * episode each per round), or every one by date, newest or oldest first.
      */
     private fun genreRest(categoryId: CategoryId): Sequence<Episode> {
-        val byDate = (library.category(categoryId)?.order ?: GenreOrder.VARIETY).byDate
-            ?: return showRounds(categoryId)
-        return library.showsIn(categoryId).flatMap { candidates(it) }.sortedWith(byDate.comparator).asSequence()
+        val order = library.category(categoryId)?.order ?: GenreOrder.VARIETY
+        val shows = library.showsIn(categoryId)
+        // Variety: shows by LRP, one unplayed episode each per round.
+        val byDate = order.byDate ?: return roundRobin(shows.sortedWith(byShowLrp).map { candidates(it, order) })
+        return shows.flatMap { candidates(it, order) }.sortedWith(byDate.comparator).asSequence()
     }
-
-    /** The round-robin part of a genre queue: shows by LRP, one unplayed episode each per round. */
-    private fun showRounds(categoryId: CategoryId): Sequence<Episode> =
-        roundRobin(library.showsIn(categoryId).sortedWith(byShowLrp).map { candidates(it) })
 
     /** Shows within a genre: LRP, never listened first, then by ID for a stable order. */
     private val byShowLrp: Comparator<Show> =
         leastRecentlyListened<Show> { history.lastListened(it.id) }.thenBy { it.id.value }
 
-    /** A show's unplayed, not-in-progress episodes in its own order (newest- or oldest-first). */
-    private fun candidates(show: Show): Sequence<Episode> = library.episodesOf(show.id)
-        .asSequence()
-        .filter { !it.isPlayed && !rules.isInProgress(it, show, nowMs) }
-        .sortedWith(show.episodeComparator())
+    /**
+     * A show's unplayed, not-in-progress episodes in its own order (newest- or oldest-first), from
+     * as far back as its [Show.queueReach] in a genre listed in [genreOrder].
+     */
+    private fun candidates(show: Show, genreOrder: GenreOrder): Sequence<Episode> {
+        val episodes = library.episodesOf(show.id)
+        val reach = show.queueReach(genreOrder)
+        val reachable = if (reach == null) episodes else episodes.sortedWith(newestFirst).take(reach)
+        return reachable.asSequence()
+            .filter { !it.isPlayed && !rules.isInProgress(it, show, nowMs) }
+            .sortedWith(show.episodeComparator())
+    }
 }

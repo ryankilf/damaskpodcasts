@@ -5,6 +5,7 @@ import uk.co.kilfeder.damask.podcasts.core.NOW_MS
 import uk.co.kilfeder.damask.podcasts.core.data.CategoryPrefill
 import uk.co.kilfeder.damask.podcasts.core.data.DeviceClock
 import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
+import uk.co.kilfeder.damask.podcasts.core.data.LibraryRepository
 import uk.co.kilfeder.damask.podcasts.core.data.inMemoryDriver
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.feed.AppleCategories
@@ -57,7 +58,7 @@ class DiscoverSubscribeTest {
         assertEquals(0L, row.subscribed)
         assertEquals(AppleCategories.categoryId("History").value, row.category_id)
         assertEquals(emptyList(), store.subscribedShowIds())
-        assertEquals(3, db.libraryQueries.selectFeedEpisodesForShow(id.value).executeAsList().size)
+        assertEquals(3, LibraryRepository(db).load().episodesOf(id).size)
     }
 
     @Test

@@ -36,12 +36,9 @@ class GenreRepository(private val db: DamaskDatabase, private val clock: DeviceC
 
     /**
      * A genre's order, which sets its queue, the episodes it offers Up Next, and what autoplay
-     * picks within it. Oldest first needs every episode, so its shows' feeds are marked to
-     * download in full on their next refresh (refresh them straight after, to bring the older
-     * episodes back).
+     * picks within it.
      */
     fun setOrder(id: CategoryId, order: GenreOrder) = db.transaction {
         db.categoryQueries.setEpisodeOrder(Columns.genreOrder(order), clock.issue().value, id.value)
-        if (order == GenreOrder.OLDEST_FIRST) db.feedFetchStateQueries.forgetValidatorsInCategory(id.value)
     }
 }

@@ -3,7 +3,6 @@ package uk.co.kilfeder.damask.podcasts.presentation.shows
 import uk.co.kilfeder.damask.podcasts.presentation.discover.FeedProblemUi
 import uk.co.kilfeder.damask.podcasts.presentation.app.write
 import uk.co.kilfeder.damask.podcasts.core.rotation.nextUpIn
-import uk.co.kilfeder.damask.podcasts.presentation.app.setShowOrder
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
@@ -27,7 +26,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.Show
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
@@ -173,7 +171,7 @@ class ShowViewModel internal constructor(
 
     /** The order chip: the list's order, and the order the show plays in. */
     fun onOrderChange(order: ListOrder) {
-        viewModelScope.launch { graph.setShowOrder(id, order.toEpisodeOrder()) }
+        write { graph.shows.setEpisodeOrder(id, order.toEpisodeOrder()) }
     }
 
     /**
