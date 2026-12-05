@@ -138,11 +138,10 @@ private fun ShowContent(
                 ShowMissing(stringResource(Res.string.episode_gone_body))
             } else {
                 DownloadSelectionFrame(
-                    state.selecting,
+                    state.downloads,
                     selection,
                     Modifier.fillMaxSize(),
                     subtitle = show.title,
-                    banner = state.banner,
                     onManageDownloads = actions.onManageDownloads,
                 ) {
                     ShowList(
@@ -174,7 +173,7 @@ private fun ShowList(
     selection: DownloadSelecting,
     modifier: Modifier = Modifier,
 ) {
-    val selecting = state.selecting != null
+    val selecting = state.downloads.selecting != null
     val list = rememberLazyListState()
     OpenAtFirstUnplayed(state.startAt, list)
     val source = PlaySource.Show(show.showId)
@@ -200,7 +199,7 @@ private fun ShowList(
                 subscribeEnabled = !state.episodesLoading,
             )
         }
-        val download = selection.headingButton(state.canDownload && show.subscribed, selecting)
+        val download = selection.headingButton(state.downloads, offers = show.subscribed)
         episodesHeading(state, intents, download)
         if (state.episodesLoading) {
             item(key = "loading") {

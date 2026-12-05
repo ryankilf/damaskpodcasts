@@ -266,7 +266,6 @@
     <string name="dl_keep">Keep</string>
     <string name="dl_downloaded">Downloaded</string>
     <string name="dl_retry">Download failed. Try again</string>
-    <string name="dl_remove">Remove download</string>
     <string name="dl_row_temporary">Temporary copy</string>
     <string name="dl_row_waiting">Waiting to download</string>
     <string name="dl_row_downloading">Downloading, %1$d%%</string>

@@ -34,7 +34,7 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.dl_cancel
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_download
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_downloaded
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_keep
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_remove
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_delete
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_retry
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_use_mobile
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
@@ -105,7 +105,7 @@ private fun DownloadedButton(onRemove: () -> Unit, modifier: Modifier = Modifier
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(Res.string.dl_remove), color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(Res.string.dl_delete), color = MaterialTheme.colorScheme.error) },
                 onClick = {
                     open = false
                     onRemove()

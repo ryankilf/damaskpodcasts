@@ -36,6 +36,19 @@ data class DownloadSelectionUi(
     val free: String,
 )
 
+/**
+ * Downloads as every list that offers Download episodes shows them (Up Next, a genre's queue, a
+ * show's episodes): one model, so the three can't drift.
+ */
+data class DownloadListUi(
+    /** Offline, or storage full: one banner over the list. */
+    val banner: DownloadBanner? = null,
+    /** This device can download (the list offers Download episodes…). */
+    val canDownload: Boolean = false,
+    /** Download episodes; null when not selecting. */
+    val selecting: DownloadSelectionUi? = null,
+)
+
 /** What a list that can enter Download episodes forwards from its screen. */
 interface DownloadSelecting {
     /** "Download episodes…" in the list's menu. */
@@ -86,19 +99,34 @@ internal class DownloadSelection(private val requests: DownloadRequests) : Downl
         state.update { it?.copy(next = next.coerceAtLeast(1), by = by, fresh = by != PickBy.HAND) }
 
     /**
-     * The bar's state for [loaded] (the list's rows, in order), applying a fresh "Next n" first.
+     * A list's [episodes] as rows ([row] makes each), ticked where selected, with the list's
+     * download state. Every list that offers Download episodes builds its rows through this.
+     */
+    fun rows(
+        episodes: List<Episode>,
+        downloads: DownloadsView,
+        row: (Episode) -> EpisodeRowUi,
+    ): Pair<List<EpisodeRowUi>, DownloadListUi> {
+        val list = DownloadListUi(downloads.banner(), downloads.available, ui(episodes, downloads))
+        return episodes.map { row(it).selecting(rowSelection(it, downloads)) } to list
+    }
+
+    /**
+     * The sheet's state for [loaded] (the list's rows, in order), applying a fresh "Next n" first.
+     * "Next n" counts the episodes still to hear; one played can still be ticked by hand.
      * null when the list isn't selecting.
      */
-    fun ui(loaded: List<Episode>, downloads: DownloadsView): DownloadSelectionUi? {
+    private fun ui(loaded: List<Episode>, downloads: DownloadsView): DownloadSelectionUi? {
         this.loaded = loaded
         val s = state.value ?: return null
         val selectable = loaded.filter { canTick(it, downloads) }
+        val toHear = loaded.filterNot { it.isPlayed }
         val max = when (s.by) {
-            PickBy.EPISODES, PickBy.HAND -> loaded.size
-            PickBy.HOURS -> (loaded.sumOf { it.durationMs ?: 0 } / HOUR_MS).toInt().coerceAtLeast(1)
+            PickBy.EPISODES, PickBy.HAND -> toHear.size
+            PickBy.HOURS -> (toHear.sumOf { it.durationMs ?: 0 } / HOUR_MS).toInt().coerceAtLeast(1)
         }
         val ticked = if (s.fresh) {
-            firstOf(loaded, s.next.coerceAtMost(max), s.by).filter { it in selectable }
+            firstOf(toHear, s.next.coerceAtMost(max), s.by).filter { it in selectable }
         } else {
             selectable.filter { it.key in s.ticked }
         }
@@ -114,7 +142,7 @@ internal class DownloadSelection(private val requests: DownloadRequests) : Downl
     }
 
     /** How [row] shows while selecting; null when the list isn't. */
-    fun rowSelection(episode: Episode, downloads: DownloadsView): RowSelection? {
+    private fun rowSelection(episode: Episode, downloads: DownloadsView): RowSelection? {
         val s = state.value ?: return null
         val kind = downloads.status(episode).kind
         return when {

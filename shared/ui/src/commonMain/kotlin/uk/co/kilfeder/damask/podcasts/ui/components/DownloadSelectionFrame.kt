@@ -1,6 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadBanner
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,29 +64,29 @@ internal fun DownloadEpisodesButton(onClick: () -> Unit, modifier: Modifier = Mo
 }
 
 /**
- * A list, with the offline or storage-full banner over it ([banner]); in Download episodes
+ * A list, with the offline or storage-full banner over it ([DownloadListUi.banner]); in Download episodes
  * (spec › Storage › Downloading), one sheet docked under it: the title and close,
  * "Episodes | Hours | I'll choose", then "Next [− n +] episodes" (or how to pick by hand),
  * then how much that is against what's free, and the button.
- * It isn't modal: the list above stays tappable. Back leaves it. With [selecting] null, just the list.
+ * It isn't modal: the list above stays tappable. Back leaves it. Not selecting, just the list.
+ * Every list that offers Download episodes is framed by this.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun DownloadSelectionFrame(
-    selecting: DownloadSelectionUi?,
+    downloads: DownloadListUi,
     actions: DownloadSelecting,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    banner: DownloadBanner? = null,
     onManageDownloads: () -> Unit = {},
     list: @Composable ColumnScope.(Modifier) -> Unit,
 ) {
-    BackHandler(enabled = selecting != null) { actions.onStopSelecting() }
+    BackHandler(enabled = downloads.selecting != null) { actions.onStopSelecting() }
     Column(modifier) {
         // Above the list, not in it: a list keeps its place when an item appears above it.
-        DownloadBannerBar(banner, onManageDownloads)
+        DownloadBannerBar(downloads.banner, onManageDownloads)
         list(Modifier.weight(1f))
-        selecting?.let { SelectionSheet(it, actions, subtitle) }
+        downloads.selecting?.let { SelectionSheet(it, actions, subtitle) }
     }
 }
 
@@ -188,9 +188,15 @@ internal fun DownloadSelecting.tapOr(selecting: Boolean, id: EpisodeId, open: ()
         open
     }
 
-/** The heading's Download episodes… button, where the list [offers] it and isn't already choosing. */
-internal fun DownloadSelecting.headingButton(offers: Boolean, selecting: Boolean): (@Composable () -> Unit)? =
-    if (offers && !selecting) {
+/**
+ * The heading's Download episodes… button, where the device can download, the screen [offers] it
+ * (a show only once subscribed) and the list isn't already choosing.
+ */
+internal fun DownloadSelecting.headingButton(
+    downloads: DownloadListUi,
+    offers: Boolean = true,
+): (@Composable () -> Unit)? =
+    if (offers && downloads.canDownload && downloads.selecting == null) {
         { DownloadEpisodesButton(::onStartSelecting) }
     } else {
         null

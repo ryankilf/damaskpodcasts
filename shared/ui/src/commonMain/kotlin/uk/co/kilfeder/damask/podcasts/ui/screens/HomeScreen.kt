@@ -170,11 +170,10 @@ private fun HomeContent(
             return@Loadable
         }
         DownloadSelectionFrame(
-            state.selecting,
+            state.downloads,
             selection,
             Modifier.fillMaxSize(),
             subtitle = stringResource(Res.string.home_up_next),
-            banner = state.banner,
             onManageDownloads = onManageDownloads,
         ) { listModifier ->
             HomeList(
@@ -207,7 +206,7 @@ private fun HomeList(
     modifier: Modifier = Modifier,
 ) {
     val markPlayed = stringResource(Res.string.mark_played)
-    val selecting = state.selecting != null
+    val selecting = state.downloads.selecting != null
     val list = rememberLazyListState()
     // Back from choosing downloads, In Progress returns above the top: show it again.
     LaunchedEffect(selecting) { if (!selecting) list.scrollToItem(0) }
@@ -218,7 +217,7 @@ private fun HomeList(
             sectionHeader(
                 key = "up-next",
                 stringResourceKey = Res.string.home_up_next,
-                action = selection.headingButton(state.canDownload, selecting),
+                action = selection.headingButton(state.downloads),
             )
             if (state.upNext.isEmpty()) {
                 item(key = "empty") { EmptyMessage(stringResource(Res.string.home_empty)) }

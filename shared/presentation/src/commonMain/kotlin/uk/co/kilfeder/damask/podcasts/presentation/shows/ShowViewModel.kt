@@ -4,6 +4,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadBanner
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.selecting
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelectionUi
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsView
@@ -57,12 +58,8 @@ data class ShowUiState(
     val problem: String? = null,
     /** Opened from Discover and its feed is still being read: the header shows; episodes are placeholders. */
     val episodesLoading: Boolean = false,
-    /** Offline, or storage full: one banner over the episodes. */
-    val banner: DownloadBanner? = null,
-    /** This device can download (the list offers Download episodes…). */
-    val canDownload: Boolean = false,
-    /** Download episodes; null when not selecting. */
-    val selecting: DownloadSelectionUi? = null,
+    /** The episodes' downloads: the banner, and Download episodes. */
+    val downloads: DownloadListUi = DownloadListUi(),
 )
 
 /**
@@ -104,11 +101,8 @@ class ShowViewModel internal constructor(
     ): ShowUiState {
         val now = graph.wallClockMs()
         val ordered = rotation.showOrder(id).filterNot(downloads::hidden)
-        // "Next n" counts the episodes still to hear, in the show's order.
-        val selecting = selection.ui(ordered.filterNot { it.isPlayed }, downloads)
-        val rows = ordered.map { episode ->
+        val (rows, list) = selection.rows(ordered, downloads) { episode ->
             val row = episode.toRow(library, rotation, now, downloads)
-                .selecting(selection.rowSelection(episode, downloads))
             // Every row is this show, so the date takes the show name's place.
             row.copy(genre = null, showTitle = row.published.summary)
         }
@@ -126,9 +120,7 @@ class ShowViewModel internal constructor(
             startAt = if (order == ListOrder.OLDEST_FIRST) rows.indexOfFirst { !it.played }.takeIf { it > 0 } else null,
             genres = library.categoryOptions(),
             nextHue = library.nextHue(),
-            selecting = selecting,
-            canDownload = downloads.available,
-            banner = downloads.banner(),
+            downloads = list,
         )
     }
 

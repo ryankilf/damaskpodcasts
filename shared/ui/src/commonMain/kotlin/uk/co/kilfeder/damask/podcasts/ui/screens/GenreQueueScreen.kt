@@ -175,11 +175,10 @@ private fun GenreQueueContent(
                 )
             }
             DownloadSelectionFrame(
-                state.selecting,
+                state.downloads,
                 selection,
                 Modifier.weight(1f),
                 subtitle = state.name,
-                banner = state.banner,
                 onManageDownloads = onManageDownloads,
             ) {
                 GenreQueueList(
@@ -219,7 +218,7 @@ private fun GenreQueueList(
     modifier: Modifier = Modifier,
 ) {
     val markPlayed = stringResource(Res.string.mark_played)
-    val selecting = state.selecting != null
+    val selecting = state.downloads.selecting != null
     val source = PlaySource.Genre(categoryId)
     // Marks what the Resume / Play button will play, so you can see it before pressing.
     val nextId = state.nextUp?.id
@@ -257,7 +256,7 @@ private fun GenreQueueList(
                     options = ListOrder.entries,
                     onOrderChange = onOrderChange,
                     modifier = Modifier.padding(top = Spacing.Space4, bottom = Spacing.Space1),
-                    action = selection.headingButton(state.canDownload, selecting),
+                    action = selection.headingButton(state.downloads),
                 )
             }
         }

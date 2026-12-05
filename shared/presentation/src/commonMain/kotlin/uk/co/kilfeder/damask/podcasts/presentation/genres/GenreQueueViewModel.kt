@@ -2,6 +2,7 @@ package uk.co.kilfeder.damask.podcasts.presentation.genres
 
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.selecting
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelectionUi
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
@@ -53,12 +54,8 @@ data class GenreQueueUiState(
     /** The rest of the queue, in the genre's [order]. */
     val upNext: List<EpisodeRowUi> = emptyList(),
     val canLoadMore: Boolean = false,
-    /** Offline, or storage full: one banner over the list. */
-    val banner: DownloadBanner? = null,
-    /** This device can download (the list offers Download episodes…). */
-    val canDownload: Boolean = false,
-    /** Download episodes; null when not selecting. */
-    val selecting: DownloadSelectionUi? = null,
+    /** The queue's downloads: the banner, and Download episodes. */
+    val downloads: DownloadListUi = DownloadListUi(),
 )
 
 /** One category's queue: in progress first, then shows by LRP, round-robin. */
@@ -80,11 +77,8 @@ class GenreQueueViewModel internal constructor(
         val now = graph.wallClockMs()
         val (queue, more) = rotation.genreQueue(id).filterNot(downloads::hidden).page(size)
         // Every row is this genre: no chip.
-        val selecting = selection.ui(queue, downloads)
-        val rows = queue.map {
-            it.toRow(library, rotation, now, downloads)
-                .copy(genre = null)
-                .selecting(selection.rowSelection(it, downloads))
+        val (rows, list) = selection.rows(queue, downloads) {
+            it.toRow(library, rotation, now, downloads).copy(genre = null)
         }
         val (inProgress, upNext) = rows.partition { it.progress != null }
         GenreQueueUiState(
@@ -100,9 +94,7 @@ class GenreQueueViewModel internal constructor(
             inProgress = inProgress,
             upNext = upNext,
             canLoadMore = more,
-            banner = downloads.banner(),
-            selecting = selecting,
-            canDownload = downloads.available,
+            downloads = list,
         )
     }.stateInUi(viewModelScope, GenreQueueUiState())
 
