@@ -19,7 +19,6 @@ import kotlinx.coroutines.sync.withLock
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.core.model.PlayContext
 import uk.co.kilfeder.damask.podcasts.core.playback.Autoplay
-import uk.co.kilfeder.damask.podcasts.core.playback.AutoplaySwitches
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.freshRotation
 
@@ -102,12 +101,6 @@ internal class PlaybackCore(
         )
     }
 
-    fun setStopAfter(value: Boolean) {
-        val current = session ?: return
-        current.stopAfter = value
-        _state.update { it?.copy(stopAfter = value) }
-    }
-
     fun setWatching(video: Boolean) {
         val now = _state.value ?: return
         if (!now.canWatch || now.watching == video) return
@@ -136,11 +129,9 @@ internal class PlaybackCore(
                 current.seeked(event.fromMs, event.toMs, playing = _state.value?.isPlaying == true)
                 _state.update { it?.copy(positionMs = event.toMs) }
             }
-            // Only reaching the end is autoplay, so only it heeds the switches: marking played and
+            // Only reaching the end is autoplay, so only it heeds the setting: marking played and
             // the car's Next are asked for, and move on regardless.
-            EngineEvent.Ended -> moveOn(
-                AutoplaySwitches(graph.preferences.values.first().autoplay, stopAfterThis = current.stopAfter),
-            ) { ended ->
+            EngineEvent.Ended -> moveOn(autoplay = graph.preferences.values.first().autoplay) { ended ->
                 ended.finish(ended.durationMs ?: engine.positionMs)
                 // A copy left whole by streaming this episode is now a temporary copy.
                 graph.downloads.platform.cache.refresh()
@@ -174,7 +165,7 @@ internal class PlaybackCore(
      * car's Next) it's paused where it is and stays In Progress, and with nothing next it plays on.
      */
     suspend fun moveOn(
-        switches: AutoplaySwitches = AutoplaySwitches(),
+        autoplay: Boolean = true,
         finish: (suspend (ListeningSession) -> Unit)? = null,
     ) {
         val current = session ?: return
@@ -184,7 +175,7 @@ internal class PlaybackCore(
             finish(current)
         }
         val playable = graph.downloads.view.value::playable
-        val next = Autoplay.next(graph.freshRotation(), current.context, current.key, switches, playable)
+        val next = Autoplay.next(graph.freshRotation(), current.context, current.key, autoplay, playable)
         when {
             next != null -> start(next.key, current.context)
             finish != null -> stopWithoutSaving()

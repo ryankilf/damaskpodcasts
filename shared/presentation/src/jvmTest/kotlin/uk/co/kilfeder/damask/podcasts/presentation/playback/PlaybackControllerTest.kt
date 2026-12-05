@@ -224,21 +224,6 @@ class PlaybackControllerTest {
     }
 
     @Test
-    fun stopAfterThisEpisodeStopsAtItsEndAndBelongsToItAlone() = runBlocking {
-        seed()
-        startPlaying(EpisodeId("pol", "p1"), PlayContext.UpNext)
-        playback.setStopAfter(true)
-        awaitThat("on") { playback.state.value?.stopAfter == true }
-        // Starting another episode leaves the switch behind.
-        startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
-        assertEquals(false, playback.state.value?.stopAfter)
-        playback.setStopAfter(true)
-        awaitThat("on again") { playback.state.value?.stopAfter == true }
-        engine.emit(EngineEvent.Ended)
-        awaitThat("stopped") { playback.state.value == null }
-    }
-
-    @Test
     fun reachingTheEndWithNoContextStops() = runBlocking {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.None)

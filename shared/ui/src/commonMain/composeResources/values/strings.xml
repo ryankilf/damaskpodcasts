@@ -210,7 +210,6 @@
     <string name="settings_autoplay">Autoplay</string>
     <string name="settings_autoplay_body">When an episode finishes, play what comes next.</string>
     <!-- Now Playing's toggle: nothing autoplays when this episode finishes. -->
-    <string name="stop_after_episode">Stop after this episode</string>
     <string name="settings_hide_explicit">Hide explicit</string>
     <string name="settings_hide_explicit_body">Hide shows and episodes marked as explicit.</string>
     <string name="theme_and_colours">Theme and colours</string>

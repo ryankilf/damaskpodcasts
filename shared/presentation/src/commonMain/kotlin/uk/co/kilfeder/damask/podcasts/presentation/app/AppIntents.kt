@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.app
 
+import uk.co.kilfeder.damask.podcasts.presentation.settings.AutoplayIntents
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.MobileDataAnswers
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Destination
@@ -28,7 +29,7 @@ interface AppNavigation {
 }
 
 /** Everything the shell asks of [AppViewModel]: navigation, rows' play buttons, messages, mobile data. */
-interface AppIntents : AppNavigation, MobileDataAnswers {
+interface AppIntents : AppNavigation, MobileDataAnswers, AutoplayIntents {
     fun onRowPlayPause(id: EpisodeId, source: PlaySource)
 
     /**

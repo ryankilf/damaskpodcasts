@@ -6,14 +6,6 @@ import uk.co.kilfeder.damask.podcasts.core.model.PlayContext
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
 
-/** The two user switches that can stop autoplay. */
-data class AutoplaySwitches(
-    /** The global autoplay setting. */
-    val enabled: Boolean = true,
-    /** "Stop after this episode" on Now Playing (also a sleep option). */
-    val stopAfterThis: Boolean = false,
-)
-
 /**
  * What plays when an episode finishes (spec › Finishing and autoplay). The context the episode was
  * started from decides; serial shows don't override it.
@@ -26,11 +18,12 @@ object Autoplay {
         rotation: Rotation,
         context: PlayContext,
         finished: EpisodeKey,
-        switches: AutoplaySwitches = AutoplaySwitches(),
+        /** The Autoplay setting: off, nothing follows. */
+        enabled: Boolean = true,
         /** Can play now: offline, only what's on the device (the rest is skipped). */
         playable: (Episode) -> Boolean = { true },
     ): Episode? {
-        if (!switches.enabled || switches.stopAfterThis) return null
+        if (!enabled) return null
         fun next(candidates: Sequence<Episode>) = candidates.firstOrNull { it.key != finished && playable(it) }
         return when (context) {
             PlayContext.UpNext -> next(rotation.upNext())

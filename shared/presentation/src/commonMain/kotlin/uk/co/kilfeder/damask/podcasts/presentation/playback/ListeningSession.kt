@@ -27,8 +27,6 @@ internal class ListeningSession(
 
     var durationMs: Long? = null
 
-    /** "Stop after this episode": belongs to this episode, so starting another clears it. */
-    var stopAfter = false
 
     /** The engine has reported a play state for this episode at least once. */
     var hasStarted = false

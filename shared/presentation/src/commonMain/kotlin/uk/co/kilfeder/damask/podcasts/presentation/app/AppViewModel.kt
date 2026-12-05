@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.app
 
+import uk.co.kilfeder.damask.podcasts.presentation.settings.AutoplaySetting
+import uk.co.kilfeder.damask.podcasts.presentation.settings.AutoplayIntents
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.MobileDataAnswers
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.MobileDataPromptUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadEvent
@@ -65,6 +67,8 @@ data class AppUiState(
     val playingNow: Boolean = false,
     /** Where the audio is going when it isn't this device (a Chromecast), for the cast button. */
     val cast: CastTarget? = null,
+    /** The Autoplay setting, for its switch in Now Playing's top bar. */
+    val autoplay: Boolean = true,
     /** "You're on mobile data": the dialog, while a download waits on the answer. */
     val mobileDataPrompt: MobileDataPromptUi? = null,
 )
@@ -73,7 +77,8 @@ data class AppUiState(
 class AppViewModel internal constructor(private val graph: AppGraph) :
     ViewModel(),
     AppIntents,
-    MobileDataAnswers by graph.downloadRequests {
+    MobileDataAnswers by graph.downloadRequests,
+    AutoplayIntents by AutoplaySetting(graph) {
     private val nav = MutableStateFlow(NavState())
     private val message = MutableStateFlow<AppMessage?>(null)
 
@@ -93,6 +98,7 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
             playing = playing,
             playingNow = playingNow,
             cast = cast,
+            autoplay = settings.autoplay,
             mobileDataPrompt = prompt,
         )
     }.stateInUi(viewModelScope, AppUiState())

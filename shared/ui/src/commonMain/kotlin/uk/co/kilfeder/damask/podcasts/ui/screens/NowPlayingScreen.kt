@@ -167,13 +167,6 @@ private fun Player(
                 )
             }
             TransportRow(state, controls, Modifier.padding(top = Spacing.Space3))
-            if (state.isCurrent) {
-                StopAfterToggle(
-                    on = state.stopAfter,
-                    onChange = controls.onStopAfterChange,
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = Spacing.Space2),
-                )
-            }
             state.error?.let {
                 Text(
                     text = stringResource(it.message),

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
+import uk.co.kilfeder.damask.podcasts.ui.components.PlayerBarActions
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed
@@ -193,9 +194,10 @@ internal fun topLevelAction(
     compact: Boolean,
     onSettings: () -> Unit,
     onManageGenres: () -> Unit,
+    onAutoplayChange: (Boolean) -> Unit,
 ): (@Composable () -> Unit)? {
-    // Now Playing (an episode's screen) has the cast button (Chromecast artboards).
-    if (state.nav.top is Destination.Episode) return { CastButton(state.cast) }
+    // Now Playing (an episode's screen) has Autoplay and the cast button (Chromecast artboards).
+    if (state.nav.top is Destination.Episode) return { PlayerBarActions(state.cast, state.autoplay, onAutoplayChange) }
     if (state.nav.top != null) return null
     return when {
         state.nav.tab == Tab.HOME && compact -> {

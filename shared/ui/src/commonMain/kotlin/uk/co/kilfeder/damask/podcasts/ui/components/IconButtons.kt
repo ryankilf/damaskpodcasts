@@ -7,6 +7,9 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import uk.co.kilfeder.damask.podcasts.ui.resources.settings_autoplay
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
@@ -35,5 +38,16 @@ internal fun SettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier) 
 internal fun ManageGenresButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(Icons.Rounded.Tune, contentDescription = stringResource(Res.string.manage_genres))
+    }
+}
+
+/**
+ * Autoplay on or off, in Now Playing's heading: the device setting Settings › Listening also
+ * switches, with the same icon. Highlighted when on.
+ */
+@Composable
+internal fun AutoplayButton(on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    IconToggleButton(checked = on, onCheckedChange = onChange, modifier = modifier) {
+        Icon(Icons.AutoMirrored.Rounded.PlaylistPlay, contentDescription = stringResource(Res.string.settings_autoplay))
     }
 }

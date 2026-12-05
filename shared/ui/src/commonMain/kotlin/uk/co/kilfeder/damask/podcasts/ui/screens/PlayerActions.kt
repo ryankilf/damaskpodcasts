@@ -1,6 +1,5 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
-import uk.co.kilfeder.damask.podcasts.ui.resources.stop_after_episode
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.rounded.Bedtime
@@ -61,8 +60,6 @@ internal class PlayerActions(
     val onPlayedChange: (Boolean) -> Unit,
     /** Watch the video (true) or back to audio (false). */
     val onWatchChange: (Boolean) -> Unit,
-    /** "Stop after this episode". */
-    val onStopAfterChange: (Boolean) -> Unit,
     /** The download button. */
     val download: EpisodeDownloadActions,
 )
@@ -79,7 +76,6 @@ internal fun playerActions(viewModel: EpisodeViewModel, source: PlaySource? = nu
     onSeek = viewModel::onSeek,
     onPlayedChange = viewModel::onPlayedChange,
     onWatchChange = { viewModel.onWatchChange(it, source) },
-    onStopAfterChange = viewModel::onStopAfterChange,
     download = viewModel,
 )
 
@@ -145,20 +141,6 @@ internal fun PlayedToggle(isPlayed: Boolean, onPlayedChange: (Boolean) -> Unit, 
     }
 }
 
-/**
- * "Stop after this episode" (spec › Finishing and autoplay): a toggle chip under the controls of
- * the episode that's loaded, so it can double as a sleep option. It belongs to that episode alone.
- */
-@Composable
-internal fun StopAfterToggle(on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    FilterChip(
-        selected = on,
-        onClick = { onChange(!on) },
-        label = { Text(stringResource(Res.string.stop_after_episode)) },
-        leadingIcon = { Icon(Icons.Rounded.Bedtime, contentDescription = null) },
-        modifier = modifier.semantics { role = Role.Switch },
-    )
-}
 
 /**
  * A round toggle for watching the episode's video or only listening, on the picture's corner: a

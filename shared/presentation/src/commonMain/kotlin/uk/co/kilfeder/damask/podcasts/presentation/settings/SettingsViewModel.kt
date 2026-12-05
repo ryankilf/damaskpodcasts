@@ -16,17 +16,15 @@ data class SettingsUiState(
     val autoplay: Boolean = true,
 )
 
-class SettingsViewModel internal constructor(private val graph: AppGraph) : ViewModel() {
+class SettingsViewModel internal constructor(private val graph: AppGraph) :
+    ViewModel(),
+    AutoplayIntents by AutoplaySetting(graph) {
     val uiState: StateFlow<SettingsUiState> = graph.preferences.values
         .map { SettingsUiState(it.hideExplicit, it.useWallpaperColours, it.themeMode, it.autoplay) }
         .stateInUi(viewModelScope, SettingsUiState())
 
     fun onHideExplicitChanged(value: Boolean) {
         graph.write(viewModelScope) { graph.preferences.setHideExplicit(value) }
-    }
-
-    fun onAutoplayChanged(value: Boolean) {
-        graph.write(viewModelScope) { graph.preferences.setAutoplay(value) }
     }
 
     fun onThemeModeChanged(value: ThemeMode) {

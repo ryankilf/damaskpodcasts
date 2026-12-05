@@ -67,9 +67,8 @@ An unplayed episode can also be marked played directly. Marking an episode unpla
 
 Offline, autoplay skips to the next episode in the context that can play (see Storage › Offline).
 
-- A global autoplay switch (Settings › Listening, on by default, per device): off means playback always stops.
+- An **Autoplay** switch (on by default, per device), in Settings › Listening and as an icon at the top of Now Playing beside Cast; both are the same setting. Off, an episode that reaches its end stops there.
 - **Speed is remembered on this device:** the last speed you chose applies to every episode, including after a restart. It isn't per show, and it doesn't sync.
-- "Stop after this episode" on Now Playing, which also works as a sleep option. It belongs to the episode playing; starting another clears it.
 - Both only stop autoplay at the end of an episode. Mark played and a car's Next still move on, because you asked.
 - Serial shows don't override the context: a serial heard via Up Next continues with Up Next. Serials are normally listened to from their show page anyway.
 

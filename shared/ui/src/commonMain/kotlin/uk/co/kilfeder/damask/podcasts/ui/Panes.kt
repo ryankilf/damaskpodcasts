@@ -106,6 +106,7 @@ internal fun ShellContent(
                             compact = width == WidthClass.COMPACT,
                             onSettings = { actions.onNavigate(Destination.Settings) },
                             onManageGenres = { actions.onNavigate(Destination.ManageGenres) },
+                            onAutoplayChange = actions::onAutoplayChange,
                         ),
                     )
                 }
@@ -161,8 +162,10 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
                     when (shown) {
                         is Destination.ShowNotes ->
                             ShowNotesScreen(graph, shown.id, actions::onBack, fill, shown.source)
-                        is Destination.Episode -> PlayingPane(shown.id, graph, actions, fill, shown.source, state.cast)
-                        is EpisodeId -> PlayingPane(shown, graph, actions, fill, cast = state.cast)
+                        is Destination.Episode ->
+                            PlayingPane(shown.id, graph, actions, fill, shown.source, state.cast, state.autoplay)
+                        is EpisodeId ->
+                            PlayingPane(shown, graph, actions, fill, cast = state.cast, autoplay = state.autoplay)
                         else -> PlayingPane(null, graph, actions, fill)
                     }
                 }

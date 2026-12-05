@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
+import uk.co.kilfeder.damask.podcasts.ui.components.PlayerBarActions
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ internal fun PlayingPane(
     modifier: Modifier = Modifier,
     source: PlaySource? = null,
     cast: CastTarget? = null,
+    autoplay: Boolean = true,
 ) {
     if (playing == null) {
         EmptyState(
@@ -56,11 +58,11 @@ internal fun PlayingPane(
         return
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        // The cast button at the pane's top end (NowPlayingPane, wide); nothing when it's hidden.
+        // Autoplay and the cast button at the pane's top end (NowPlayingPane, wide).
         Row(
             horizontalArrangement = Arrangement.End,
             modifier = Modifier.widthIn(max = Sizes.PlayerPaneMaxWidth).fillMaxWidth().padding(end = Spacing.Space3),
-        ) { CastButton(cast) }
+        ) { PlayerBarActions(cast, autoplay, actions::onAutoplayChange) }
         EpisodeScreen(playing, graph, actions, Modifier.widthIn(max = Sizes.PlayerPaneMaxWidth).fillMaxSize(), source)
     }
 }

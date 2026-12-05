@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
+import uk.co.kilfeder.damask.podcasts.presentation.settings.AutoplayIntents
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Tab
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppIntents
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppNavigation
@@ -151,6 +152,7 @@ private fun ShellLayout(
         val width = widthClassOf(maxWidth, maxHeight)
         val actions = ShellActions(
             navigation = intents,
+            autoplay = intents,
             rowPlayer = RowPlayer(state.playing, state.playingNow, intents::onRowPlayPause, openedEpisode(state)),
         )
         Row(Modifier.fillMaxSize()) {
@@ -226,7 +228,11 @@ private fun ShowMessages(
 }
 
 /** What the shell's screens can ask for. */
-internal class ShellActions(navigation: AppNavigation, val rowPlayer: RowPlayer) : AppNavigation by navigation {
+internal class ShellActions(
+    navigation: AppNavigation,
+    autoplay: AutoplayIntents,
+    val rowPlayer: RowPlayer,
+) : AppNavigation by navigation, AutoplayIntents by autoplay {
     /** Replaces the screen on top with [destination] (a form with its result): Back skips the form. */
     fun onReplace(destination: Destination) {
         // Back then on, in one go: the screen it replaces never shows in between.

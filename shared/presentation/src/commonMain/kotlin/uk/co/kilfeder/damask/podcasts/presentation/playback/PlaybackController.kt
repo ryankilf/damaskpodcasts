@@ -28,8 +28,6 @@ data class NowPlaying(
     val canWatch: Boolean = false,
     /** Showing its video rather than playing its audio. */
     val watching: Boolean = false,
-    /** "Stop after this episode" is on: nothing autoplays when it finishes. */
-    val stopAfter: Boolean = false,
 )
 
 /**
@@ -104,9 +102,6 @@ class PlaybackController internal constructor(
     }
 
     /** "Stop after this episode" on Now Playing (also a sleep timer of sorts), for the loaded episode. */
-    fun setStopAfter(value: Boolean) {
-        scope.launch { core.locked { setStopAfter(value) } }
-    }
 
     /**
      * Stops for good (the app closing, on desktop), saving where it got to as a stop, so it stays

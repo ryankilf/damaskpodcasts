@@ -78,8 +78,7 @@ class AutoplayTest {
     fun noneContextAndSwitchesStopPlayback() {
         val rotation = rotationAfter(justFinished, episode("hist", "h2"))
         assertNull(Autoplay.next(rotation, PlayContext.None, finishedKey))
-        assertNull(Autoplay.next(rotation, PlayContext.UpNext, finishedKey, AutoplaySwitches(enabled = false)))
-        assertNull(Autoplay.next(rotation, PlayContext.UpNext, finishedKey, AutoplaySwitches(stopAfterThis = true)))
+        assertNull(Autoplay.next(rotation, PlayContext.UpNext, finishedKey, enabled = false))
     }
 
     @Test

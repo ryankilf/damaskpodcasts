@@ -84,7 +84,7 @@ internal fun SettingsScreen(
     SettingsContent(
         state = state,
         onHideExplicitChange = viewModel::onHideExplicitChanged,
-        onAutoplayChange = viewModel::onAutoplayChanged,
+        onAutoplayChange = viewModel::onAutoplayChange,
         onImport = onImport,
         onLicences = onLicences,
         onDownloads = onDownloads,

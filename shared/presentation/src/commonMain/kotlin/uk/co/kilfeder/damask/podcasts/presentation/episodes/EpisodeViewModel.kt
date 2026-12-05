@@ -71,8 +71,6 @@ data class EpisodeUiState(
     val canWatch: Boolean = false,
     /** Showing the video, in the artwork's place. */
     val watching: Boolean = false,
-    /** "Stop after this episode" is on (only ever for the one loaded). */
-    val stopAfter: Boolean = false,
 )
 
 class EpisodeViewModel internal constructor(
@@ -116,8 +114,6 @@ class EpisodeViewModel internal constructor(
         viewModelScope.launch { if (played) graph.markPlayed(id) else graph.markUnplayed(id) }
     }
 
-    /** "Stop after this episode": only for the one loaded. */
-    fun onStopAfterChange(value: Boolean) = whenCurrent { graph.playback.setStopAfter(value) }
 
     /**
      * Watch this episode's video, or back to audio. If it isn't the one playing, watching starts it
@@ -169,7 +165,6 @@ class EpisodeViewModel internal constructor(
             speed = Numbers.speed(now.speed),
             canWatch = now.canWatch,
             watching = now.watching,
-            stopAfter = now.stopAfter,
         )
     }
 }
