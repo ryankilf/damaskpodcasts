@@ -469,10 +469,6 @@ Settings › Downloads › Download settings (the tune icon on the Downloads lis
 - Feed refreshes use conditional GETs (`ETag` / `If-Modified-Since`).
 - Media and caches are excluded from Android Auto Backup.
 
-### Still to settle
-
-- Whether auto download should start on (Wi-Fi only, 5 episodes, 1 GB), giving people who never open settings offline listening for free.
-
 ## Premium feeds
 
 Premium shows arrive as private RSS feeds: a per-subscriber URL with a token in it, as issued by Patreon, Supercast, Supporting Cast, Memberful and similar hosts. They're supported in v1. Subscriptions locked to a platform (Apple Podcasts Subscriptions, Spotify, Wondery+) expose no feed and can't be supported.
