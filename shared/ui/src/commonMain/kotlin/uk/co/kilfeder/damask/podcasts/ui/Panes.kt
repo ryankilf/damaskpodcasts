@@ -4,7 +4,9 @@ import uk.co.kilfeder.damask.podcasts.ui.screens.DownloadSettingsScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.DownloadsScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.AddFeedScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.EpisodeLinks
-import uk.co.kilfeder.damask.podcasts.ui.components.ManageGenresButton
+import uk.co.kilfeder.damask.podcasts.ui.components.TuneButton
+import uk.co.kilfeder.damask.podcasts.ui.resources.Res
+import uk.co.kilfeder.damask.podcasts.ui.resources.manage_genres
 import uk.co.kilfeder.damask.podcasts.ui.screens.ManageGenresScreen
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -104,8 +106,7 @@ internal fun ShellContent(
                         action = topLevelAction(
                             state = shown,
                             compact = width == WidthClass.COMPACT,
-                            onSettings = { actions.onNavigate(Destination.Settings) },
-                            onManageGenres = { actions.onNavigate(Destination.ManageGenres) },
+                            onNavigate = actions::onNavigate,
                             onAutoplayChange = actions::onAutoplayChange,
                         ),
                     )
@@ -127,7 +128,7 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
             TwoPanes(
                 left = {
                     val manage = { actions.onNavigate(Destination.ManageGenres) }
-                    ListPane(title, it, actions = { ManageGenresButton(manage) }) { m ->
+                    ListPane(title, it, actions = { TuneButton(Res.string.manage_genres, onClick = manage) }) { m ->
                         GenresScreen(graph, actions::onOpenGenre, m, selectedId = genre)
                     }
                 },

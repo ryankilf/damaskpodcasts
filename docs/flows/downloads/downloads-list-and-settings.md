@@ -18,6 +18,11 @@ Behaviour: [spec › The Downloads list](../../spec.md#the-downloads-list) and
   for it, and
   [`DownloadSettingsScreen`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/DownloadSettingsScreen.kt)
   for [`Destination.DownloadSettings`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/navigation/Navigation.kt).
+- Download settings opens from the heading's tune button, which
+  [`topLevelAction`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/Chrome.kt)
+  gives the Downloads list (the same
+  [`TuneButton`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/IconButtons.kt)
+  that opens Manage genres), and from the storage card's Change limit.
 
 ## The Downloads list
 

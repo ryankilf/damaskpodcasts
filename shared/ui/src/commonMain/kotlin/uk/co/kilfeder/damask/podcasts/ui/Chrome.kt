@@ -4,7 +4,7 @@ import uk.co.kilfeder.damask.podcasts.ui.components.PlayerBarActions
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed
-import uk.co.kilfeder.damask.podcasts.ui.components.ManageGenresButton
+import uk.co.kilfeder.damask.podcasts.ui.components.TuneButton
 import uk.co.kilfeder.damask.podcasts.ui.resources.manage_genres
 import uk.co.kilfeder.damask.podcasts.ui.components.SettingsButton
 import uk.co.kilfeder.damask.podcasts.ui.components.BackButton
@@ -192,19 +192,21 @@ internal fun hasOwnHeading(state: AppUiState): Boolean =
 internal fun topLevelAction(
     state: AppUiState,
     compact: Boolean,
-    onSettings: () -> Unit,
-    onManageGenres: () -> Unit,
+    onNavigate: (Destination) -> Unit,
     onAutoplayChange: (Boolean) -> Unit,
 ): (@Composable () -> Unit)? {
     // Now Playing (an episode's screen) has Autoplay and the cast button (Chromecast artboards).
     if (state.nav.top is Destination.Episode) return { PlayerBarActions(state.cast, state.autoplay, onAutoplayChange) }
+    if (state.nav.top == Destination.Downloads) {
+        return { TuneButton(Res.string.dl_settings, onClick = { onNavigate(Destination.DownloadSettings) }) }
+    }
     if (state.nav.top != null) return null
     return when {
         state.nav.tab == Tab.HOME && compact -> {
-            { SettingsButton(onSettings) }
+            { SettingsButton(onClick = { onNavigate(Destination.Settings) }) }
         }
         state.nav.tab == Tab.GENRES -> {
-            { ManageGenresButton(onManageGenres) }
+            { TuneButton(Res.string.manage_genres, onClick = { onNavigate(Destination.ManageGenres) }) }
         }
         else -> null
     }

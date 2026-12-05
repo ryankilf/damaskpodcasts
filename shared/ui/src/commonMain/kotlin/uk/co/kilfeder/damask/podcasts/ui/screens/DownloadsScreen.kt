@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DownloadForOffline
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -37,7 +36,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.ui.components.ConfirmDialog
-import uk.co.kilfeder.damask.podcasts.ui.components.IconLabel
 import uk.co.kilfeder.damask.podcasts.ui.components.KeepButton
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsUiState
@@ -68,7 +66,6 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.dl_empty
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_downloaded
 import uk.co.kilfeder.damask.podcasts.ui.resources.in_progress
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_section_temporary
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_storage_chosen
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_storage_free
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_storage_temporary
@@ -158,11 +155,6 @@ private fun DownloadsContent(state: DownloadsUiState, actions: DownloadsActions,
                     title = stringResource(Res.string.dl_title),
                     body = stringResource(Res.string.dl_empty),
                 )
-            }
-        }
-        item(key = "settings") {
-            TextButton(onClick = actions.onSettings, modifier = Modifier.padding(Spacing.Space2)) {
-                IconLabel(Icons.Rounded.Tune, stringResource(Res.string.dl_settings))
             }
         }
     }
