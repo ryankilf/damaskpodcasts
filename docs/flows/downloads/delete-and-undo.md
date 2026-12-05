@@ -1,0 +1,77 @@
+# Delete a download, and Undo
+
+Deleting one download, from the episode's button or from the Downloads list, hides it at once
+and offers Undo; the file goes only once Undo's chance has passed. Cancelling one on its way and
+"Clear all" act straight away. Behaviour: [spec › Downloading](../../spec.md#downloading) (the
+button's menu) and [› The Downloads list](../../spec.md#the-downloads-list).
+
+## Deleting one, with Undo
+
+- On the episode's screen, the downloaded tick opens a menu
+  ([`DownloadButton`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/DownloadButton.kt),
+  through [`AnchoredMenu`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/MenuScope.kt))
+  with Delete download, so it's never one tap.
+- In the Downloads list's Downloaded section, each row's bin calls
+  [`DownloadsViewModel.onDelete`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt).
+- Both end in
+  [`EpisodeDownloads.onRemoveDownload`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/EpisodeDownloads.kt),
+  which calls
+  [`DownloadRequests.deleteWithUndo`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt).
+- `deleteWithUndo` adds the keys to
+  [`DownloadRequests.deleting`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt),
+  which the Downloads list leaves out, and emits
+  [`DownloadEvent.Deleted`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt).
+  The file stays on disk, and still plays, meanwhile; only the Downloads list hides it, so the
+  episode's own button keeps its tick until the delete happens.
+- [`AppViewModel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)
+  turns the event into
+  [`AppMessage.DownloadsDeleted`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt),
+  and the shell's
+  [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/App.kt)
+  shows the snackbar with Undo.
+- Undo goes through
+  [`AppViewModel.onMessageAction`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)
+  to [`DownloadRequests.undoDelete`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt),
+  which takes the keys out of `deleting`, so the download is back as it was.
+- Otherwise, after `UNDO_MS`, `deleteWithUndo` removes whatever is still in `deleting` with
+  [`Downloads.remove`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt):
+  the rows through
+  [`DownloadRepository.delete`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/DownloadRepository.kt),
+  then each file and any part file with
+  [`DownloadFiles.delete`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadFiles.kt).
+
+## Cancelling, with nothing to undo
+
+- The button while downloading, queued or waiting for space, and the cross on a row in the
+  Downloads list's In progress
+  ([`DownloadsViewModel.onCancel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt)),
+  both reach
+  [`EpisodeDownloads.onCancel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/EpisodeDownloads.kt)'s
+  `cancelNow`: `Downloads.remove` at once, as nothing was saved yet.
+- With its row gone,
+  [`DownloadQueue.reconsider`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt)
+  cancels the transfer, and
+  [`DownloadQueue.run`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt)
+  deletes the part file (a download paused rather than cancelled keeps it, to resume).
+
+## Clear all
+
+- The storage card's Clear all asks first
+  ([`ClearAllDialog`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/DownloadsScreen.kt),
+  from [`ClearAllUi`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt)),
+  then [`DownloadsViewModel.onClearAll`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt)
+  calls [`Downloads.removeAll`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt):
+  every download, done or on its way, with no Undo (the dialog is the safeguard). Listening
+  positions are untouched.
+- Temporary copies' own Clear all is
+  [`DownloadsViewModel.onClearTemporary`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt),
+  which clears them from the streaming cache through
+  [`Downloads.clearTemporary`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt)
+  and [`StreamingCache.remove`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadPlatform.kt).
+
+## Where rules live
+
+- One episode's delete and cancel, the same on every screen: [`EpisodeDownloads`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/EpisodeDownloads.kt).
+- Undo's window and the hidden-until-gone set: [`DownloadRequests`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt).
+- Removing rows and files together: [`Downloads.remove`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt).
+- Deletes no one asked for (auto delete, orphans): [Auto download and the sweep](auto-download-and-sweep.md).

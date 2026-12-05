@@ -73,7 +73,7 @@ RSS 2.0 plus iTunes tags, on xmlutil's `KtXmlReader` in relaxed mode (`feed/Xml.
 
 ## Refresh: `FeedRefresher`
 
-`refresh(showId)` / `refreshAll()` (6 at a time):
+`refresh(showId)` / `refreshAll()` (`FEED_CONCURRENCY` at a time, shared with import):
 
 | Fetch result | Effect |
 |---|---|

@@ -37,6 +37,7 @@ In `shared/ui/.../ui/theme`: `DamaskColors.kt` (copied from the design hand-off;
 - ViewModels live in `presentation` and expose only `StateFlow`.
 - `UiState` types are immutable data classes.
 - `ui` does no formatting.
+- The [flows](flows/README.md) still point at real code: every linked file exists and has the symbol named, and the prose copies no values (`FlowDocsTest`).
 
 ## Seeing the real app
 

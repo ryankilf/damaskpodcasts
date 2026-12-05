@@ -2,7 +2,8 @@
 
 Notes for coding agents (and people) changing this repo. The *what* and *why* live in [docs/](docs/):
 [spec](docs/spec.md), [architecture](docs/architecture.md), [decisions](docs/decisions.md),
-[guardrails](docs/guardrails.md), [playback](docs/playback.md).
+[guardrails](docs/guardrails.md), [playback](docs/playback.md), and [flows](docs/flows/README.md),
+which follow each thing a person does through the code, step by step.
 
 ## Before you commit
 
@@ -23,6 +24,10 @@ Wet code is a bug waiting to happen: two copies drift, and one gets the fix. Mos
 duplication found in this repo had already drifted (different wording, spacing, rounding, or a
 rule applied in one copy and not the other), so treat a copy as a bug, not a style issue.
 
+- **Start from the flow.** Before changing what happens when someone does something, read its
+  page in [docs/flows](docs/flows/README.md): it links the code for every step and the rules it
+  uses, so you change the one place rather than adding a copy. Update the page in the same
+  commit; `FlowDocsTest` fails on links to code that has moved and on copied values.
 - **Know what exists before you write anything.** Read the docs for the area first
   ([architecture](docs/architecture.md) for where things live, [decisions](docs/decisions.md) for
   why, the [spec](docs/spec.md) for the behaviour), then search the code for the names, maths,

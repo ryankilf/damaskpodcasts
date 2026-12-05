@@ -12,6 +12,7 @@ The docs don't repeat either. They describe the implementation and record every 
 | Doc | Covers |
 |---|---|
 | [Spec](spec.md) | What the app should do (product, behaviour, compliance, costs) |
+| [Flows](flows/README.md) | Each thing a person does, step by step, linked to the code that does it |
 | [Architecture](architecture.md) | Modules and layers, what may depend on what, how a future SwiftUI app fits |
 | [Rotation](rotation.md) | The listening rules, the rotation (LRP), autoplay and retention, as implemented |
 | [Data](data.md) | The SQLite schema, last-write-wins merging, HLC timestamps, migrations |
@@ -36,4 +37,4 @@ The docs don't repeat either. They describe the implementation and record every 
 
 ## Keeping these docs current
 
-Update the relevant doc in the same commit as the code change. When code interprets the spec in a new way, add an entry to [decisions.md](decisions.md).
+Update the relevant doc in the same commit as the code change. When code interprets the spec in a new way, add an entry to [decisions.md](decisions.md). When a flow changes, or code it links moves, update its page in [flows](flows/README.md); `check` fails if a link goes stale.

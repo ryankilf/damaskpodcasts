@@ -17,4 +17,7 @@ tasks.test {
             exclude("**/build/**", "build-logic/**", "architecture-tests/**", "detekt-rules/**")
         },
     ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("architectureSources")
+    // FlowDocsTest checks docs/flows against the code.
+    inputs.dir(rootProject.file("docs/flows")).withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("flowDocs")
 }
