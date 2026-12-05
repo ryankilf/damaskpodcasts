@@ -4,7 +4,7 @@ import io.ktor.http.HttpStatusCode
 
 /**
  * What a failed request means, decided once for feeds, the directory, downloads and streaming:
- * which statuses are redirects or worth retrying, and how a failure is put in plain English.
+ * which statuses are redirects or worth retrying, and which [FeedProblem] a failure is.
  */
 
 /** Redirects the app follows itself; [isPermanent] ones mean the feed has moved for good. */
@@ -24,28 +24,24 @@ internal val HttpStatusCode.isTransient: Boolean get() = this == HttpStatusCode.
 internal val HttpStatusCode.needsLogin: Boolean
     get() = this == HttpStatusCode.Unauthorized || this == HttpStatusCode.Forbidden
 
-/** 401 / 403: a private feed whose subscription has lapsed, or one that needs a login. */
-const val NEEDS_LOGIN = "Needs a login or subscription"
-
-/** A plain-English reason for an HTTP error status (never the number itself). */
-internal fun describeStatus(status: Int): String = when {
-    status == HttpStatusCode.NotFound.value || status == HttpStatusCode.Gone.value -> "This show has gone"
-    status == HttpStatusCode.TooManyRequests.value -> "The show’s server is busy"
-    HttpStatusCode.fromValue(status).isServerError -> "The show’s server is having problems"
-    else -> "Couldn’t load it"
+/** What an HTTP error status means for a feed. */
+internal fun describeStatus(status: Int): FeedProblem = when {
+    status == HttpStatusCode.NotFound.value || status == HttpStatusCode.Gone.value -> FeedProblem.GONE
+    status == HttpStatusCode.TooManyRequests.value -> FeedProblem.BUSY
+    HttpStatusCode.fromValue(status).isServerError -> FeedProblem.SERVER_TROUBLE
+    else -> FeedProblem.OTHER
 }
 
 /**
- * A short, plain-English reason for a failed request, shown to users and logged. Never includes
- * the URL. Exception types differ by platform (JVM, Android, Darwin), so they're matched by name,
- * through the causes too.
+ * What a failed request means. Exception types differ by platform (JVM, Android, Darwin), so
+ * they're matched by name, through the causes too.
  */
-internal fun describeNetworkFailure(e: Throwable): String = when {
+internal fun describeNetworkFailure(e: Throwable): FeedProblem = when {
     // Android refusing plain HTTP ("CLEARTEXT communication not permitted").
-    e.causedBy(CLEARTEXT_REFUSED) -> "No secure connection available"
-    e.causedBy(SECURE_CONNECTION_FAILED) -> "Secure connection failed"
-    e.causedBy(TIMED_OUT) -> "Took too long"
-    else -> "Couldn’t connect"
+    e.causedBy(CLEARTEXT_REFUSED) -> FeedProblem.INSECURE_ONLY
+    e.causedBy(SECURE_CONNECTION_FAILED) -> FeedProblem.SECURE_FAILED
+    e.causedBy(TIMED_OUT) -> FeedProblem.TIMED_OUT
+    else -> FeedProblem.NO_CONNECTION
 }
 
 /** Worth another try? Not a certificate or TLS failure, or HTTP refused: those fail the same way every time. */

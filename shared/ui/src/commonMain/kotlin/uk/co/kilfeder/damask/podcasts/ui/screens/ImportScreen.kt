@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.feedProblemText
 import uk.co.kilfeder.damask.podcasts.presentation.importer.ImportStage
 import uk.co.kilfeder.damask.podcasts.presentation.genres.nameOf
 
@@ -268,7 +269,7 @@ private fun ImportRow(
             Text(row.title, style = DamaskTextStyles.Title, maxLines = 2)
             row.problem?.let {
                 Text(
-                    text = stringResource(Res.string.import_problem, it),
+                    text = stringResource(Res.string.import_problem, feedProblemText(it)),
                     style = DamaskTextStyles.BodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )

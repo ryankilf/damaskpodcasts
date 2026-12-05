@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.shows
 
+import uk.co.kilfeder.damask.podcasts.presentation.discover.FeedProblemUi
 import uk.co.kilfeder.damask.podcasts.presentation.app.write
 import uk.co.kilfeder.damask.podcasts.core.rotation.nextUpIn
 import uk.co.kilfeder.damask.podcasts.presentation.app.setShowOrder
@@ -54,7 +55,7 @@ data class ShowUiState(
     /** The colour a genre created from the sheet starts with: the least used. */
     val nextHue: GenreHue = GenreHue.RED,
     /** Opened from Discover and its feed couldn't be read: why. */
-    val problem: String? = null,
+    val problem: FeedProblemUi? = null,
     /** Opened from Discover and its feed is still being read: the header shows; episodes are placeholders. */
     val episodesLoading: Boolean = false,
     /** The episodes' downloads: the banner, and Download episodes. */

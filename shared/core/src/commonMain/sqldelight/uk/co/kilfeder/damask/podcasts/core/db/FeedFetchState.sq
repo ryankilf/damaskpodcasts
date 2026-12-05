@@ -5,7 +5,7 @@ CREATE TABLE feed_fetch_state (
   last_modified    TEXT,                  -- for If-Modified-Since, as the server sent it
   status           TEXT NOT NULL DEFAULT 'OK',  -- OK | UNAVAILABLE (401/403) | FAILED
   last_fetched_at  INTEGER,               -- wall-clock ms of the last attempt
-  failure          TEXT                   -- short reason for FAILED; never contains the URL
+  failure          TEXT                   -- FeedProblem name, for diagnosis; never the URL
 );
 
 selectByShow:

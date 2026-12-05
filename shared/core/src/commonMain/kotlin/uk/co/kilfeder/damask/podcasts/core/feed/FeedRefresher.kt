@@ -31,7 +31,7 @@ class FeedRefresher(
             FetchResult.NotModified -> RefreshOutcome.NOT_MODIFIED.also { feeds.recordNotModified(id) }
             is FetchResult.Unavailable -> RefreshOutcome.UNAVAILABLE.also {
                 // A lapsed private feed: keep everything, prompt to replace the URL.
-                feeds.recordProblem(id, FeedStatus.UNAVAILABLE, NEEDS_LOGIN)
+                feeds.recordProblem(id, FeedStatus.UNAVAILABLE, FeedProblem.NEEDS_LOGIN)
             }
             is FetchResult.Failed -> RefreshOutcome.FAILED.also {
                 feeds.recordProblem(id, FeedStatus.FAILED, result.reason)
@@ -42,8 +42,8 @@ class FeedRefresher(
     private fun apply(id: ShowId, currentUrl: String, result: FetchResult.Fetched): RefreshOutcome {
         val document = try {
             FeedParser.parse(result.body)
-        } catch (e: FeedParseException) {
-            feeds.recordProblem(id, FeedStatus.FAILED, e.message)
+        } catch (_: FeedParseException) {
+            feeds.recordProblem(id, FeedStatus.FAILED, FeedProblem.NOT_A_FEED)
             return RefreshOutcome.FAILED
         }
         result.movedPermanentlyTo?.let { feeds.moveFeed(id, it) }

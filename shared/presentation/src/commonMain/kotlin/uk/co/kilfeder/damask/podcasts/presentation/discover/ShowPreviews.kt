@@ -22,7 +22,7 @@ sealed interface PreviewState {
      */
     data class Loading(val header: PreviewHeader) : PreviewState
 
-    data class Failed(val reason: String) : PreviewState
+    data class Failed(val reason: FeedProblemUi) : PreviewState
 }
 
 /**
@@ -43,7 +43,7 @@ internal class ShowPreviews(private val graph: AppGraph) {
         graph.scope.launch {
             val candidate = graph.onDbSuspend { graph.importer.prepareFeed(show.title, show.feedUrl, show.genres) }
             if (candidate.feed == null) {
-                states.update { it + (id to PreviewState.Failed(candidate.problem.orEmpty())) }
+                states.update { it + (id to PreviewState.Failed(candidate.problem.toUi())) }
             } else {
                 // Left as Loading: the page switches to the stored show once the library has it.
                 graph.onDb { graph.importer.preview(candidate) }

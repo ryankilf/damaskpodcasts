@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedAddress
-import uk.co.kilfeder.damask.podcasts.core.feed.NEEDS_LOGIN
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedProblem
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 
@@ -20,7 +20,7 @@ sealed interface AddFeedProblem {
     data object NeedsLogin : AddFeedProblem
 
     /** It couldn't be fetched or isn't a podcast feed: [reason] says which. */
-    data class Unreadable(val reason: String) : AddFeedProblem
+    data class Unreadable(val reason: FeedProblemUi) : AddFeedProblem
 }
 
 /** A show to open once its feed has been read: in Shows if you have it, else its preview. */
@@ -61,10 +61,10 @@ class AddFeedViewModel internal constructor(private val graph: AppGraph) : ViewM
             }
             val candidate = graph.onDbSuspend { graph.importer.prepareFeed("", url) }
             state.value = if (candidate.feed == null) {
-                val problem = if (candidate.problem == NEEDS_LOGIN) {
+                val problem = if (candidate.problem == FeedProblem.NEEDS_LOGIN) {
                     AddFeedProblem.NeedsLogin
                 } else {
-                    AddFeedProblem.Unreadable(candidate.problem.orEmpty())
+                    AddFeedProblem.Unreadable(candidate.problem.toUi())
                 }
                 AddFeedUiState(problem = problem)
             } else {

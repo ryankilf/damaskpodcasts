@@ -38,7 +38,7 @@ private sealed interface Search {
 /** Feeds being read, feeds that couldn't be, and a page waiting to open. */
 private data class Progress(
     val fetching: Map<String, DiscoverRowState>,
-    val problems: Map<String, String>,
+    val problems: Map<String, FeedProblemUi>,
     val openShowId: String?,
 )
 
@@ -56,7 +56,7 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
     private val attempt = MutableStateFlow(0)
     /** Rows whose feed is being read to subscribe. */
     private val fetching = MutableStateFlow<Map<String, DiscoverRowState>>(emptyMap())
-    private val problems = MutableStateFlow<Map<String, String>>(emptyMap())
+    private val problems = MutableStateFlow<Map<String, FeedProblemUi>>(emptyMap())
     private val openShowId = MutableStateFlow<String?>(null)
     private var lastShows: List<DirectoryShow> = emptyList()
 
@@ -143,7 +143,7 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
         viewModelScope.launch {
             val candidate = graph.onDbSuspend { graph.importer.prepareFeed(show.title, show.feedUrl, show.genres) }
             if (candidate.feed == null) {
-                problems.update { it + (key to (candidate.problem ?: "")) }
+                problems.update { it + (key to candidate.problem.toUi()) }
             } else {
                 then(candidate)
             }
@@ -155,7 +155,7 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
         search: Search,
         library: Library,
         fetching: Map<String, DiscoverRowState>,
-        problems: Map<String, String>,
+        problems: Map<String, FeedProblemUi>,
     ): DiscoverResults = when (search) {
         Search.Idle -> DiscoverResults.Idle
         // Refining: keep the previous results (dimmed); a first search shows placeholders.
@@ -177,7 +177,7 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
         shows: List<DirectoryShow>,
         library: Library,
         fetching: Map<String, DiscoverRowState>,
-        problems: Map<String, String>,
+        problems: Map<String, FeedProblemUi>,
     ): List<DiscoverRowUi> {
         val subscribed = library.subscribedShows.associateBy { FeedUrl.normalise(it.feedUrl) }
         return shows.map { show ->

@@ -27,8 +27,8 @@ sealed interface FetchResult {
     /** 401 / 403: a lapsed or revoked private feed. */
     data class Unavailable(val status: Int) : FetchResult
 
-    /** Anything else. [reason] never contains the URL (private feed URLs are secrets). */
-    data class Failed(val reason: String) : FetchResult
+    /** Anything else. */
+    data class Failed(val reason: FeedProblem) : FetchResult
 }
 
 /**
@@ -59,7 +59,7 @@ class FeedFetcher(private val client: HttpClient) {
             allPermanent = allPermanent && response.status.isPermanent
             current = URLBuilder(current).takeFrom(location).buildString()
         }
-        return FetchResult.Failed("Too many redirects")
+        return FetchResult.Failed(FeedProblem.TOO_MANY_REDIRECTS)
     }
 
     private suspend fun request(url: String, etag: String?, lastModified: String?): HttpResponse =

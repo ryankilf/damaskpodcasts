@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.importer
 
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedProblem
 import uk.co.kilfeder.damask.podcasts.core.feed.FEED_CONCURRENCY
 import uk.co.kilfeder.damask.podcasts.core.feed.fetchEach
 import kotlinx.coroutines.sync.Mutex
@@ -11,7 +12,6 @@ import uk.co.kilfeder.damask.podcasts.core.feed.FeedFetcher
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedParseException
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedParser
 import uk.co.kilfeder.damask.podcasts.core.feed.FetchResult
-import uk.co.kilfeder.damask.podcasts.core.feed.NEEDS_LOGIN
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 
@@ -24,7 +24,7 @@ data class ImportCandidate(
     val suggestedCategory: CategoryId,
     /** null when the feed couldn't be fetched or read; it can still be subscribed and retried later. */
     val feed: FetchedFeed?,
-    val problem: String?,
+    val problem: FeedProblem?,
 )
 
 /** Progress from [OpmlImporter.prepare]. */
@@ -111,15 +111,16 @@ class OpmlImporter(
         )
     }
 
-    private suspend fun fetch(url: String): Pair<FetchedFeed?, String?> =
+    private suspend fun fetch(url: String): Pair<FetchedFeed?, FeedProblem?> =
         when (val result = fetcher.fetch(url)) {
             is FetchResult.Fetched -> try {
                 FetchedFeed(FeedParser.parse(result.body), result.etag, result.lastModified) to null
-            } catch (e: FeedParseException) {
-                null to e.message
+            } catch (_: FeedParseException) {
+                null to FeedProblem.NOT_A_FEED
             }
-            FetchResult.NotModified -> null to "Not modified"
-            is FetchResult.Unavailable -> null to NEEDS_LOGIN
+            // Never asked for: a first read sends no validators.
+            FetchResult.NotModified -> null to FeedProblem.OTHER
+            is FetchResult.Unavailable -> null to FeedProblem.NEEDS_LOGIN
             is FetchResult.Failed -> null to result.reason
         }
 }

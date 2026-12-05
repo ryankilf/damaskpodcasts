@@ -18,7 +18,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import uk.co.kilfeder.damask.podcasts.core.feed.HttpClients
-import uk.co.kilfeder.damask.podcasts.core.feed.describeNetworkFailure
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 
 /** A show in Apple's directory: only what Discover shows and what subscribing needs. */
@@ -43,7 +42,8 @@ sealed interface DirectoryResult {
     /** Apple refused (403 or 429): its rate limit, about 20 searches a minute. */
     data object Busy : DirectoryResult
 
-    data class Failed(val reason: String) : DirectoryResult
+    /** Anything else; the request log has the details. */
+    data object Failed : DirectoryResult
 }
 
 /**
@@ -63,15 +63,15 @@ class AppleDirectory(private val client: HttpClient) {
         }
         when {
             response.status in REFUSED -> DirectoryResult.Busy
-            !response.status.isSuccess() -> DirectoryResult.Failed("HTTP ${response.status.value}")
+            !response.status.isSuccess() -> DirectoryResult.Failed
             else -> DirectoryResult.Found(parse(response.bodyAsText()).filter { !hideExplicit || !it.explicit })
         }
     } catch (e: CancellationException) {
         throw e
-    } catch (e: SerializationException) {
-        DirectoryResult.Failed(e::class.simpleName ?: "Unreadable reply")
-    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-        DirectoryResult.Failed(describeNetworkFailure(e))
+    } catch (_: SerializationException) {
+        DirectoryResult.Failed
+    } catch (@Suppress("TooGenericExceptionCaught", "SwallowedException") _: Exception) {
+        DirectoryResult.Failed
     }
 
     companion object {

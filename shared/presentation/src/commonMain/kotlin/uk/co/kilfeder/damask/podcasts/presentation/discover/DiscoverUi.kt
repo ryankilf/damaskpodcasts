@@ -25,7 +25,7 @@ data class DiscoverRowUi(
     /** Set when [state] is [DiscoverRowState.SUBSCRIBED]. */
     val showId: String? = null,
     /** Why its feed couldn't be read, after a Subscribe that failed. */
-    val problem: String? = null,
+    val problem: FeedProblemUi? = null,
 )
 
 /** What Discover shows under the search box. */

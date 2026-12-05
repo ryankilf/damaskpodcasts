@@ -1,9 +1,9 @@
 package uk.co.kilfeder.damask.podcasts.core.feed
 
+/** Not a feed (or OPML file) we can read. [message] is for logs; the UI says [FeedProblem.NOT_A_FEED]. */
 class FeedParseException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
-/** Shown to users when a show's address doesn't lead to a podcast. */
-private const val NOT_A_FEED = "This isn’t a podcast feed"
+private const val NOT_A_FEED = "Not an RSS feed"
 
 /** RSS 2.0 + iTunes podcast tags. Lenient: real-world feeds are messy. */
 object FeedParser {

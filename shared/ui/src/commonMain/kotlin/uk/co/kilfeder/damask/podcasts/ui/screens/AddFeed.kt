@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.feedProblemText
 import uk.co.kilfeder.damask.podcasts.ui.components.clearButton
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
@@ -160,7 +161,7 @@ private fun AddButton(checking: Boolean, enabled: Boolean, onClick: () -> Unit, 
 private fun problemText(problem: AddFeedProblem): String = when (problem) {
     AddFeedProblem.NotALink -> stringResource(Res.string.add_feed_not_link)
     AddFeedProblem.NeedsLogin -> stringResource(Res.string.add_feed_needs_login)
-    is AddFeedProblem.Unreadable -> stringResource(Res.string.add_feed_unreadable, problem.reason)
+    is AddFeedProblem.Unreadable -> stringResource(Res.string.add_feed_unreadable, feedProblemText(problem.reason))
 }
 
 /** The "Add a feed by URL" row at the top of Discover before you search (design: Discover idle). */

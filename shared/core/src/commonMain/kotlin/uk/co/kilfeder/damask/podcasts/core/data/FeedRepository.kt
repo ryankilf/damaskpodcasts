@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.data
 
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedProblem
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.db.Feed_fetch_state
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedDocument
@@ -100,9 +101,9 @@ class FeedRepository(
         db.feedFetchStateQueries.recordNotModified(fetched_at = clock.nowMs(), show_id = id.value)
     }
 
-    /** [failure] is a short reason for the UI and logs; never pass the URL. */
-    fun recordProblem(id: ShowId, status: FeedStatus, failure: String?) {
-        db.feedFetchStateQueries.recordProblem(id.value, status.name, clock.nowMs(), failure)
+    /** Stores why ([problem]'s name), for diagnosis. */
+    fun recordProblem(id: ShowId, status: FeedStatus, problem: FeedProblem) {
+        db.feedFetchStateQueries.recordProblem(id.value, status.name, clock.nowMs(), problem.name)
     }
 
     /**

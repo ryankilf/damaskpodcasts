@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.feedProblemText
 import uk.co.kilfeder.damask.podcasts.ui.components.AnchoredMenu
 import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
 import androidx.compose.foundation.lazy.LazyListScope
@@ -119,7 +120,7 @@ private fun ShowContent(
             isLoading = state.loading,
             modifier = Modifier.weight(1f),
             // Opened from Discover and its feed couldn't be read: say why.
-            problem = state.problem,
+            problem = state.problem?.let { feedProblemText(it) },
             failed = {
                 ShowMissing(
                     stringResource(Res.string.shows_untitled),

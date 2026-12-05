@@ -19,11 +19,11 @@ before subscribing. The behaviour is in [spec › Premium feeds](../../spec.md#p
   opens straight away in Shows.
 - Otherwise [`OpmlImporter.prepareFeed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/OpmlImporter.kt)
   reads it, with the genre from the feed's own category. A login wall
-  ([`NEEDS_LOGIN`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt))
+  ([`FeedProblem.NEEDS_LOGIN`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt))
   becomes [`AddFeedProblem.NeedsLogin`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/AddFeedViewModel.kt);
   any other failure is
   [`AddFeedProblem.Unreadable`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/AddFeedViewModel.kt)
-  with its reason.
+  with its reason ([`FeedProblemUi`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/FeedProblemUi.kt), worded by [`feedProblemText`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/FeedProblemText.kt)).
 - A readable feed is stored unsubscribed by
   [`OpmlImporter.preview`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/OpmlImporter.kt).
   The ViewModel waits for the library to have it, then sets

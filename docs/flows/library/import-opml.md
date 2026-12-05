@@ -30,9 +30,8 @@ and [spec › Screens](../../spec.md#screens) (Import); the pipeline is in [feed
   at a time, the same fan-out [refresh](refresh-feeds.md) uses. Each fetch is a plain
   [`FeedFetcher.fetch`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFetcher.kt)
   and [`FeedParser.parse`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedParser.kt);
-  a failure keeps the row, with its reason from
-  [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt)
-  or [`NEEDS_LOGIN`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt).
+  a failure keeps the row, with its [`FeedProblem`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt), put into words on the row by
+  [`feedProblemText`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/FeedProblemText.kt).
 - As each feed comes back, the importer tells its
   [`ImportListener`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/OpmlImporter.kt);
   the ViewModel's `ReadTracker` turns that into

@@ -44,10 +44,10 @@ on the device; nothing of ours sits in between. The behaviour is in
   an upgrade to HTTPS alone isn't a move ([`FeedUrl.same`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/sync/FeedUrl.kt)).
 - The response becomes a
   [`FetchResult`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFetcher.kt).
-  Errors are worded once, in
+  Errors are named once, as a [`FeedProblem`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt), in
   [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt)
   and [`describeNetworkFailure`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt),
-  never with the URL; a login wall is
+  never with the URL; the stored feed status keeps its name, for diagnosis. A login wall is
   [`needsLogin`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt).
 - Not modified: [`FeedRepository.recordNotModified`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
   notes the time, which Home shows as when feeds were last checked
@@ -76,7 +76,7 @@ on the device; nothing of ours sits in between. The behaviour is in
 ## Where rules live
 
 - How many feeds at once: [`FEED_CONCURRENCY`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFanOut.kt).
-- What a status or failure means, and its wording: [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt).
+- What a status or failure means: [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt). Its wording: [`feedProblemText`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/FeedProblemText.kt).
 - Timeouts, retries and the user agent: [`HttpClients`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpClients.kt).
 - Asking for an address securely: [`secureUrl`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpsUpgrade.kt).
 - Moves and what a fetch writes: [`FeedRefresher`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedRefresher.kt) and [`FeedRepository`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).

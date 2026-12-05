@@ -54,7 +54,7 @@ class FeedFetcherTest {
         web.status("https://example.com/broken", HttpStatusCode.InternalServerError)
         assertEquals(FetchResult.Unavailable(403), web.fetcher.fetch("https://example.com/private"))
         val broken = web.fetcher.fetch("https://example.com/broken")
-        assertEquals(FetchResult.Failed("The show’s server is having problems"), broken)
+        assertEquals(FetchResult.Failed(FeedProblem.SERVER_TROUBLE), broken)
     }
 
     @Test
@@ -79,10 +79,10 @@ class FeedFetcherTest {
     }
 
     @Test
-    fun failuresAreDescribedReadably() {
-        assertEquals("No secure connection available", describeNetworkFailure(UnknownServiceException()))
-        assertEquals("Couldn’t connect", describeNetworkFailure(IllegalStateException()))
-        assertEquals("This show has gone", describeStatus(404))
+    fun failuresAreNamed() {
+        assertEquals(FeedProblem.INSECURE_ONLY, describeNetworkFailure(UnknownServiceException()))
+        assertEquals(FeedProblem.NO_CONNECTION, describeNetworkFailure(IllegalStateException()))
+        assertEquals(FeedProblem.GONE, describeStatus(404))
     }
 
     private class UnknownServiceException : Exception()
@@ -91,6 +91,6 @@ class FeedFetcherTest {
     fun redirectLoopsGiveUp() = runTest {
         web.redirect("https://a.example.com/", "https://b.example.com/", HttpStatusCode.Found)
         web.redirect("https://b.example.com/", "https://a.example.com/", HttpStatusCode.Found)
-        assertEquals(FetchResult.Failed("Too many redirects"), web.fetcher.fetch("https://a.example.com/"))
+        assertEquals(FetchResult.Failed(FeedProblem.TOO_MANY_REDIRECTS), web.fetcher.fetch("https://a.example.com/"))
     }
 }

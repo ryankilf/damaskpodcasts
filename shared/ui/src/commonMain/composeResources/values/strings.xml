@@ -144,6 +144,18 @@
     <string name="discover_subscribe_label">Subscribe to %1$s</string>
     <string name="discover_subscribing">Subscribing to %1$s</string>
     <string name="discover_subscribed">Subscribed</string>
+    <!-- Why a feed couldn't be read: they finish a sentence such as "Couldn’t read its feed: …". -->
+    <string name="feed_problem_gone">the show has gone</string>
+    <string name="feed_problem_busy">its server is busy</string>
+    <string name="feed_problem_server_trouble">its server is having problems</string>
+    <string name="feed_problem_needs_login">it needs a login or subscription</string>
+    <string name="feed_problem_insecure_only">it’s only offered over an insecure connection</string>
+    <string name="feed_problem_secure_failed">the secure connection failed</string>
+    <string name="feed_problem_timed_out">it took too long to answer</string>
+    <string name="feed_problem_no_connection">no connection</string>
+    <string name="feed_problem_too_many_redirects">its address keeps sending us elsewhere</string>
+    <string name="feed_problem_not_a_feed">it isn’t a podcast feed</string>
+    <string name="feed_problem_other">something went wrong</string>
     <string name="discover_feed_problem">Couldn’t read its feed: %1$s</string>
 
     <!-- Import -->

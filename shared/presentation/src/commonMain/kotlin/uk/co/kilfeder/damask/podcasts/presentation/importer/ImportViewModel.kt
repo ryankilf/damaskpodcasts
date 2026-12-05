@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.importer
 
+import uk.co.kilfeder.damask.podcasts.presentation.discover.toUi
+import uk.co.kilfeder.damask.podcasts.presentation.discover.FeedProblemUi
 import uk.co.kilfeder.damask.podcasts.presentation.genres.hueOf
 import uk.co.kilfeder.damask.podcasts.presentation.genres.categoryOptions
 import androidx.lifecycle.ViewModel
@@ -24,7 +26,7 @@ data class ImportRowUi(
     val artwork: ArtworkUi,
     val categoryId: String,
     /** Why the feed couldn't be read; it can still be subscribed and is retried on refresh. */
-    val problem: String?,
+    val problem: FeedProblemUi?,
     /**
      * Unticked shows aren't subscribed. Ticked by default, except shows whose feed couldn't be
      * read: those start unticked with the reason beside them, and can still be ticked.
@@ -77,7 +79,8 @@ sealed interface ImportUiState {
     /** Finished: the screen hands [count] to the app (which goes to Home) and resets. */
     data class Done(val count: Int) : ImportUiState
 
-    data class Failed(val message: String) : ImportUiState
+    /** The file isn't a list of podcasts. */
+    data object Failed : ImportUiState
 }
 
 class ImportViewModel internal constructor(private val graph: AppGraph) : ViewModel() {
@@ -92,8 +95,8 @@ class ImportViewModel internal constructor(private val graph: AppGraph) : ViewMo
             state.value = try {
                 candidates = graph.onDbSuspend { graph.importer.prepare(opml, listener = ReadTracker()) }
                 review(candidates.map { it.suggestedCategory.value })
-            } catch (e: FeedParseException) {
-                ImportUiState.Failed(e.message ?: "That file isn't an OPML export")
+            } catch (_: FeedParseException) {
+                ImportUiState.Failed
             }
         }
     }
@@ -181,7 +184,7 @@ class ImportViewModel internal constructor(private val graph: AppGraph) : ViewMo
                 title = c.title,
                 artwork = ArtworkUi.of(c.imageUrl, c.title, categories.hueOf(categoryIds[index])),
                 categoryId = categoryIds[index],
-                problem = c.problem,
+                problem = c.problem?.toUi(),
                 selected = c.problem == null,
             )
         }

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.feedProblemText
 import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import uk.co.kilfeder.damask.podcasts.ui.components.ShowListRow
 import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed
@@ -224,7 +225,7 @@ private fun DiscoverRow(row: DiscoverRowUi, actions: DiscoverActions, modifier: 
         }
         row.problem?.let {
             Text(
-                text = stringResource(Res.string.discover_feed_problem, it),
+                text = stringResource(Res.string.discover_feed_problem, feedProblemText(it)),
                 style = DamaskTextStyles.BodySmall,
                 color = MaterialTheme.colorScheme.error,
             )

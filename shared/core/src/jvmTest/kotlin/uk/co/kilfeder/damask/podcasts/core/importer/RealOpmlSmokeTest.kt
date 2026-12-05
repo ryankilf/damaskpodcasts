@@ -51,7 +51,7 @@ class RealOpmlSmokeTest {
                     "| ${c.title.take(40)} | ${doc?.itunesType.orEmpty()} | ${doc?.episodes?.size ?: "-"} | " +
                         "${doc?.episodes?.count { it.publishedAt == null } ?: "-"} | " +
                         "${doc?.episodes?.count { it.durationMs == null } ?: "-"} | $category | " +
-                        "${c.suggestedCategory.value} | ${c.problem.orEmpty()} |",
+                        "${c.suggestedCategory.value} | ${c.problem?.name.orEmpty()} |",
                 )
             }
             appendLine()
