@@ -87,7 +87,7 @@ private fun GenreRow(row: GenreRowUi, selected: Boolean, onClick: () -> Unit, mo
         selected = selected,
         onClick = onClick,
         minHeight = Sizes.GenreRowMinHeight,
-        modifier = modifier.padding(vertical = Spacing.Space1 / 2),
+        modifier = modifier.padding(vertical = Spacing.SpaceHalf),
         shape = MaterialTheme.shapes.medium,
         contentPadding = PaddingValues(horizontal = Spacing.Space3, vertical = Spacing.Space2),
         // Tinted with the genre's colour; the open one (tablets) full strength with a ring.

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -102,7 +103,7 @@ private fun CastStatus(target: CastTarget) {
 private fun Modifier.pulsing(): Modifier {
     val alpha by rememberInfiniteTransition().animateFloat(
         initialValue = 1f,
-        targetValue = Motion.CAST_PULSE_MIN_ALPHA,
+        targetValue = Alphas.CastPulseMin,
         animationSpec = infiniteRepeatable(
             animation = tween(Motion.CAST_PULSE_MS / 2, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,

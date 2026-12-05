@@ -25,11 +25,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.car.CarControls
 import uk.co.kilfeder.damask.podcasts.presentation.car.CarLibrary
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackController
 
-/** The artwork size sent when the car doesn't ask (design: the 256 px copy, or more if asked). */
-private const val DEFAULT_ART_SIZE = 256
-
-/** Never more than this, whatever the car asks (design: the 1024 px copy at most). */
-private const val MAX_ART_SIZE = 1024
 
 /**
  * Damask's media session as the car sees it (design: Damask for Android Auto): [CarLibrary]'s
@@ -45,7 +40,7 @@ internal class CarSessionCallback(
     private val playback: PlaybackController,
     private val scope: CoroutineScope,
 ) : MediaLibrarySession.Callback {
-    private var artSize = DEFAULT_ART_SIZE
+    private var artSize = ArtworkProvider.DEFAULT_SIZE
 
     /** Every list the car has asked for, so a change to the library can refresh them all. */
     private val shown = mutableSetOf<String>()
@@ -75,7 +70,7 @@ internal class CarSessionCallback(
     ): ListenableFuture<LibraryResult<MediaItem>> {
         // The car may ask for an artwork size; serve that, within reason.
         params?.extras?.getInt(MediaConstants.EXTRAS_KEY_MEDIA_ART_SIZE_PIXELS, 0)?.takeIf { it > 0 }
-            ?.let { artSize = it.coerceAtMost(MAX_ART_SIZE) }
+            ?.let { artSize = it.coerceAtMost(ArtworkProvider.MAX_SIZE) }
         val rootParams = LibraryParams.Builder().setExtras(carRootExtras()).build()
         return Futures.immediateFuture(LibraryResult.ofItem(carRoot(), rootParams))
     }

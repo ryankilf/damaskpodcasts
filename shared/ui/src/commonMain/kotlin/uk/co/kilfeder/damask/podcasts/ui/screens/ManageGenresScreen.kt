@@ -98,7 +98,7 @@ private fun CategoryRow(category: ManagedGenreUi, editing: GenreEditState, modif
     ) {
         ColourButton(category, enabled = !category.isSystem, onClick = { editing.open = GenreEdit.Colour(category) })
         Column(
-            verticalArrangement = Arrangement.spacedBy(Spacing.Space1 / 2),
+            verticalArrangement = Arrangement.spacedBy(Spacing.SpaceHalf),
             modifier = Modifier.weight(1f).padding(start = Spacing.Space1, end = Spacing.Space2),
         ) {
             GenreChip(category.name, category.hue)

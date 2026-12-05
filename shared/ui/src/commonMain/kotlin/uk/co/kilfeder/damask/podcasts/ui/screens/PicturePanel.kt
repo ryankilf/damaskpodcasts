@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -13,9 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import uk.co.kilfeder.damask.podcasts.ui.components.PositionBar
 import uk.co.kilfeder.damask.podcasts.ui.theme.OverVideo
-import uk.co.kilfeder.damask.podcasts.ui.theme.VIDEO_FADE_ALPHA
 import androidx.compose.ui.graphics.Brush
-import uk.co.kilfeder.damask.podcasts.ui.theme.VIDEO_DIM_ALPHA
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -133,7 +132,7 @@ private fun FullScreenTransport(
 ) {
     AnimatedVisibility(visible = shown, enter = fadeIn(), exit = fadeOut(), modifier = modifier) {
         val scrim = MaterialTheme.colorScheme.scrim
-        val fade = Brush.verticalGradient(listOf(scrim.copy(alpha = 0f), scrim.copy(alpha = VIDEO_FADE_ALPHA)))
+        val fade = Brush.verticalGradient(listOf(scrim.copy(alpha = 0f), scrim.copy(alpha = Alphas.VideoFade)))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -168,7 +167,7 @@ private fun VideoFrame(showing: Boolean, reveal: Reveal, dimmed: Boolean, modifi
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim))
         }
         // While the controls show, the picture dims, so they read on any video, light or dark.
-        val dim = MaterialTheme.colorScheme.scrim.copy(alpha = VIDEO_DIM_ALPHA)
+        val dim = MaterialTheme.colorScheme.scrim.copy(alpha = Alphas.VideoDim)
         AnimatedVisibility(dimmed, Modifier.matchParentSize(), enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize().background(dim))
         }

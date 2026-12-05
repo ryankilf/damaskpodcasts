@@ -232,6 +232,9 @@ internal class ShellActions(navigation: AppNavigation, val rowPlayer: RowPlayer)
     fun onSearch() = onSelectTab(Tab.SEARCH)
 
     fun onImport() = onNavigate(Destination.Import)
+
+    /** Storage full's Manage, wherever it shows: the Downloads list. */
+    fun onManageDownloads() = onNavigate(Destination.Downloads)
 }
 
 /** The episode whose screen (or show notes) is open, for highlighting it in lists. */

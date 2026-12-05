@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -99,7 +100,7 @@ internal fun ProgressRing(fraction: Float, size: Dp, color: Color, modifier: Mod
             val inset = stroke / 2
             val arc = androidx.compose.ui.geometry.Size(this.size.width - stroke, this.size.height - stroke)
             val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
-            drawArc(color.copy(alpha = TRACK_ALPHA), 0f, FULL_TURN, false, topLeft, arc, style = Stroke(stroke))
+            drawArc(color.copy(alpha = Alphas.RingTrack), 0f, FULL_TURN, false, topLeft, arc, style = Stroke(stroke))
             drawArc(
                 color = color,
                 startAngle = START_AT_TOP,
@@ -113,7 +114,6 @@ internal fun ProgressRing(fraction: Float, size: Dp, color: Color, modifier: Mod
     }
 }
 
-private const val TRACK_ALPHA = 0.25f
 private const val FULL_TURN = 360f
 private const val START_AT_TOP = -90f
 

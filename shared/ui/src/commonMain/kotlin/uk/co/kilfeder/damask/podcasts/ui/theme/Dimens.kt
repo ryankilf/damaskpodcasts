@@ -15,6 +15,9 @@ object Spacing {
     /** space-1: between a title and its meta line. */
     val Space1 = 4.dp
 
+    /** Half of space-1: between a row's title and the line under it. */
+    val SpaceHalf = Space1 / 2
+
     /** space-2: inside chips; between artwork and text. */
     val Space2 = 8.dp
 
@@ -49,7 +52,7 @@ object Sizes {
     val Icon = 24.dp
 
     /** Progress bars: half of space-2. */
-    val ProgressBarHeight = 4.dp
+    val ProgressBarHeight = Spacing.Space2 / 2
 
     /** Row artwork (EpisodeRow artboard). */
     val RowArtwork = 56.dp
@@ -217,7 +220,7 @@ object Sizes {
 
     /** The heart in the Settings footer. */
     val FooterHeart = 16.dp
-    val SwatchCheck = 24.dp
+    val SwatchCheck = Icon
 
     /** No space (a padding that's only there sometimes). */
     val None = 0.dp

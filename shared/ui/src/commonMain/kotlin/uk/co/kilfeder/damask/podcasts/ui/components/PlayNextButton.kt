@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import uk.co.kilfeder.damask.podcasts.ui.resources.pause
 import uk.co.kilfeder.damask.podcasts.ui.components.PlayPauseIcon
 import uk.co.kilfeder.damask.podcasts.ui.components.damaskButton
@@ -31,9 +32,6 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NextUpUi
-
-/** The time beside "Resume" or "Play" is a little quieter than the word. */
-private const val BUTTON_TIME_ALPHA = 0.8f
 
 /**
  * "Resume · 32 min left" or "Play · 47 min", and "Pause" while it plays; just the word when
@@ -78,7 +76,7 @@ internal fun PlayNextButton(
                 display = stringResource(Res.string.show_button_time, it.summary),
                 style = DamaskTextStyles.Time,
                 color = colors.onPrimary,
-                modifier = Modifier.alpha(BUTTON_TIME_ALPHA),
+                modifier = Modifier.alpha(Alphas.OnButtonSecondary),
             )
         }
     }

@@ -7,12 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
-/** How far the picture dims while its controls show, so they read on any video. */
-internal const val VIDEO_DIM_ALPHA = 0.5f
-
-/** How dark the extra fade behind full screen's bottom controls gets. */
-internal const val VIDEO_FADE_ALPHA = 0.6f
-
 private val OnVideo = Color(0xFFFFFFFF)
 private val VideoInk = Color(0xFF000000)
 

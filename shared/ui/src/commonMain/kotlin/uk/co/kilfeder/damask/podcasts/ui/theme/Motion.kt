@@ -23,9 +23,8 @@ object Motion {
     /** Where the new play/pause icon grows from. */
     const val PLAY_PAUSE_START_SCALE = 0.85f
 
-    /** The cast icon pulsing while it connects (design: 1.2 s a cycle, down to 30%). */
+    /** The cast icon pulsing while it connects (design: 1.2 s a cycle, down to [Alphas.CastPulseMin]). */
     const val CAST_PULSE_MS = 1200
-    const val CAST_PULSE_MIN_ALPHA = 0.3f
 
     /**
      * Now Playing's picture turns over, like a card, between the cover and the video: half a turn,

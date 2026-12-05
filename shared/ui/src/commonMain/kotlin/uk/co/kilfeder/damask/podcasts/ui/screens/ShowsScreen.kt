@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.ShowListRow
 import uk.co.kilfeder.damask.podcasts.ui.ShellActions
 import androidx.compose.foundation.layout.fillMaxSize
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_order_label
@@ -13,12 +14,9 @@ import androidx.compose.foundation.layout.Row
 import uk.co.kilfeder.damask.podcasts.ui.components.OrderChip
 import uk.co.kilfeder.damask.podcasts.presentation.shows.ShowsOrder
 import uk.co.kilfeder.damask.podcasts.ui.components.SearchField
-import uk.co.kilfeder.damask.podcasts.ui.components.SelectableListRow
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_no_match
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_filter
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.pluralStringResource
@@ -37,13 +34,10 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.shows.ShowRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.shows.ShowsUiState
 import uk.co.kilfeder.damask.podcasts.presentation.shows.ShowsViewModel
-import uk.co.kilfeder.damask.podcasts.ui.components.Artwork
 import uk.co.kilfeder.damask.podcasts.ui.components.LastPlayedText
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_count
-import uk.co.kilfeder.damask.podcasts.ui.resources.shows_untitled
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
-import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 
 /**
@@ -106,19 +100,7 @@ private fun ShowsContent(
 
 @Composable
 private fun ShowRow(show: ShowRowUi, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    SelectableListRow(selected, onClick, Sizes.ShowRowMinHeight, modifier) {
-        Artwork(show.artwork, size = Sizes.ShowRowArtwork)
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space1 / 2), modifier = Modifier.weight(1f)) {
-            Text(
-                text = show.title.ifBlank { stringResource(Res.string.shows_untitled) },
-                style = DamaskTextStyles.Title,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            ShowMeta(show)
-        }
-    }
+    ShowListRow(show.artwork, show.title, onClick, modifier, selected = selected) { ShowMeta(show) }
 }
 
 /** "History · Last played 4 days ago", the exact time on long press. */

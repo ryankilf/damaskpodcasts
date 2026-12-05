@@ -7,16 +7,11 @@ import android.content.Context
 import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Typeface
 import android.net.Uri
 import android.os.ParcelFileDescriptor
-import androidx.compose.ui.graphics.toArgb
 import kotlinx.coroutines.runBlocking
 import uk.co.kilfeder.damask.podcasts.DamaskApplication
-import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
-import uk.co.kilfeder.damask.podcasts.ui.theme.GenreTonesLight
+import uk.co.kilfeder.damask.podcasts.ui.components.initialsTile
 import java.io.File
 
 /**
@@ -57,7 +52,7 @@ class ArtworkProvider : ContentProvider() {
         // is tried again next time rather than the tile being cached for good.
         val fetchFailed = picture == null && art.url != null
         val target = if (fetchFailed) File.createTempFile("tile", ".png", directory) else file
-        val bitmap = picture ?: tile(art.fallback, size)
+        val bitmap = picture ?: initialsTile(art.fallback, size)
         target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, QUALITY, it) }
         return target to fetchFailed
     }
@@ -81,23 +76,6 @@ class ArtworkProvider : ContentProvider() {
         }
     }
 
-    /** The phone's placeholder: the show's initials on its genre's colour. */
-    private fun tile(fallback: ArtworkFallback, size: Int): Bitmap {
-        val tones = GenreTonesLight.getValue(fallback.hue)
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.drawColor(tones.container.toArgb())
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = tones.onContainer.toArgb()
-            textSize = size * INITIALS_SCALE
-            typeface = Typeface.DEFAULT_BOLD
-            textAlign = Paint.Align.CENTER
-        }
-        val baseline = size / 2f - (paint.descent() + paint.ascent()) / 2f
-        canvas.drawText(fallback.initials, size / 2f, baseline, paint)
-        return bitmap
-    }
-
     override fun query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor? = null
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
@@ -111,11 +89,13 @@ class ArtworkProvider : ContentProvider() {
         private const val SIZE = "s"
         private const val DIRECTORY = "car-art"
         private const val MIN_SIZE = 64
-        private const val MAX_SIZE = 1024
-        private const val QUALITY = 100
 
-        /** Initials take this share of the tile's side, as on the phone. */
-        private const val INITIALS_SCALE = 0.32f
+        /** The car's art when it doesn't ask for a size (design: the 256 px copy). */
+        const val DEFAULT_SIZE = 256
+
+        /** Never more than this, whatever the car asks (design: the 1024 px copy at most). */
+        const val MAX_SIZE = 1024
+        private const val QUALITY = 100
 
         fun uriOf(context: Context, path: String, size: Int): Uri = Uri.Builder()
             .scheme("content")

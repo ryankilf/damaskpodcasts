@@ -22,6 +22,6 @@ internal fun GenreChip(genre: String, hue: GenreHue, modifier: Modifier = Modifi
         maxLines = 1,
         modifier = modifier
             .background(tones.container, PillShape)
-            .padding(horizontal = Spacing.Space2, vertical = Spacing.Space1 / 2),
+            .padding(horizontal = Spacing.Space2, vertical = Spacing.SpaceHalf),
     )
 }

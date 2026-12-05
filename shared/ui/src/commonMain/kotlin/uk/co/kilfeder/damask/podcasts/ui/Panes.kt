@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +28,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.navigation.Destination
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Tab
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import uk.co.kilfeder.damask.podcasts.ui.components.FadeThrough
-import uk.co.kilfeder.damask.podcasts.ui.screens.GenreQueueScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.GenresScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.HomeScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.ImportScreen
@@ -39,11 +37,8 @@ import uk.co.kilfeder.damask.podcasts.ui.screens.PlayedScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.DiscoverScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.SettingsScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.LicencesScreen
-import uk.co.kilfeder.damask.podcasts.ui.screens.ShowPageActions
-import uk.co.kilfeder.damask.podcasts.ui.screens.ShowScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.ShowsScreen
 import uk.co.kilfeder.damask.podcasts.ui.screens.ShowNotesScreen
-import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 
 /** On wide layouts Home and Played show the playing episode beside the list. */
 private fun Tab.pairsWithPlayer() = this == Tab.HOME || this == Tab.PLAYED
@@ -183,33 +178,11 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
     // narrower, centred screen but never the navigation rail. Not top and bottom, so the artwork's
     // glow on Now Playing fades out over the app bar instead of stopping in a hard line.
     Box(contentAlignment = Alignment.TopCenter, modifier = modifier.clip(SidesOnly)) {
-        val readable = Modifier.widthIn(max = Sizes.MaxContentWidth).fillMaxSize()
+        val readable = Modifier.readableWidth()
         when (top) {
-            is Destination.GenreQueue -> GenreQueueScreen(
-                graph = graph,
-                categoryId = top.categoryId,
-                onOpenEpisode = { actions.onOpenEpisode(it, PlaySource.Genre(top.categoryId)) },
-                rowPlayer = actions.rowPlayer,
-                modifier = readable,
-                showHeader = true,
-                onBack = actions::onBack,
-                onLeave = actions::onBack,
-                onFindShows = actions::onSearch,
-                onManageDownloads = { actions.onNavigate(Destination.Downloads) },
-            )
+            is Destination.GenreQueue -> ShellGenreScreen(top.categoryId, graph, actions, readable)
             is Destination.Episode -> EpisodeScreen(top.id, graph, actions, Modifier.fillMaxSize(), top.source)
-            is Destination.Show -> ShowScreen(
-                graph = graph,
-                showId = top.showId,
-                actions = ShowPageActions(
-                    actions::onOpenEpisode,
-                    actions::onUnsubscribe,
-                    onBack = actions::onBack,
-                    onManageDownloads = { actions.onNavigate(Destination.Downloads) },
-                ),
-                rowPlayer = actions.rowPlayer,
-                modifier = readable,
-            )
+            is Destination.Show -> ShellShowScreen(top.showId, graph, actions, readable)
             Destination.InProgress ->
                 InProgressScreen(graph, actions::onOpenEpisode, actions.rowPlayer, modifier = readable)
             is Destination.ShowNotes -> ShowNotesScreen(graph, top.id, onClose = actions::onBack, modifier = readable)
@@ -217,7 +190,7 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
                 graph = graph,
                 onImport = actions::onImport,
                 onLicences = { actions.onNavigate(Destination.Licences) },
-                onDownloads = { actions.onNavigate(Destination.Downloads) },
+                onDownloads = actions::onManageDownloads,
                 modifier = readable,
             )
             Destination.Licences -> LicencesScreen(graph, modifier = readable)
@@ -252,7 +225,7 @@ private fun TabContent(tab: Tab, graph: AppGraph, actions: ShellActions, modifie
             onOpenEpisode = actions::onOpenEpisode,
             onSeeAllInProgress = { actions.onNavigate(Destination.InProgress) },
             rowPlayer = actions.rowPlayer,
-            onManageDownloads = { actions.onNavigate(Destination.Downloads) },
+            onManageDownloads = actions::onManageDownloads,
             modifier = modifier,
         )
         Tab.GENRES -> GenresScreen(graph, onOpenGenre = actions::onOpenGenre, modifier = modifier)

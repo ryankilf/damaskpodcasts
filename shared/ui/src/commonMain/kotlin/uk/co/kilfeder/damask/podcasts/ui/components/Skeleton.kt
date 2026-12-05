@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -30,9 +31,6 @@ import androidx.compose.ui.unit.Dp
 import uk.co.kilfeder.damask.podcasts.ui.theme.Motion
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
-
-/** The skeleton's pattern strength (design: the damask at 10% of on-surface-variant). */
-private const val SKELETON_PATTERN_ALPHA = 0.10f
 
 /** Each placeholder row's title and meta widths, as the design varies them so it reads as a list. */
 private val ROW_WIDTHS = listOf(
@@ -95,7 +93,7 @@ private fun SkeletonBlock(
         modifier
             .clip(shape)
             .background(colors.surfaceContainerHigh)
-            .damaskFill(colors.onSurfaceVariant, Sizes.DamaskPitchMedium, SKELETON_PATTERN_ALPHA, drift),
+            .damaskFill(colors.onSurfaceVariant, Sizes.DamaskPitchMedium, Alphas.SkeletonPattern, drift),
     )
 }
 

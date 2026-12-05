@@ -106,9 +106,8 @@ internal fun PlayButton(
     ) {
         // Drawn inside the button, over its fill and under the icon; not on the grey disabled fill.
         val scheme = MaterialTheme.colorScheme
-        val tone = damaskTone(scheme.primary, scheme.onPrimary)
-        val pattern = if (enabled) Modifier.damaskFill(tone, pitch, alpha = 1f) else Modifier
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().clip(CircleShape).then(pattern)) {
+        val pattern = if (enabled) Modifier.damaskOver(scheme.primary, scheme.onPrimary, pitch) else Modifier
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().then(pattern)) {
             PlayPauseIcon(playing, Modifier.size(iconSize))
         }
     }

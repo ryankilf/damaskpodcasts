@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
+import uk.co.kilfeder.damask.podcasts.ui.components.ShowListRow
 import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.setValue
@@ -56,9 +58,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.discover.DiscoverRowState
 import uk.co.kilfeder.damask.podcasts.presentation.discover.DiscoverRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.discover.DiscoverUiState
 import uk.co.kilfeder.damask.podcasts.presentation.discover.DiscoverViewModel
-import uk.co.kilfeder.damask.podcasts.ui.components.Artwork
 import uk.co.kilfeder.damask.podcasts.ui.components.SearchField
-import uk.co.kilfeder.damask.podcasts.ui.components.SelectableListRow
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_busy
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_failed
@@ -71,16 +71,12 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.discover_subscribed
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_subscribing
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_feed_problem
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_search
-import uk.co.kilfeder.damask.podcasts.ui.resources.shows_untitled
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 
 /** Placeholder rows while a first search runs (a screenful). */
 private const val SKELETON_ROWS = 6
-
-/** The previous results' opacity while a refined search runs (design: 0.6). */
-private const val REFRESHING_ALPHA = 0.6f
 
 /** What a Discover row can ask for: subscribe, or open (a show you have, or one to preview). */
 private class DiscoverActions(
@@ -193,7 +189,7 @@ private fun DiscoverBody(state: DiscoverUiState, actions: DiscoverActions, modif
             is DiscoverResults.Found -> {
                 // Refining: the previous results stay, dimmed, until the new ones arrive.
                 val alpha by animateFloatAsState(
-                    targetValue = if (results.refreshing) REFRESHING_ALPHA else 1f,
+                    targetValue = if (results.refreshing) Alphas.Refreshing else 1f,
                     animationSpec = tween(Motion.FADE_IN_MS),
                     label = "refreshing",
                 )
@@ -209,33 +205,30 @@ private fun DiscoverBody(state: DiscoverUiState, actions: DiscoverActions, modif
 @Composable
 private fun DiscoverRow(row: DiscoverRowUi, actions: DiscoverActions, modifier: Modifier = Modifier) {
     val open = { row.showId?.let(actions.onOpenShow) ?: actions.onOpen(row.key) }
-    SelectableListRow(selected = false, onClick = open, minHeight = Sizes.ShowRowMinHeight, modifier = modifier) {
-        Artwork(row.artwork, size = Sizes.ShowRowArtwork)
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space1 / 2), modifier = Modifier.weight(1f)) {
+    ShowListRow(
+        artwork = row.artwork,
+        title = row.title,
+        onClick = open,
+        modifier = modifier,
+        titleLines = 2,
+        end = { SubscribeAction(row, onSubscribe = { actions.onSubscribe(row.key) }) },
+    ) {
+        if (row.author.isNotBlank()) {
             Text(
-                text = row.title.ifBlank { stringResource(Res.string.shows_untitled) },
-                style = DamaskTextStyles.Title,
-                maxLines = 2,
+                text = row.author,
+                style = DamaskTextStyles.BodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (row.author.isNotBlank()) {
-                Text(
-                    text = row.author,
-                    style = DamaskTextStyles.BodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            row.problem?.let {
-                Text(
-                    text = stringResource(Res.string.discover_feed_problem, it),
-                    style = DamaskTextStyles.BodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
         }
-        SubscribeAction(row, onSubscribe = { actions.onSubscribe(row.key) })
+        row.problem?.let {
+            Text(
+                text = stringResource(Res.string.discover_feed_problem, it),
+                style = DamaskTextStyles.BodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 }
 

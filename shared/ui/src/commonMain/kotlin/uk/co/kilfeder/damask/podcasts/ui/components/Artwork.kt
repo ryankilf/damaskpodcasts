@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.ui.theme.genreTones
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkFallback
@@ -21,11 +22,9 @@ import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 
-/** How strong artwork's hairline edge is. */
-private const val EDGE_ALPHA = 0.16f
-
 /** Initials take this share of the tile's side. */
-private const val INITIALS_SCALE = 0.32f
+/** Initials take this share of the tile's side (the car's tile too: [initialsTile]). */
+internal const val INITIALS_SCALE = 0.32f
 
 /**
  * Show or episode artwork. Decorative: the title next to it says what it is, so screen readers
@@ -46,7 +45,7 @@ internal fun Artwork(
     shape: Shape = MaterialTheme.shapes.small,
 ) {
     val (url, fallback) = artwork
-    val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = EDGE_ALPHA)
+    val edge = MaterialTheme.colorScheme.onSurface.copy(alpha = Alphas.ArtworkEdge)
     val tones = genreTones(fallback.hue)
     Box(
         contentAlignment = Alignment.Center,

@@ -1,6 +1,5 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Category
@@ -36,9 +34,6 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.now_playing_empty_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_pick_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_pick_title
 import uk.co.kilfeder.damask.podcasts.ui.screens.EmptyState
-import uk.co.kilfeder.damask.podcasts.ui.screens.GenreQueueScreen
-import uk.co.kilfeder.damask.podcasts.ui.screens.ShowPageActions
-import uk.co.kilfeder.damask.podcasts.ui.screens.ShowScreen
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 
 /** The right-hand pane beside Home and Played: whatever's playing, at most [Sizes.PlayerPaneMaxWidth]. */
@@ -83,19 +78,7 @@ internal fun ShowPane(showId: String?, graph: AppGraph, actions: ShellActions, m
         return
     }
     Box(contentAlignment = Alignment.TopStart, modifier = modifier) {
-        ShowScreen(
-            graph = graph,
-            showId = showId,
-            actions = ShowPageActions(
-                actions::onOpenEpisode,
-                actions::onUnsubscribe,
-                onBack = null,
-                onManageDownloads = { actions.onNavigate(Destination.Downloads) },
-            ),
-            rowPlayer = actions.rowPlayer,
-            modifier = Modifier.widthIn(max = Sizes.MaxContentWidth).fillMaxSize(),
-            background = MaterialTheme.colorScheme.surfaceContainerLow,
-        )
+        ShellShowScreen(showId, graph, actions, Modifier.readableWidth(), inPane = true)
     }
 }
 
@@ -131,16 +114,6 @@ private fun GenreDetail(categoryId: String?, actions: ShellActions, graph: AppGr
         return
     }
     Box(contentAlignment = Alignment.TopStart, modifier = modifier.fillMaxSize()) {
-        GenreQueueScreen(
-            graph = graph,
-            categoryId = categoryId,
-            onOpenEpisode = { actions.onOpenEpisode(it, PlaySource.Genre(categoryId)) },
-            rowPlayer = actions.rowPlayer,
-            modifier = Modifier.widthIn(max = Sizes.MaxContentWidth).fillMaxSize(),
-            showHeader = true,
-            onLeave = actions::onBack,
-            onFindShows = actions::onSearch,
-            onManageDownloads = { actions.onNavigate(Destination.Downloads) },
-        )
+        ShellGenreScreen(categoryId, graph, actions, Modifier.readableWidth(), inPane = true)
     }
 }

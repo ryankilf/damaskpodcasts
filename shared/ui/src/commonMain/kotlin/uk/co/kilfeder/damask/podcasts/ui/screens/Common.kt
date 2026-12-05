@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material3.Button
@@ -114,7 +115,7 @@ private fun DamaskTile(icon: ImageVector, modifier: Modifier = Modifier) {
             .size(Sizes.EmptyStateTile)
             .clip(MaterialTheme.shapes.medium)
             .background(colors.surfaceContainerLow)
-            .damaskFill(colors.onSurfaceVariant, Sizes.DamaskPitchPanel, alpha = PANEL_PATTERN_ALPHA),
+            .damaskFill(colors.onSurfaceVariant, Sizes.DamaskPitchPanel, alpha = Alphas.PanelPattern),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -129,9 +130,6 @@ private fun DamaskTile(icon: ImageVector, modifier: Modifier = Modifier) {
         }
     }
 }
-
-/** The empty-state tile's pattern is a little lighter than the play button's. */
-private const val PANEL_PATTERN_ALPHA = 0.14f
 
 /** A section's heading, with an optional line under it ([body]) and a button at its end ([action]). */
 internal fun LazyListScope.sectionHeader(

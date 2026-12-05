@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.draw.clip
@@ -11,9 +12,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.Dp
-
-/** The diaper pattern's opacity on filled play buttons (design-system README › Damask). */
-private const val DIAPER_ALPHA = 0.16f
 
 /**
  * A diamond's half-width and half-height as fractions of the grid step (4 and 7 on a 9-unit step).
@@ -34,7 +32,7 @@ private const val HALF_HEIGHT = 7f / 9f
 internal fun Modifier.damaskFill(
     color: Color,
     pitch: Dp,
-    alpha: Float = DIAPER_ALPHA,
+    alpha: Float = Alphas.Pattern,
     drift: () -> Float = { 0f },
 ): Modifier = drawBehind {
     val step = pitch.toPx() / 2
@@ -86,4 +84,13 @@ internal fun Modifier.damaskButton(
     pitch: Dp,
     shape: Shape = CircleShape,
     strength: Float = DAMASK_TONE,
-): Modifier = clip(shape).background(fill).damaskFill(damaskTone(fill, onFill, strength), pitch, alpha = 1f)
+): Modifier = clip(shape).background(fill).damaskOver(fill, onFill, pitch, shape, strength)
+
+/** The button's damask alone, for a button that paints its own [fill] (Now Playing's play). */
+internal fun Modifier.damaskOver(
+    fill: Color,
+    onFill: Color,
+    pitch: Dp,
+    shape: Shape = CircleShape,
+    strength: Float = DAMASK_TONE,
+): Modifier = clip(shape).damaskFill(damaskTone(fill, onFill, strength), pitch, alpha = 1f)

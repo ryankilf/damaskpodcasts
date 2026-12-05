@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
@@ -71,9 +72,6 @@ private fun highlightOn(background: Color): Color {
         colors.primaryContainer
     }
 }
-
-/** A played episode's artwork on a show page (design hand-off › Show). */
-private const val DIMMED_ART_ALPHA = 0.5f
 
 /**
  * One episode (design hand-off › EpisodeRow): artwork, two-line title, "show · time" with the
@@ -189,7 +187,7 @@ private fun RowContent(
             .heightIn(min = Sizes.RowMinHeight)
             .padding(horizontal = Spacing.Space4, vertical = Spacing.Space2),
     ) {
-        Artwork(row.artwork, Modifier.alpha(if (dimmed) DIMMED_ART_ALPHA else 1f))
+        Artwork(row.artwork, Modifier.alpha(if (dimmed) Alphas.Dimmed else 1f))
         Column(
             verticalArrangement = Arrangement.spacedBy(Spacing.Space1),
             modifier = Modifier.weight(1f),
@@ -228,10 +226,7 @@ private fun RowEnd(
 
 /** Offline with no copy here: dimmed, and it says why (spec › Storage › Offline). */
 private fun Modifier.unplayable(unplayable: Boolean, label: String): Modifier =
-    if (unplayable) alpha(UNPLAYABLE_ALPHA).semantics { stateDescription = label } else this
-
-/** Unplayable rows (offline, nothing on the device), as drawn: 38%. */
-private const val UNPLAYABLE_ALPHA = 0.38f
+    if (unplayable) alpha(Alphas.Disabled).semantics { stateDescription = label } else this
 
 /** Selecting, tapping a row ticks it (a checkbox); otherwise it opens the episode. */
 private fun selectableOrClickable(selection: RowSelection?, onClick: () -> Unit): Modifier = when (selection) {
@@ -253,7 +248,7 @@ private fun SelectionMark(selection: RowSelection, modifier: Modifier = Modifier
         RowSelection.UNTICKED -> Triple(Icons.Rounded.CheckBoxOutlineBlank, colors.onSurfaceVariant, null)
         RowSelection.DOWNLOADED -> Triple(
             DownloadedIcon,
-            colors.onSurfaceVariant.copy(alpha = UNPLAYABLE_ALPHA),
+            colors.onSurfaceVariant.copy(alpha = Alphas.Disabled),
             stringResource(Res.string.dl_select_already),
         )
         RowSelection.UNAVAILABLE -> return

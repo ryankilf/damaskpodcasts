@@ -103,7 +103,7 @@ internal fun SettingRow(
         } else {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Space1 / 2)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.SpaceHalf)) {
             Text(title, style = DamaskTextStyles.Body, color = MaterialTheme.colorScheme.onSurface)
             body?.let {
                 Text(it, style = DamaskTextStyles.BodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -85,7 +85,7 @@ private fun MiniPlayerBar(
             .padding(start = Spacing.Space4, end = Spacing.Space1),
     ) {
         Artwork(player.artwork, size = Sizes.MiniPlayerArtwork)
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Space1 / 2), modifier = Modifier.weight(1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.SpaceHalf), modifier = Modifier.weight(1f)) {
             Text(
                 text = player.title,
                 style = DamaskTextStyles.Label,
