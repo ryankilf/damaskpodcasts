@@ -1,10 +1,12 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
-import uk.co.kilfeder.damask.podcasts.ui.components.mobileDataAnswers
+import uk.co.kilfeder.damask.podcasts.presentation.navigation.Tab
+import uk.co.kilfeder.damask.podcasts.presentation.app.AppIntents
+import uk.co.kilfeder.damask.podcasts.presentation.app.AppNavigation
+import uk.co.kilfeder.damask.podcasts.ui.components.appIntents
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_deleted
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_stopped_asking
 import uk.co.kilfeder.damask.podcasts.ui.components.MobileDataDialog
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.MobileDataAnswers
 import uk.co.kilfeder.damask.podcasts.ui.components.ArtworkKeyInterceptor
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.annotation.ExperimentalCoilApi
@@ -56,8 +58,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.AppViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.app.Stage
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Destination
-import uk.co.kilfeder.damask.podcasts.presentation.navigation.Tab
-import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_added
 import uk.co.kilfeder.damask.podcasts.ui.screens.Loading
@@ -108,44 +108,13 @@ fun App(
                 Stage.MAIN -> Shell(
                     state = state,
                     graph = graph,
-                    intents = AppIntents(
-                        onSelectTab = viewModel::onSelectTab,
-                        onNavigate = viewModel::onNavigate,
-                        onOpenEpisode = viewModel::onOpenEpisode,
-                        onRowPlayPause = viewModel::onRowPlayPause,
-                        onOpenGenre = viewModel::onOpenGenre,
-                        onOpenShow = viewModel::onOpenShow,
-                        onUnsubscribe = viewModel::onUnsubscribe,
-                        onMessageAction = viewModel::onMessageAction,
-                        onBack = viewModel::onBack,
-                        onImportFinish = viewModel::onImportFinished,
-                        onMessageShow = viewModel::onMessageShown,
-                        mobileData = mobileDataAnswers(viewModel),
-                    ),
+                    intents = appIntents(viewModel),
                 )
             }
         }
         }
     }
 }
-
-/** Everything the shell can ask of [AppViewModel]. */
-private class AppIntents(
-    val onSelectTab: (Tab) -> Unit,
-    val onNavigate: (Destination) -> Unit,
-    val onOpenEpisode: (EpisodeId, PlaySource?) -> Unit,
-    val onRowPlayPause: (EpisodeId, PlaySource) -> Unit,
-    val onOpenGenre: (String) -> Unit,
-    val onOpenShow: (String) -> Unit,
-    val onUnsubscribe: (String, String) -> Unit,
-    /** A snackbar's button (Undo, Resume here). */
-    val onMessageAction: (AppMessage) -> Unit,
-    val onBack: () -> Boolean,
-    val onImportFinish: (Int) -> Unit,
-    val onMessageShow: () -> Unit,
-    /** The mobile-data dialog's two answers. */
-    val mobileData: MobileDataAnswers,
-)
 
 /**
  * Navigation and panes for every window width (spec › Tablets and window sizes): bottom tabs on
@@ -157,7 +126,7 @@ private fun Shell(state: AppUiState, graph: AppGraph, intents: AppIntents, modif
     val top = state.nav.top
     val snackbars = remember { SnackbarHostState() }
     ShowMessages(state.message, snackbars, intents)
-    state.mobileDataPrompt?.let { MobileDataDialog(it, intents.mobileData) }
+    state.mobileDataPrompt?.let { MobileDataDialog(it, intents) }
     BackHandler(enabled = top != null) { intents.onBack() }
     val scope = rememberCoroutineScope()
     val showMessage: (String) -> Unit = remember(snackbars, scope) {
@@ -181,25 +150,13 @@ private fun ShellLayout(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val width = widthClassOf(maxWidth, maxHeight)
         val actions = ShellActions(
-            onSelectTab = intents.onSelectTab,
-            onNavigate = intents.onNavigate,
-            onOpenEpisode = intents.onOpenEpisode,
-            onOpenGenre = intents.onOpenGenre,
-            onOpenShow = intents.onOpenShow,
-            onUnsubscribe = intents.onUnsubscribe,
-            onImportFinish = intents.onImportFinish,
-            onBack = { intents.onBack() },
-            // Back then on, in one go: the screen it replaces never shows in between.
-            onReplace = { destination ->
-                intents.onBack()
-                intents.onNavigate(destination)
-            },
-            rowPlayer = RowPlayer(state.playing, state.playingNow, intents.onRowPlayPause, openedEpisode(state)),
+            navigation = intents,
+            rowPlayer = RowPlayer(state.playing, state.playingNow, intents::onRowPlayPause, openedEpisode(state)),
         )
         Row(Modifier.fillMaxSize()) {
             val compact = width == WidthClass.COMPACT
             val onSettings = { intents.onNavigate(Destination.Settings) }
-            if (!compact) TabRail(state.nav.tab, intents.onSelectTab, onSettings)
+            if (!compact) TabRail(state.nav.tab, intents::onSelectTab, onSettings)
             // Two-pane layouts have no app bar: each pane has its own heading (TabletGenres artboard).
             val panes = isTwoPaneLayout(state, width)
             Scaffold(
@@ -210,8 +167,8 @@ private fun ShellLayout(
                             tab = state.nav.tab,
                             showTabs = compact,
                             playingShown = playingIsOnScreen(state, width),
-                            onSelectTab = intents.onSelectTab,
-                            onNavigate = intents.onNavigate,
+                            onSelectTab = intents::onSelectTab,
+                            onNavigate = intents::onNavigate,
                         )
                     }
                 },
@@ -227,8 +184,8 @@ private fun ShowMessages(
     snackbars: SnackbarHostState,
     intents: AppIntents,
 ) {
-    val messageShown by rememberUpdatedState(intents.onMessageShow)
-    val messageAction by rememberUpdatedState(intents.onMessageAction)
+    val messageShown by rememberUpdatedState(intents::onMessageShown)
+    val messageAction by rememberUpdatedState(intents::onMessageAction)
     // Above the return: it must stay when the message clears.
     val scope = rememberCoroutineScope()
     message ?: return
@@ -263,20 +220,19 @@ private fun ShowMessages(
 }
 
 /** What the shell's screens can ask for. */
-internal class ShellActions(
-    val onSelectTab: (Tab) -> Unit,
-    val onNavigate: (Destination) -> Unit,
-    /** Opens an episode's screen without playing it. */
-    val onOpenEpisode: (EpisodeId, PlaySource?) -> Unit,
-    val onOpenGenre: (String) -> Unit,
-    val onOpenShow: (String) -> Unit,
-    val onUnsubscribe: (String, String) -> Unit,
-    val onImportFinish: (Int) -> Unit,
-    val onBack: () -> Unit,
-    /** Replaces the screen on top with [Destination] (a form with its result): Back skips the form. */
-    val onReplace: (Destination) -> Unit,
-    val rowPlayer: RowPlayer,
-)
+internal class ShellActions(navigation: AppNavigation, val rowPlayer: RowPlayer) : AppNavigation by navigation {
+    /** Replaces the screen on top with [destination] (a form with its result): Back skips the form. */
+    fun onReplace(destination: Destination) {
+        // Back then on, in one go: the screen it replaces never shows in between.
+        onBack()
+        onNavigate(destination)
+    }
+
+    /** Search: Discover's tab. */
+    fun onSearch() = onSelectTab(Tab.SEARCH)
+
+    fun onImport() = onNavigate(Destination.Import)
+}
 
 /** The episode whose screen (or show notes) is open, for highlighting it in lists. */
 private fun openedEpisode(state: AppUiState): EpisodeId? = when (val top = state.nav.top) {

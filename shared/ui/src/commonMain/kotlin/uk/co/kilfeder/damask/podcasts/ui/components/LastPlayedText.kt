@@ -9,7 +9,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.format.Summarised
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.genres_last
 import uk.co.kilfeder.damask.podcasts.ui.resources.genres_never
-import uk.co.kilfeder.damask.podcasts.ui.resources.row_meta
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 
 /**
@@ -23,13 +22,12 @@ internal fun LastPlayedText(
     before: String? = null,
     after: String? = null,
 ) {
-    var text = if (last == null) {
+    val played = if (last == null) {
         stringResource(Res.string.genres_never)
     } else {
         stringResource(Res.string.genres_last, last.summary)
     }
-    before?.let { text = stringResource(Res.string.row_meta, it, text) }
-    after?.let { text = stringResource(Res.string.row_meta, text, it) }
+    val text = metaLine(before, played, after)
     val style = DamaskTextStyles.BodySmall
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     if (last == null) {

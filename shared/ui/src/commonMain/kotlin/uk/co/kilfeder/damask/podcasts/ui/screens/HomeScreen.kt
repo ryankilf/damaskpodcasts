@@ -20,8 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Podcasts
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
@@ -42,13 +40,9 @@ import uk.co.kilfeder.damask.podcasts.presentation.home.HomeViewModel
 import uk.co.kilfeder.damask.podcasts.ui.components.EpisodeRow
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_empty
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_body
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_title
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_search
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_caught_up_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_caught_up_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_check_now
-import uk.co.kilfeder.damask.podcasts.ui.resources.import_subscriptions
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_up_next
 import uk.co.kilfeder.damask.podcasts.ui.resources.mark_played
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
@@ -116,15 +110,7 @@ private fun HomeEmpty(
             TextButton(onClick = onRefresh) { Text(stringResource(Res.string.home_check_now)) }
         }
     } else {
-        EmptyState(
-            icon = Icons.Rounded.Podcasts,
-            title = stringResource(Res.string.home_no_shows_title),
-            body = stringResource(Res.string.home_no_shows_body),
-            modifier = modifier,
-        ) {
-            Button(onClick = onSearch) { Text(stringResource(Res.string.home_search)) }
-            TextButton(onClick = onImport) { Text(stringResource(Res.string.import_subscriptions)) }
-        }
+        NoShowsYet(onSearch, onImport, modifier)
     }
 }
 

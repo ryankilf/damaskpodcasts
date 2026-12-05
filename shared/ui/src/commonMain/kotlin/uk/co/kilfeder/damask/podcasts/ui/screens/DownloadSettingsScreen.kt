@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.downloadSettings
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSettingsIntents
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -70,7 +71,7 @@ internal fun DownloadSettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var picker by remember { mutableStateOf<Picker?>(null) }
-    DownloadSettingsContent(state, settingsIntents(viewModel), onPick = { picker = it }, modifier)
+    DownloadSettingsContent(state, downloadSettings(viewModel), onPick = { picker = it }, modifier)
     val close = { picker = null }
     when (picker) {
         Picker.COUNT -> ChoiceDialog(
@@ -193,7 +194,3 @@ private fun periodLabel(choice: DaysChoice): String {
     }
     return pluralStringResource(plural, period.count, period.count)
 }
-
-/** The ViewModel's intents on their own, to hand down (the ViewModel stays with the screen). */
-private fun settingsIntents(viewModel: DownloadSettingsIntents): DownloadSettingsIntents =
-    object : DownloadSettingsIntents by viewModel {}

@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Row
 import uk.co.kilfeder.damask.podcasts.ui.components.OrderChip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,7 +14,6 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_order_label
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_order_newest
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_order_oldest
-import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.ListOrder
 import uk.co.kilfeder.damask.podcasts.ui.resources.order_variety
@@ -39,12 +36,7 @@ internal fun OrderedHeading(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth().padding(start = Spacing.Space4, end = Spacing.Space4),
     ) {
-        Text(
-            text = title,
-            style = DamaskTextStyles.Title,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
+        SectionTitle(title, Modifier.weight(1f))
         OrderChip(
             selected = order,
             options = options,

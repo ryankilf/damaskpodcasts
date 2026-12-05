@@ -1,17 +1,10 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
@@ -28,24 +21,16 @@ internal fun <T> OrderChip(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var open by remember { mutableStateOf(false) }
-    Box(modifier) {
-        DropdownChip(nameOf(selected), Icons.Rounded.SwapVert, label, onClick = { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(nameOf(option)) },
-                    trailingIcon = if (option == selected) {
-                        { Icon(Icons.Rounded.Check, contentDescription = null) }
-                    } else {
-                        null
-                    },
-                    onClick = {
-                        open = false
-                        onSelect(option)
-                    },
-                )
-            }
+    AnchoredMenu(
+        anchor = { open -> DropdownChip(nameOf(selected), Icons.Rounded.SwapVert, label, onClick = open) },
+        modifier = modifier,
+    ) {
+        options.forEach { option ->
+            Item(
+                nameOf(option),
+                trailingIcon = Icons.Rounded.Check.takeIf { option == selected },
+                onClick = { onSelect(option) },
+            )
         }
     }
 }

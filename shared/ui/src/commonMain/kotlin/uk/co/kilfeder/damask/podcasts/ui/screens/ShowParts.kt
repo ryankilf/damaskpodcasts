@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.metaLine
 import uk.co.kilfeder.damask.podcasts.ui.components.IconLabel
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NextUpUi
 import uk.co.kilfeder.damask.podcasts.ui.components.PlayNextButton
@@ -45,10 +46,9 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.show_cadence_monthly
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_cadence_weekly
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_genre_label
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_last_exact
-import uk.co.kilfeder.damask.podcasts.ui.resources.show_meta_sep
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_more
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_more_label
-import uk.co.kilfeder.damask.podcasts.ui.resources.show_subscribe
+import uk.co.kilfeder.damask.podcasts.ui.resources.subscribe
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_usual_day
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_untitled
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
@@ -123,8 +123,7 @@ private fun showFacts(show: ShowPageUi): Summarised {
         show.usualDay?.let { stringResource(Res.string.show_usual_day, it) } ?: cadence,
         last?.let { stringResource(Res.string.show_last_exact, it.exact) },
     )
-    val sep = stringResource(Res.string.show_meta_sep)
-    return Summarised(summary.joinToString(sep), exact.joinToString(sep))
+    return Summarised(metaLine(summary), metaLine(exact))
 }
 
 /** "History ▾": moves the show to another genre, in the same sheet Import uses. */
@@ -165,7 +164,7 @@ internal fun ShowActions(
                 enabled = subscribeEnabled,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                IconLabel(Icons.Rounded.Add, stringResource(Res.string.show_subscribe))
+                IconLabel(Icons.Rounded.Add, stringResource(Res.string.subscribe))
             }
             nextUp != null -> PlayNextButton(nextUp, playing, onPlayPause)
         }

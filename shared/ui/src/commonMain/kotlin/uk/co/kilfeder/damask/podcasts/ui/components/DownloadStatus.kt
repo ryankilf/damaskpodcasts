@@ -1,9 +1,11 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.HistoryToggleOff
 import androidx.compose.material.icons.rounded.HourglassEmpty
@@ -26,13 +28,12 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_downloaded
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_meta_downloaded
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_meta_downloading
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_meta_failed
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_failed
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_meta_queued
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_meta_space
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_meta_temporary
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_meta_wifi
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_row_downloading
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_row_failed
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_row_temporary
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_row_waiting
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
@@ -55,20 +56,39 @@ internal fun DownloadMark(download: DownloadUi, tint: Color, modifier: Modifier 
         )
         return
     }
-    val (icon, label) = when {
-        kind == DownloadKind.TEMPORARY -> Icons.Rounded.HistoryToggleOff to Res.string.dl_row_temporary
-        kind.waiting -> Icons.Rounded.HourglassEmpty to Res.string.dl_row_waiting
-        kind == DownloadKind.DOWNLOADED -> Icons.Rounded.DownloadDone to Res.string.dl_downloaded
-        kind == DownloadKind.FAILED -> Icons.Rounded.SyncProblem to Res.string.dl_row_failed
+    val label = when {
+        kind == DownloadKind.TEMPORARY -> Res.string.dl_row_temporary
+        kind.waiting -> Res.string.dl_row_waiting
+        kind == DownloadKind.DOWNLOADED -> Res.string.dl_downloaded
+        kind == DownloadKind.FAILED -> Res.string.dl_failed
         else -> return
     }
     Icon(
-        imageVector = icon,
+        imageVector = kind.icon ?: return,
         contentDescription = stringResource(label),
         tint = if (kind == DownloadKind.DOWNLOADED) MaterialTheme.colorScheme.primary else tint,
         modifier = modifier.size(Sizes.RowVideoBadge),
     )
 }
+
+/**
+ * A download state's icon, the same in a row's mark, the episode's button and a list being
+ * chosen from: download, a temporary copy's clock, an hourglass while waiting, the tick, the
+ * failed mark. Downloading is a ring ([ProgressRing]); a video-only episode has none.
+ */
+internal val DownloadKind.icon: ImageVector?
+    get() = when (this) {
+        DownloadKind.NONE -> Icons.Rounded.Download
+        DownloadKind.TEMPORARY -> Icons.Rounded.HistoryToggleOff
+        DownloadKind.QUEUED, DownloadKind.WAITING_FOR_WIFI, DownloadKind.WAITING_FOR_SPACE ->
+            Icons.Rounded.HourglassEmpty
+        DownloadKind.DOWNLOADED -> DownloadedIcon
+        DownloadKind.FAILED -> Icons.Rounded.SyncProblem
+        DownloadKind.DOWNLOADING, DownloadKind.UNAVAILABLE -> null
+    }
+
+/** The tick: downloaded, whether as a row's mark, the button, or a row that needn't be chosen. */
+internal val DownloadedIcon: ImageVector get() = Icons.Rounded.DownloadDone
 
 /** A small ring that fills clockwise from the top, for a download's progress. */
 @Composable
@@ -111,7 +131,7 @@ internal fun downloadMeta(download: DownloadUi): String? {
         DownloadKind.WAITING_FOR_SPACE -> stringResource(Res.string.dl_meta_space, size)
         DownloadKind.TEMPORARY -> stringResource(Res.string.dl_meta_temporary)
         DownloadKind.DOWNLOADED -> stringResource(Res.string.dl_meta_downloaded, size)
-        DownloadKind.FAILED -> stringResource(Res.string.dl_meta_failed)
+        DownloadKind.FAILED -> stringResource(Res.string.dl_failed)
         DownloadKind.NONE, DownloadKind.UNAVAILABLE -> null
     }
 }

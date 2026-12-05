@@ -1,5 +1,13 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Podcasts
+import androidx.compose.material3.Button
+import androidx.compose.ui.graphics.Color
+import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_title
+import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_body
+import uk.co.kilfeder.damask.podcasts.ui.resources.home_search
+import uk.co.kilfeder.damask.podcasts.ui.resources.import_subscriptions
 import androidx.compose.foundation.layout.Row
 import uk.co.kilfeder.damask.podcasts.ui.components.damaskFill
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -143,13 +151,8 @@ internal fun LazyListScope.sectionHeader(
             ),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.Space1)) {
-                Text(
-                    text = stringResource(stringResourceKey),
-                    // The design's section headings ("Up next") use the title style, like the panel's.
-                    style = DamaskTextStyles.Title,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.semantics { heading() },
-                )
+                // The design's section headings ("Up next") use the title style, like the panel's.
+                SectionTitle(stringResource(stringResourceKey))
                 body?.let {
                     Text(
                         text = stringResource(it),
@@ -170,4 +173,28 @@ internal fun LazyListScope.loadMore(visible: Boolean, onLoadMore: () -> Unit) {
             TextButton(onClick = onLoadMore) { Text(stringResource(Res.string.load_more)) }
         }
     }
+}
+
+/** Nothing subscribed yet, wherever shows would be listed (Home, Shows): search, or import a list. */
+@Composable
+internal fun NoShowsYet(onSearch: () -> Unit, onImport: () -> Unit, modifier: Modifier = Modifier) {
+    EmptyState(
+        icon = Icons.Rounded.Podcasts,
+        title = stringResource(Res.string.home_no_shows_title),
+        body = stringResource(Res.string.home_no_shows_body),
+        modifier = modifier,
+    ) {
+        Button(onClick = onSearch) { Text(stringResource(Res.string.home_search)) }
+        TextButton(onClick = onImport) { Text(stringResource(Res.string.import_subscriptions)) }
+    }
+}
+
+/** A section's or panel's title: the title style, read out as a heading. */
+@Composable
+internal fun SectionTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    Text(text, style = DamaskTextStyles.Title, color = color, modifier = modifier.semantics { heading() })
 }

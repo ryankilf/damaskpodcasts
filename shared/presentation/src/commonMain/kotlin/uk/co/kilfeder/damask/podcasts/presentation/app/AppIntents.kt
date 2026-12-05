@@ -1,0 +1,38 @@
+package uk.co.kilfeder.damask.podcasts.presentation.app
+
+import uk.co.kilfeder.damask.podcasts.presentation.downloads.MobileDataAnswers
+import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
+import uk.co.kilfeder.damask.podcasts.presentation.navigation.Destination
+import uk.co.kilfeder.damask.podcasts.presentation.navigation.Tab
+import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
+
+/** Moving around the app: what any screen in the shell may ask for. [AppViewModel] answers. */
+interface AppNavigation {
+    fun onSelectTab(tab: Tab)
+
+    fun onNavigate(destination: Destination)
+
+    /** Opens an episode's screen without playing it. */
+    fun onOpenEpisode(id: EpisodeId, source: PlaySource?)
+
+    fun onOpenShow(showId: String)
+
+    fun onOpenGenre(categoryId: String)
+
+    fun onUnsubscribe(showId: String, title: String)
+
+    fun onImportFinished(count: Int)
+
+    /** Returns false when there was nothing to go back to, so the platform can handle back. */
+    fun onBack(): Boolean
+}
+
+/** Everything the shell asks of [AppViewModel]: navigation, rows' play buttons, messages, mobile data. */
+interface AppIntents : AppNavigation, MobileDataAnswers {
+    fun onRowPlayPause(id: EpisodeId, source: PlaySource)
+
+    /** A snackbar's button (Undo, Resume here). */
+    fun onMessageAction(message: AppMessage)
+
+    fun onMessageShown()
+}

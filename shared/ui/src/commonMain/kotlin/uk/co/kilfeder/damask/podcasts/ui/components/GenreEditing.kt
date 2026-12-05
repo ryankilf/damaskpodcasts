@@ -1,14 +1,11 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreEdits
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -20,7 +17,7 @@ import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
 import uk.co.kilfeder.damask.podcasts.presentation.genres.ManagedGenreUi
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
-import uk.co.kilfeder.damask.podcasts.ui.resources.category_new_title
+import uk.co.kilfeder.damask.podcasts.ui.resources.category_new
 import uk.co.kilfeder.damask.podcasts.ui.resources.category_rename_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.create
 import uk.co.kilfeder.damask.podcasts.ui.resources.manage_colour
@@ -57,47 +54,28 @@ internal fun GenreMenu(
     modifier: Modifier = Modifier,
     target: DpSize = DpSize(Sizes.MinTouchTarget, Sizes.MinTouchTarget),
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val pick = { edit: GenreEdit ->
-        expanded = false
-        state.open = edit
-    }
-    Box(modifier) {
-        RoomyIconButton(
-            onClick = { expanded = true },
-            label = stringResource(Res.string.manage_options, genre.name),
-            size = target,
-        ) { Icon(Icons.Rounded.MoreVert, contentDescription = null) }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.manage_colour)) },
-                onClick = { pick(GenreEdit.Colour(genre)) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.manage_rename)) },
-                onClick = { pick(GenreEdit.Rename(genre)) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.manage_delete)) },
-                onClick = { pick(GenreEdit.Delete(genre)) },
-            )
-        }
+    AnchoredMenu(
+        anchor = { open ->
+            RoomyIconButton(
+                onClick = open,
+                label = stringResource(Res.string.manage_options, genre.name),
+                size = target,
+            ) { Icon(Icons.Rounded.MoreVert, contentDescription = null) }
+        },
+        modifier = modifier,
+    ) {
+        Item(stringResource(Res.string.manage_colour), onClick = { state.open = GenreEdit.Colour(genre) })
+        Item(stringResource(Res.string.manage_rename), onClick = { state.open = GenreEdit.Rename(genre) })
+        Item(stringResource(Res.string.manage_delete), onClick = { state.open = GenreEdit.Delete(genre) })
     }
 }
 
-/** What the genre sheet and dialogs ask for (a ViewModel's GenreEdits intents). */
-internal class GenreEditIntents(
-    val onColourChange: (id: String, hue: GenreHue) -> Unit,
-    val onRename: (id: String, name: String) -> Unit,
-    val onDelete: (id: String) -> Unit,
-    val onCreate: (name: String, hue: GenreHue) -> Unit,
-    /** After a delete: the genre's own page closes. */
-    val onLeave: () -> Unit = {},
-)
-
-/** The colour sheet, name dialog or delete dialog [state] has open, wired to [editor]. */
+/**
+ * The colour sheet, name dialog or delete dialog [state] has open, wired to [editor]. After a
+ * delete, [onLeave]: a genre's own page closes.
+ */
 @Composable
-internal fun GenreEditDialogs(state: GenreEditState, editor: GenreEditIntents) {
+internal fun GenreEditDialogs(state: GenreEditState, editor: GenreEdits, onLeave: () -> Unit = {}) {
     val close = { state.open = null }
     when (val open = state.open) {
         is GenreEdit.Colour -> GenreColourSheet(
@@ -125,12 +103,12 @@ internal fun GenreEditDialogs(state: GenreEditState, editor: GenreEditIntents) {
             onConfirm = {
                 editor.onDelete(open.genre.id)
                 close()
-                editor.onLeave()
+                onLeave()
             },
             onDismiss = close,
         )
         is GenreEdit.New -> CategoryNameDialog(
-            title = stringResource(Res.string.category_new_title),
+            title = stringResource(Res.string.category_new),
             confirm = stringResource(Res.string.create),
             onConfirm = {
                 editor.onCreate(it, open.hue)

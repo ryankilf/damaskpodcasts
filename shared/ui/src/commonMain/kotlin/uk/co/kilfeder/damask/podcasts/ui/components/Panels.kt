@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.screens.SectionTitle
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
@@ -11,10 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,9 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import org.jetbrains.compose.resources.stringResource
-import uk.co.kilfeder.damask.podcasts.ui.resources.Res
-import uk.co.kilfeder.damask.podcasts.ui.resources.back
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
@@ -103,7 +97,7 @@ internal fun PrimaryPanel(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = Spacing.Space4, end = Spacing.Space1, top = Spacing.Space2),
         ) {
-            Text(title, style = DamaskTextStyles.Title, color = onPanel, modifier = Modifier.semantics { heading() })
+            SectionTitle(title, color = onPanel)
             count?.let { Text(it, style = DamaskTextStyles.BodySmall, color = onPanel) }
         }
         content()

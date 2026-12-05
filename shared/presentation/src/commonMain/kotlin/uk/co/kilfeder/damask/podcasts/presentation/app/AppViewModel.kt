@@ -72,6 +72,7 @@ data class AppUiState(
 /** Top-level state: navigation and appearance. Every launch opens on Home. */
 class AppViewModel internal constructor(private val graph: AppGraph) :
     ViewModel(),
+    AppIntents,
     MobileDataAnswers by graph.downloadRequests {
     private val nav = MutableStateFlow(NavState())
     private val message = MutableStateFlow<AppMessage?>(null)
@@ -110,29 +111,29 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
         }
     }
 
-    fun onSelectTab(tab: Tab) = nav.update { it.select(tab) }
+    override fun onSelectTab(tab: Tab) = nav.update { it.select(tab) }
 
     /** An import finished: go to Home, where the new shows are, and say how many were added. */
-    fun onImportFinished(count: Int) {
+    override fun onImportFinished(count: Int) {
         nav.value = NavState(tab = Tab.HOME)
         message.value = AppMessage.ShowsAdded(count)
     }
 
-    fun onMessageShown() {
+    override fun onMessageShown() {
         message.value = null
     }
 
-    fun onNavigate(destination: Destination) = nav.update { it.push(destination) }
+    override fun onNavigate(destination: Destination) = nav.update { it.push(destination) }
 
     /**
      * Tapping an episode opens its screen; it doesn't play (spec › Screens). Play buttons play in
      * place without opening anything ([onRowPlayPause]). Another episode already open is replaced.
      */
-    fun onOpenEpisode(id: EpisodeId, source: PlaySource?) =
+    override fun onOpenEpisode(id: EpisodeId, source: PlaySource?) =
         nav.update { it.replaceTop(Destination.Episode(id, source)) }
 
     /** A row's own play button: pauses or resumes the playing episode, or plays this one, in place. */
-    fun onRowPlayPause(id: EpisodeId, source: PlaySource) {
+    override fun onRowPlayPause(id: EpisodeId, source: PlaySource) {
         graph.playback.playOrToggle(id, source.toContext())
     }
 
@@ -140,16 +141,17 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
      * Opens a show's page in Shows, from anywhere (an episode's screen, Discover), so the
      * navigation follows; in Shows, one already open beside the list is replaced.
      */
-    fun onOpenShow(showId: String) = nav.update { it.openIn(Tab.SHOWS, Destination.Show(showId)) }
+    override fun onOpenShow(showId: String) = nav.update { it.openIn(Tab.SHOWS, Destination.Show(showId)) }
 
     /** Opens a genre's queue in Genres, from anywhere; in Genres, one already open is replaced. */
-    fun onOpenGenre(categoryId: String) = nav.update { it.openIn(Tab.GENRES, Destination.GenreQueue(categoryId)) }
+    override fun onOpenGenre(categoryId: String) =
+        nav.update { it.openIn(Tab.GENRES, Destination.GenreQueue(categoryId)) }
 
     /**
      * From the show page's menu: unsubscribes, leaves the page, and offers Undo. The show stays
      * in Played; its episodes leave every queue.
      */
-    fun onUnsubscribe(showId: String, title: String) {
+    override fun onUnsubscribe(showId: String, title: String) {
         graph.write(viewModelScope) { graph.shows.setSubscribed(ShowId(showId), false) }
         if (nav.value.top == Destination.Show(showId)) onBack()
         message.value = AppMessage.Unsubscribed(showId, title)
@@ -159,7 +161,7 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
      * A snackbar's button: Undo after unsubscribing (subscribes again), or "Resume here" after
      * casting stopped (plays on this device from where it paused).
      */
-    fun onMessageAction(message: AppMessage) {
+    override fun onMessageAction(message: AppMessage) {
         when (message) {
             is AppMessage.Unsubscribed ->
                 graph.write(viewModelScope) { graph.shows.setSubscribed(ShowId(message.showId), true) }
@@ -172,7 +174,7 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
     }
 
     /** Returns false when there was nothing to go back to, so the platform can handle back. */
-    fun onBack(): Boolean {
+    override fun onBack(): Boolean {
         val popped = nav.value.pop() ?: return false
         nav.value = popped
         return true

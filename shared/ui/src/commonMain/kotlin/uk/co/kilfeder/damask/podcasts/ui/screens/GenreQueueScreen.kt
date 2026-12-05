@@ -12,7 +12,7 @@ import uk.co.kilfeder.damask.podcasts.ui.components.rememberGenreEditState
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreMenu
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditState
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditDialogs
-import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditIntents
+import uk.co.kilfeder.damask.podcasts.ui.components.genreEdits
 import uk.co.kilfeder.damask.podcasts.ui.theme.genreTones
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
@@ -69,7 +69,7 @@ import uk.co.kilfeder.damask.podcasts.ui.components.LastPlayedText
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.genre_queue_empty_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.genre_queue_empty_title
-import uk.co.kilfeder.damask.podcasts.ui.resources.genres_shows
+import uk.co.kilfeder.damask.podcasts.ui.resources.shows_count
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_up_next
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
@@ -94,13 +94,8 @@ internal fun GenreQueueScreen(
     val editing = rememberGenreEditState()
     GenreEditDialogs(
         state = editing,
-        editor = GenreEditIntents(
-            onColourChange = viewModel::onColourChange,
-            onRename = viewModel::onRename,
-            onDelete = viewModel::onDelete,
-            onCreate = viewModel::onCreate,
-            onLeave = onLeave,
-        ),
+        editor = genreEdits(viewModel),
+        onLeave = onLeave,
     )
     GenreQueueContent(
         state = state,
@@ -334,7 +329,7 @@ private fun GenreHeader(
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
 ) {
-    val shows = pluralStringResource(Res.plurals.genres_shows, state.genre.showCount, state.genre.showCount)
+    val shows = pluralStringResource(Res.plurals.shows_count, state.genre.showCount, state.genre.showCount)
     Column(modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Space4),

@@ -39,8 +39,9 @@ rule applied in one copy and not the other), so treat a copy as a bug, not a sty
 - **Fix the duplication you find.** Spotted a copy while doing something else? Merge it in the
   same change if it's small, and mention it; otherwise say so, rather than adding a third.
 - **Search first.** Before adding a composable, a mapping, a helper or a string, grep for an
-  existing one: `ui/components` for UI pieces, `ui/screens/Common.kt` for shared screen states,
-  `presentation/format` for formatting, `core` for rules. If something close exists, extend it
+  existing one: `ui/components` for UI pieces (`AnchoredMenu` for any dropdown, `SegmentedChoice`,
+  `metaLine` for "a · b", `HandedDown.kt` for intents handed down), `ui/screens/Common.kt` for
+  shared screen states, `presentation/format` for formatting, `core` for rules. If something close exists, extend it
   with a parameter rather than copying it.
 - **Same interaction, same component.** If two screens let you do the same thing (pick a genre,
   play an episode, show an empty state, highlight a selected row), they use one component. For

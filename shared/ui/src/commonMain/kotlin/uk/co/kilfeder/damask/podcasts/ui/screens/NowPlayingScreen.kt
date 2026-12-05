@@ -10,7 +10,7 @@ import uk.co.kilfeder.damask.podcasts.ui.components.downloadMeta
 import uk.co.kilfeder.damask.podcasts.ui.components.DownloadButton
 import androidx.compose.foundation.layout.wrapContentHeight
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_open_genre
-import uk.co.kilfeder.damask.podcasts.ui.resources.episode_open_show
+import uk.co.kilfeder.damask.podcasts.ui.resources.open_named
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import uk.co.kilfeder.damask.podcasts.ui.components.sheetSurface
 import androidx.compose.foundation.clickable
@@ -240,7 +240,7 @@ private fun Details(
         // The show's name, with the download button level with it and its state under it.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                val showLabel = stringResource(Res.string.episode_open_show, episode.showTitle)
+                val showLabel = stringResource(Res.string.open_named, episode.showTitle)
                 Text(
                     text = episode.showTitle,
                     style = DamaskTextStyles.Body,

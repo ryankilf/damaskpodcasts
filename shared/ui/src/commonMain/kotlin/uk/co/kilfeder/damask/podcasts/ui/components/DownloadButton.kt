@@ -3,25 +3,15 @@ package uk.co.kilfeder.damask.podcasts.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.DownloadDone
-import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.SyncProblem
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadKind
@@ -47,7 +37,7 @@ internal fun DownloadButton(download: DownloadUi, actions: EpisodeDownloadAction
     when (download.kind) {
         DownloadKind.UNAVAILABLE -> Unit
         DownloadKind.NONE ->
-            PlainDownloadButton(Icons.Rounded.Download, Res.string.dl_download, actions::onDownloadButton, modifier)
+            PlainDownloadButton(download.kind, Res.string.dl_download, actions::onDownloadButton, modifier)
         DownloadKind.TEMPORARY -> KeepButton(actions::onKeep, modifier)
         DownloadKind.DOWNLOADING -> IconButton(onClick = actions::onDownloadButton, modifier = modifier) {
             Box(contentAlignment = Alignment.Center) {
@@ -59,52 +49,43 @@ internal fun DownloadButton(download: DownloadUi, actions: EpisodeDownloadAction
                 )
             }
         }
-        DownloadKind.WAITING_FOR_WIFI -> PlainDownloadButton(
-            Icons.Rounded.HourglassEmpty,
-            Res.string.dl_use_mobile,
-            actions::onDownloadButton,
-            modifier,
-        )
+        DownloadKind.WAITING_FOR_WIFI ->
+            PlainDownloadButton(download.kind, Res.string.dl_use_mobile, actions::onDownloadButton, modifier)
         DownloadKind.QUEUED, DownloadKind.WAITING_FOR_SPACE ->
-            PlainDownloadButton(Icons.Rounded.HourglassEmpty, Res.string.dl_cancel, actions::onDownloadButton, modifier)
+            PlainDownloadButton(download.kind, Res.string.dl_cancel, actions::onDownloadButton, modifier)
         DownloadKind.FAILED ->
-            PlainDownloadButton(Icons.Rounded.SyncProblem, Res.string.dl_retry, actions::onDownloadButton, modifier)
+            PlainDownloadButton(download.kind, Res.string.dl_retry, actions::onDownloadButton, modifier)
         DownloadKind.DOWNLOADED -> DownloadedButton(actions::onRemoveDownload, modifier)
     }
 }
 
 @Composable
 private fun PlainDownloadButton(
-    icon: ImageVector,
+    kind: DownloadKind,
     label: StringResource,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
-        Icon(icon, contentDescription = stringResource(label))
+        kind.icon?.let { Icon(it, contentDescription = stringResource(label)) }
     }
 }
 
 /** The tick, in primary; tapping it offers Remove download (in red), so it's never one tap. */
 @Composable
 private fun DownloadedButton(onRemove: () -> Unit, modifier: Modifier = Modifier) {
-    var open by remember { mutableStateOf(false) }
-    Box(modifier) {
-        IconButton(onClick = { open = true }) {
-            Icon(
-                imageVector = Icons.Rounded.DownloadDone,
-                contentDescription = stringResource(Res.string.dl_downloaded),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.dl_delete), color = MaterialTheme.colorScheme.error) },
-                onClick = {
-                    open = false
-                    onRemove()
-                },
-            )
-        }
+    AnchoredMenu(
+        anchor = { open ->
+            IconButton(onClick = open) {
+                Icon(
+                    imageVector = DownloadedIcon,
+                    contentDescription = stringResource(Res.string.dl_downloaded),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        },
+        modifier = modifier,
+    ) {
+        Item(stringResource(Res.string.dl_delete), color = MaterialTheme.colorScheme.error, onClick = onRemove)
     }
 }

@@ -39,15 +39,7 @@ internal fun SearchField(
         singleLine = true,
         placeholder = { Text(placeholder) },
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-        trailingIcon = if (query.isEmpty()) {
-            null
-        } else {
-            {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.search_clear))
-                }
-            }
-        },
+        trailingIcon = clearButton(query.isNotEmpty()) { onQueryChange("") },
         shape = CircleShape,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = colors.surfaceContainerHighest,
@@ -58,3 +50,15 @@ internal fun SearchField(
         modifier = modifier.fillMaxWidth().semantics { contentDescription = placeholder },
     )
 }
+
+/** A text field's ✕, while there's something to clear: every field that can be cleared uses it. */
+internal fun clearButton(visible: Boolean, onClear: () -> Unit): (@Composable () -> Unit)? =
+    if (visible) {
+        {
+            IconButton(onClick = onClear) {
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.search_clear))
+            }
+        }
+    } else {
+        null
+    }

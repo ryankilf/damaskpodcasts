@@ -6,7 +6,7 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.genres_last
 import uk.co.kilfeder.damask.podcasts.ui.resources.genres_never
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_in_progress
+import uk.co.kilfeder.damask.podcasts.ui.resources.in_progress
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_up_next
 import uk.co.kilfeder.damask.podcasts.ui.resources.mark_played
 import uk.co.kilfeder.damask.podcasts.ui.resources.row_meta
@@ -22,7 +22,7 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.tab_shows
  */
 enum class PlatformText(internal val resource: StringResource) {
     UP_NEXT(Res.string.home_up_next),
-    IN_PROGRESS(Res.string.home_in_progress),
+    IN_PROGRESS(Res.string.in_progress),
     GENRES(Res.string.tab_genres),
     SHOWS(Res.string.tab_shows),
 

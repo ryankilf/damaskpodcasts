@@ -76,13 +76,18 @@ internal fun SwitchRow(
     }
 }
 
+/**
+ * Settings' row: [icon] (or a space the icon's size, so the text lines up; none at all where
+ * no row has one: [iconSpace] false), the title, a line under it, then [end].
+ */
 @Composable
-private fun SettingRow(
+internal fun SettingRow(
     icon: ImageVector?,
     title: String,
     body: String?,
     modifier: Modifier = Modifier,
-    end: @Composable () -> Unit,
+    iconSpace: Boolean = true,
+    end: @Composable () -> Unit = {},
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -94,7 +99,7 @@ private fun SettingRow(
     ) {
         // Without an icon, the text still lines up with the rows that have one.
         if (icon == null) {
-            Spacer(Modifier.size(Sizes.Icon))
+            if (iconSpace) Spacer(Modifier.size(Sizes.Icon))
         } else {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }

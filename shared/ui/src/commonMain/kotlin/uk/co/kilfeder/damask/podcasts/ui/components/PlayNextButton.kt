@@ -1,6 +1,5 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
-import uk.co.kilfeder.damask.podcasts.ui.resources.row_pause
 import uk.co.kilfeder.damask.podcasts.ui.resources.pause
 import uk.co.kilfeder.damask.podcasts.ui.components.PlayPauseIcon
 import uk.co.kilfeder.damask.podcasts.ui.components.damaskButton
@@ -27,9 +26,7 @@ import uk.co.kilfeder.damask.podcasts.ui.components.ExactValueText
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_button_time
 import uk.co.kilfeder.damask.podcasts.ui.resources.play
-import uk.co.kilfeder.damask.podcasts.ui.resources.show_play_label
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_resume
-import uk.co.kilfeder.damask.podcasts.ui.resources.row_resume
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
@@ -54,12 +51,7 @@ internal fun PlayNextButton(
 ) {
     val colors = MaterialTheme.colorScheme
     val time = next.length
-    val exact = time?.exact.orEmpty()
-    val label = when {
-        playing -> stringResource(Res.string.row_pause, next.title, exact)
-        next.resume -> stringResource(Res.string.row_resume, next.title, exact)
-        else -> stringResource(Res.string.show_play_label, next.title, exact)
-    }
+    val label = playPauseLabel(next.title, time?.exact, playing, next.resume)
     val word = when {
         playing -> Res.string.pause
         next.resume -> Res.string.show_resume
@@ -82,7 +74,7 @@ internal fun PlayNextButton(
         )
         time?.takeIf { showTime }?.let {
             ExactValueText(
-                value = Summarised(it.summary, "${next.title} · ${it.exact}"),
+                value = Summarised(it.summary, metaLine(next.title, it.exact)),
                 display = stringResource(Res.string.show_button_time, it.summary),
                 style = DamaskTextStyles.Time,
                 color = colors.onPrimary,

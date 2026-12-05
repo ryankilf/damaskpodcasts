@@ -3,7 +3,6 @@ package uk.co.kilfeder.damask.podcasts.ui.components
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
-import androidx.compose.material.icons.rounded.DownloadDone
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.RowSelection
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_row_unplayable
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_select_already
@@ -50,7 +49,7 @@ import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
-import uk.co.kilfeder.damask.podcasts.ui.resources.row_played
+import uk.co.kilfeder.damask.podcasts.ui.resources.played
 import uk.co.kilfeder.damask.podcasts.ui.resources.row_show_prefix
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
@@ -253,7 +252,7 @@ private fun SelectionMark(selection: RowSelection, modifier: Modifier = Modifier
         RowSelection.TICKED -> Triple(Icons.Rounded.CheckBox, colors.primary, null)
         RowSelection.UNTICKED -> Triple(Icons.Rounded.CheckBoxOutlineBlank, colors.onSurfaceVariant, null)
         RowSelection.DOWNLOADED -> Triple(
-            Icons.Rounded.DownloadDone,
+            DownloadedIcon,
             colors.onSurfaceVariant.copy(alpha = UNPLAYABLE_ALPHA),
             stringResource(Res.string.dl_select_already),
         )
@@ -269,7 +268,7 @@ private fun SelectionMark(selection: RowSelection, modifier: Modifier = Modifier
 private fun MetaLine(row: EpisodeRowUi, modifier: Modifier = Modifier, played: Boolean = false) {
     val time = row.length ?: row.published
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    val first = if (played) stringResource(Res.string.row_played) else row.showTitle
+    val first = if (played) stringResource(Res.string.played) else row.showTitle
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = stringResource(Res.string.row_show_prefix, first),

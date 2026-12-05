@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.ShellActions
 import androidx.compose.foundation.layout.fillMaxSize
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_order_label
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_order_least_recent
@@ -21,9 +22,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Podcasts
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,9 +40,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.shows.ShowsViewModel
 import uk.co.kilfeder.damask.podcasts.ui.components.Artwork
 import uk.co.kilfeder.damask.podcasts.ui.components.LastPlayedText
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_body
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_title
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_search
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_count
 import uk.co.kilfeder.damask.podcasts.ui.resources.shows_untitled
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
@@ -58,8 +53,7 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 @Composable
 internal fun ShowsScreen(
     graph: AppGraph,
-    onOpenShow: (String) -> Unit,
-    onSearch: () -> Unit,
+    actions: ShellActions,
     modifier: Modifier = Modifier,
     selectedId: String? = null,
     viewModel: ShowsViewModel = viewModel { graph.showsViewModel() },
@@ -67,7 +61,13 @@ internal fun ShowsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     ShowsContent(
         state = state,
-        intents = ShowsIntents(onOpenShow, onSearch, viewModel::onQueryChange, viewModel::onOrderChange),
+        intents = ShowsIntents(
+            onOpenShow = actions::onOpenShow,
+            onSearch = actions::onSearch,
+            onImport = actions::onImport,
+            onQueryChange = viewModel::onQueryChange,
+            onOrderChange = viewModel::onOrderChange,
+        ),
         selectedId = selectedId,
         modifier = modifier,
     )
@@ -77,6 +77,7 @@ internal fun ShowsScreen(
 private class ShowsIntents(
     val onOpenShow: (String) -> Unit,
     val onSearch: () -> Unit,
+    val onImport: () -> Unit,
     val onQueryChange: (String) -> Unit,
     val onOrderChange: (ShowsOrder) -> Unit,
 )
@@ -90,14 +91,7 @@ private fun ShowsContent(
 ) {
     Loadable(state.loading, modifier) {
         if (state.total == 0) {
-            EmptyState(
-                icon = Icons.Rounded.Podcasts,
-                title = stringResource(Res.string.home_no_shows_title),
-                body = stringResource(Res.string.home_no_shows_body),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                Button(onClick = intents.onSearch) { Text(stringResource(Res.string.home_search)) }
-            }
+            NoShowsYet(intents.onSearch, intents.onImport, Modifier.fillMaxSize())
             return@Loadable
         }
         LazyColumn(Modifier.fillMaxSize()) {

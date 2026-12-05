@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.clearButton
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.width
@@ -16,12 +17,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -56,7 +55,6 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed_label
 import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed_needs_login
 import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed_not_link
 import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed_unreadable
-import uk.co.kilfeder.damask.podcasts.ui.resources.search_clear
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
@@ -121,15 +119,7 @@ private fun AddFeedContent(
             isError = problem != null,
             supportingText = { Text(problem?.let { problemText(it) } ?: stringResource(Res.string.add_feed_hint)) },
             leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null) },
-            trailingIcon = if (text.isEmpty() || state.checking) {
-                null
-            } else {
-                {
-                    IconButton(onClick = { text = "" }) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.search_clear))
-                    }
-                }
-            },
+            trailingIcon = clearButton(text.isNotEmpty() && !state.checking) { text = "" },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = { submit() }),
             modifier = Modifier.fillMaxWidth().focusRequester(focus),

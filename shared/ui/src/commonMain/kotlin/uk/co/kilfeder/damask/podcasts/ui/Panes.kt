@@ -105,7 +105,7 @@ internal fun ShellContent(
                     TopBar(
                         title = titleOf(shown),
                         showBack = shown.nav.top != null,
-                        onBack = actions.onBack,
+                        onBack = actions::onBack,
                         action = topLevelAction(
                             state = shown,
                             compact = width == WidthClass.COMPACT,
@@ -132,7 +132,7 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
                 left = {
                     val manage = { actions.onNavigate(Destination.ManageGenres) }
                     ListPane(title, it, actions = { ManageGenresButton(manage) }) { m ->
-                        GenresScreen(graph, actions.onOpenGenre, m, selectedId = genre)
+                        GenresScreen(graph, actions::onOpenGenre, m, selectedId = genre)
                     }
                 },
                 right = { GenrePane(genre, state, graph, actions, it) },
@@ -144,8 +144,7 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
             TwoPanes(
                 left = {
                     ListPane(title, it) { m ->
-                        val search = { actions.onSelectTab(Tab.SEARCH) }
-                        ShowsScreen(graph, actions.onOpenShow, search, m, selectedId = show)
+                        ShowsScreen(graph, actions, m, selectedId = show)
                     }
                 },
                 right = { m ->
@@ -165,7 +164,7 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
                 FadeThrough(shownTop ?: state.playing, { it }, m) { shown ->
                     val fill = Modifier.fillMaxSize()
                     when (shown) {
-                        is Destination.ShowNotes -> ShowNotesScreen(graph, shown.id, actions.onBack, fill)
+                        is Destination.ShowNotes -> ShowNotesScreen(graph, shown.id, actions::onBack, fill)
                         is Destination.Episode -> PlayingPane(shown.id, graph, actions, fill, shown.source, state.cast)
                         is EpisodeId -> PlayingPane(shown, graph, actions, fill, cast = state.cast)
                         else -> PlayingPane(null, graph, actions, fill)
@@ -193,9 +192,9 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
                 rowPlayer = actions.rowPlayer,
                 modifier = readable,
                 showHeader = true,
-                onBack = actions.onBack,
-                onLeave = actions.onBack,
-                onFindShows = { actions.onSelectTab(Tab.SEARCH) },
+                onBack = actions::onBack,
+                onLeave = actions::onBack,
+                onFindShows = actions::onSearch,
                 onManageDownloads = { actions.onNavigate(Destination.Downloads) },
             )
             is Destination.Episode -> EpisodeScreen(top.id, graph, actions, Modifier.fillMaxSize(), top.source)
@@ -203,20 +202,20 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
                 graph = graph,
                 showId = top.showId,
                 actions = ShowPageActions(
-                    actions.onOpenEpisode,
-                    actions.onUnsubscribe,
-                    onBack = actions.onBack,
+                    actions::onOpenEpisode,
+                    actions::onUnsubscribe,
+                    onBack = actions::onBack,
                     onManageDownloads = { actions.onNavigate(Destination.Downloads) },
                 ),
                 rowPlayer = actions.rowPlayer,
                 modifier = readable,
             )
             Destination.InProgress ->
-                InProgressScreen(graph, actions.onOpenEpisode, actions.rowPlayer, modifier = readable)
-            is Destination.ShowNotes -> ShowNotesScreen(graph, top.id, onClose = actions.onBack, modifier = readable)
+                InProgressScreen(graph, actions::onOpenEpisode, actions.rowPlayer, modifier = readable)
+            is Destination.ShowNotes -> ShowNotesScreen(graph, top.id, onClose = actions::onBack, modifier = readable)
             Destination.Settings -> SettingsScreen(
                 graph = graph,
-                onImport = { actions.onNavigate(Destination.Import) },
+                onImport = actions::onImport,
                 onLicences = { actions.onNavigate(Destination.Licences) },
                 onDownloads = { actions.onNavigate(Destination.Downloads) },
                 modifier = readable,
@@ -229,11 +228,11 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
                 modifier = readable,
             )
             Destination.DownloadSettings -> DownloadSettingsScreen(graph, modifier = readable)
-            Destination.Import -> ImportScreen(graph, onFinish = actions.onImportFinish, modifier = readable)
+            Destination.Import -> ImportScreen(graph, onFinish = actions::onImportFinished, modifier = readable)
             Destination.ManageGenres -> ManageGenresScreen(graph, modifier = readable)
             Destination.AddFeed -> AddFeedScreen(
                 graph = graph,
-                onOpenShow = actions.onOpenShow,
+                onOpenShow = actions::onOpenShow,
                 // The preview takes this screen's place, so Back goes to Discover, not the form.
                 onPreviewShow = { actions.onReplace(Destination.Show(it)) },
                 modifier = readable,
@@ -248,21 +247,16 @@ private fun TabContent(tab: Tab, graph: AppGraph, actions: ShellActions, modifie
     when (tab) {
         Tab.HOME -> HomeScreen(
             graph = graph,
-            onSearch = { actions.onSelectTab(Tab.SEARCH) },
-            onImport = { actions.onNavigate(Destination.Import) },
-            onOpenEpisode = actions.onOpenEpisode,
+            onSearch = actions::onSearch,
+            onImport = actions::onImport,
+            onOpenEpisode = actions::onOpenEpisode,
             onSeeAllInProgress = { actions.onNavigate(Destination.InProgress) },
             rowPlayer = actions.rowPlayer,
             onManageDownloads = { actions.onNavigate(Destination.Downloads) },
             modifier = modifier,
         )
-        Tab.GENRES -> GenresScreen(graph, onOpenGenre = actions.onOpenGenre, modifier = modifier)
-        Tab.SHOWS -> ShowsScreen(
-            graph = graph,
-            onOpenShow = actions.onOpenShow,
-            onSearch = { actions.onSelectTab(Tab.SEARCH) },
-            modifier = modifier,
-        )
+        Tab.GENRES -> GenresScreen(graph, onOpenGenre = actions::onOpenGenre, modifier = modifier)
+        Tab.SHOWS -> ShowsScreen(graph, actions, modifier)
         Tab.PLAYED -> PlayedScreen(
             graph = graph,
             onOpenEpisode = { actions.onOpenEpisode(it, PlaySource.Played) },
@@ -271,7 +265,7 @@ private fun TabContent(tab: Tab, graph: AppGraph, actions: ShellActions, modifie
         )
         Tab.SEARCH -> DiscoverScreen(
             graph = graph,
-            onOpenShow = actions.onOpenShow,
+            onOpenShow = actions::onOpenShow,
             // A show you haven't subscribed to isn't in Shows: its preview opens here, in Discover.
             onPreviewShow = { actions.onNavigate(Destination.Show(it)) },
             onAddFeed = { actions.onNavigate(Destination.AddFeed) },
@@ -291,7 +285,7 @@ internal fun EpisodeScreen(
     NowPlayingScreen(
         graph = graph,
         id = id,
-        links = EpisodeLinks(onOpenShow = actions.onOpenShow, onOpenGenre = actions.onOpenGenre),
+        links = EpisodeLinks(onOpenShow = actions::onOpenShow, onOpenGenre = actions::onOpenGenre),
         onOpenNotes = { actions.onNavigate(Destination.ShowNotes(id)) },
         modifier = modifier,
         source = source,

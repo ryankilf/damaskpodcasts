@@ -1,6 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings_title
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.add_feed
 import uk.co.kilfeder.damask.podcasts.ui.components.ManageGenresButton
@@ -42,14 +42,14 @@ import uk.co.kilfeder.damask.podcasts.ui.components.MiniPlayer
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.back
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_title
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_in_progress
+import uk.co.kilfeder.damask.podcasts.ui.resources.in_progress
 import uk.co.kilfeder.damask.podcasts.ui.resources.import_screen_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.settings
 import uk.co.kilfeder.damask.podcasts.ui.resources.licences_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_notes
 import uk.co.kilfeder.damask.podcasts.ui.resources.tab_genres
 import uk.co.kilfeder.damask.podcasts.ui.resources.tab_home
-import uk.co.kilfeder.damask.podcasts.ui.resources.tab_played
+import uk.co.kilfeder.damask.podcasts.ui.resources.played
 import uk.co.kilfeder.damask.podcasts.ui.resources.tab_discover
 import uk.co.kilfeder.damask.podcasts.ui.resources.tab_shows
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
@@ -150,11 +150,11 @@ internal fun titleOf(state: AppUiState): StringResource = when (state.nav.top) {
     Destination.Settings -> Res.string.settings
     Destination.Licences -> Res.string.licences_title
     Destination.Downloads -> Res.string.dl_title
-    Destination.DownloadSettings -> Res.string.dl_settings_title
+    Destination.DownloadSettings -> Res.string.dl_settings
     Destination.ManageGenres -> Res.string.manage_genres
     Destination.Import -> Res.string.import_screen_title
     Destination.AddFeed -> Res.string.add_feed
-    Destination.InProgress -> Res.string.home_in_progress
+    Destination.InProgress -> Res.string.in_progress
     is Destination.GenreQueue -> Res.string.tab_genres
     is Destination.Show -> Res.string.tab_shows
     is Destination.Episode -> Res.string.episode_title
@@ -167,7 +167,7 @@ internal val Tab.label: StringResource
         Tab.HOME -> Res.string.tab_home
         Tab.GENRES -> Res.string.tab_genres
         Tab.SHOWS -> Res.string.tab_shows
-        Tab.PLAYED -> Res.string.tab_played
+        Tab.PLAYED -> Res.string.played
         Tab.SEARCH -> Res.string.tab_discover
     }
 

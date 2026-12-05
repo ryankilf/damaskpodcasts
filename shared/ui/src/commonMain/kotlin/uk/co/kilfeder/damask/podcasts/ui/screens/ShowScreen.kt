@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.AnchoredMenu
 import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
 import androidx.compose.foundation.lazy.LazyListScope
 import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
@@ -20,7 +21,6 @@ import uk.co.kilfeder.damask.podcasts.ui.components.CollapsingTitleState
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_episodes_heading
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.ListOrder
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -31,18 +31,14 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -62,7 +58,8 @@ import uk.co.kilfeder.damask.podcasts.ui.components.LocalShowMessage
 import uk.co.kilfeder.damask.podcasts.ui.components.RowPlayer
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.back
-import uk.co.kilfeder.damask.podcasts.ui.resources.episode_gone_body
+import uk.co.kilfeder.damask.podcasts.ui.resources.show_gone_body
+import uk.co.kilfeder.damask.podcasts.ui.resources.show_gone_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_copy_feed
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_feed_copied
 import uk.co.kilfeder.damask.podcasts.ui.resources.show_options
@@ -123,10 +120,15 @@ private fun ShowContent(
             modifier = Modifier.weight(1f),
             // Opened from Discover and its feed couldn't be read: say why.
             problem = state.problem,
-            failed = { ShowMissing(stringResource(Res.string.discover_feed_problem, it)) },
+            failed = {
+                ShowMissing(
+                    stringResource(Res.string.shows_untitled),
+                    stringResource(Res.string.discover_feed_problem, it),
+                )
+            },
         ) {
             if (show == null) {
-                ShowMissing(stringResource(Res.string.episode_gone_body))
+                ShowMissing(stringResource(Res.string.show_gone_title), stringResource(Res.string.show_gone_body))
             } else {
                 DownloadSelectionFrame(
                     state.downloads,
@@ -282,44 +284,37 @@ private fun ShowTopBar(
 /** Copy feed URL, then Unsubscribe (design hand-off › ShowMenu). */
 @Composable
 private fun ShowMenu(show: ShowPageUi, onUnsubscribe: (String, String) -> Unit, modifier: Modifier = Modifier) {
-    var open by remember { mutableStateOf(false) }
     @Suppress("DEPRECATION") // LocalClipboard needs a platform ClipEntry; plain text is all this needs.
     val clipboard = LocalClipboardManager.current
     val showMessage = LocalShowMessage.current
     val copied = stringResource(Res.string.show_feed_copied)
-    Box(modifier) {
-        IconButton(onClick = { open = true }) {
-            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.show_options))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.show_copy_feed)) },
-                leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null) },
-                onClick = {
-                    open = false
-                    clipboard.setText(AnnotatedString(show.feedUrl))
-                    showMessage(copied)
-                },
-            )
-            HorizontalDivider()
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.show_unsubscribe)) },
-                leadingIcon = { Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = null) },
-                onClick = {
-                    open = false
-                    onUnsubscribe(show.showId, show.title)
-                },
-            )
-        }
+    AnchoredMenu(
+        anchor = { open ->
+            IconButton(onClick = open) {
+                Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.show_options))
+            }
+        },
+        modifier = modifier,
+    ) {
+        Item(stringResource(Res.string.show_copy_feed), leadingIcon = Icons.Rounded.Link, onClick = {
+            clipboard.setText(AnnotatedString(show.feedUrl))
+            showMessage(copied)
+        })
+        HorizontalDivider()
+        Item(
+            stringResource(Res.string.show_unsubscribe),
+            leadingIcon = Icons.Rounded.RemoveCircleOutline,
+            onClick = { onUnsubscribe(show.showId, show.title) },
+        )
     }
 }
 
 /** The page of a show that isn't there: gone from the library, or its feed couldn't be read ([why]). */
 @Composable
-private fun ShowMissing(why: String, modifier: Modifier = Modifier) {
+private fun ShowMissing(title: String, why: String, modifier: Modifier = Modifier) {
     EmptyState(
         icon = Icons.Rounded.Podcasts,
-        title = stringResource(Res.string.shows_untitled),
+        title = title,
         body = why,
         modifier = modifier.fillMaxSize(),
     )

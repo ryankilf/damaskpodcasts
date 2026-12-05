@@ -1,6 +1,5 @@
 package uk.co.kilfeder.damask.podcasts.ui
 
-import uk.co.kilfeder.damask.podcasts.presentation.navigation.Tab
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,8 +87,8 @@ internal fun ShowPane(showId: String?, graph: AppGraph, actions: ShellActions, m
             graph = graph,
             showId = showId,
             actions = ShowPageActions(
-                actions.onOpenEpisode,
-                actions.onUnsubscribe,
+                actions::onOpenEpisode,
+                actions::onUnsubscribe,
                 onBack = null,
                 onManageDownloads = { actions.onNavigate(Destination.Downloads) },
             ),
@@ -139,8 +138,8 @@ private fun GenreDetail(categoryId: String?, actions: ShellActions, graph: AppGr
             rowPlayer = actions.rowPlayer,
             modifier = Modifier.widthIn(max = Sizes.MaxContentWidth).fillMaxSize(),
             showHeader = true,
-            onLeave = actions.onBack,
-            onFindShows = { actions.onSelectTab(Tab.SEARCH) },
+            onLeave = actions::onBack,
+            onFindShows = actions::onSearch,
             onManageDownloads = { actions.onNavigate(Destination.Downloads) },
         )
     }

@@ -35,7 +35,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.playback.MiniPlayerUi
 import uk.co.kilfeder.damask.podcasts.presentation.playback.MiniPlayerViewModel
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.mini_player_casting
-import uk.co.kilfeder.damask.podcasts.ui.resources.mini_player_open
+import uk.co.kilfeder.damask.podcasts.ui.resources.open_named
 import uk.co.kilfeder.damask.podcasts.ui.resources.pause
 import uk.co.kilfeder.damask.podcasts.ui.resources.play
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
@@ -74,7 +74,7 @@ private fun MiniPlayerBar(
     onPlayPause: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val openLabel = stringResource(Res.string.mini_player_open, player.title)
+    val openLabel = stringResource(Res.string.open_named, player.title)
     Row(
         horizontalArrangement = Arrangement.spacedBy(Spacing.Space3),
         verticalAlignment = Alignment.CenterVertically,

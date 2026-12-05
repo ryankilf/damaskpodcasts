@@ -32,7 +32,7 @@ import uk.co.kilfeder.damask.podcasts.ui.components.EpisodeRow
 import uk.co.kilfeder.damask.podcasts.ui.components.PrimaryPanel
 import uk.co.kilfeder.damask.podcasts.ui.components.RowPlayer
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
-import uk.co.kilfeder.damask.podcasts.ui.resources.home_in_progress
+import uk.co.kilfeder.damask.podcasts.ui.resources.in_progress
 import uk.co.kilfeder.damask.podcasts.ui.resources.in_progress_count
 import uk.co.kilfeder.damask.podcasts.ui.resources.in_progress_see_all
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
@@ -56,7 +56,7 @@ internal fun InProgressPanel(
 ) {
     val onPanel = MaterialTheme.colorScheme.onPrimaryContainer
     PrimaryPanel(
-        title = stringResource(Res.string.home_in_progress),
+        title = stringResource(Res.string.in_progress),
         count = stringResource(Res.string.in_progress_count, rows.size),
         modifier = modifier,
     ) {

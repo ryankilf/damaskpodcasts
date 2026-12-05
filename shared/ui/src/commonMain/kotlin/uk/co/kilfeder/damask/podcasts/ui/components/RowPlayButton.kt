@@ -1,13 +1,11 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.resources.row_play_length
 import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
@@ -26,18 +23,28 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.row_resume
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 
 /**
+ * What a play button says to a screen reader, wherever it is (a row's, the show's big one):
+ * "Play/Resume/Pause [title], [length]"; just "Play [title]" when the length isn't known.
+ */
+@Composable
+internal fun playPauseLabel(title: String, length: String?, playing: Boolean, resume: Boolean): String {
+    val exact = length.orEmpty()
+    return when {
+        playing -> stringResource(Res.string.row_pause, title, exact)
+        resume -> stringResource(Res.string.row_resume, title, exact)
+        length == null -> stringResource(Res.string.row_play, title)
+        else -> stringResource(Res.string.row_play_length, title, length)
+    }
+}
+
+/**
  * The button at the end of an episode row (design hand-off › EpisodeRow), inside the progress
  * ring: ▶ on an empty ring when not started, ▶ on the progress ring to resume, and a filled
  * damask ⏸ while it's the episode playing. It plays or pauses in place; the row opens the episode.
  */
 @Composable
 internal fun RowPlayButton(row: EpisodeRowUi, playing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val exact = row.length?.exact.orEmpty()
-    val label = when {
-        playing -> stringResource(Res.string.row_pause, row.title, exact)
-        row.progress != null -> stringResource(Res.string.row_resume, row.title, exact)
-        else -> stringResource(Res.string.row_play, row.title)
-    }
+    val label = playPauseLabel(row.title, row.length?.exact, playing, resume = row.progress != null)
     Box(contentAlignment = Alignment.Center, modifier = modifier.size(Sizes.MinTouchTarget)) {
         CircularProgressIndicator(
             progress = { row.progress ?: 0f },

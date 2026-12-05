@@ -7,12 +7,11 @@
     <!-- Tabs -->
     <string name="tab_home">Home</string>
     <string name="tab_genres">Categories</string>
-    <string name="tab_played">Played</string>
     <string name="tab_discover">Discover</string>
 
 
     <!-- Home -->
-    <string name="home_in_progress">In progress</string>
+    <string name="in_progress">In progress</string>
     <string name="home_up_next">Up next</string>
     <string name="in_progress_count">%1$d</string>
     <string name="in_progress_see_all">See all %1$d</string>
@@ -57,7 +56,7 @@
     <string name="show_notes_links">Links</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
-    <string name="mini_player_open">Open %1$s</string>
+    <string name="open_named">Open %1$s</string>
     <string name="mini_player_casting">Playing on %1$s</string>
     <string name="cast_button">Cast</string>
     <string name="cast_connecting">Connecting…</string>
@@ -72,11 +71,14 @@
     <string name="episode_no_notes">This episode doesn’t have any show notes.</string>
     <string name="episode_gone_title">Episode not available</string>
     <string name="episode_gone_body">It’s no longer in the show’s feed, and you hadn’t played it.</string>
+    <string name="show_gone_title">Show not available</string>
+    <string name="show_gone_body">It’s no longer in your library or the directory.</string>
 
     <!-- Episode rows -->
+    <!-- The one separator. row_show_prefix and show_button_time carry it beside a separately styled time. -->
     <string name="row_meta">%1$s · %2$s</string>
     <string name="row_show_prefix">%1$s · </string>
-    <string name="row_played">Played</string>
+    <string name="played">Played</string>
     <string name="row_replay">Play again: %1$s</string>
 
     <!-- Show page -->
@@ -87,13 +89,11 @@
     <string name="show_unsubscribed">Unsubscribed from %1$s</string>
     <string name="show_unsubscribed_untitled">Unsubscribed</string>
     <string name="undo">Undo</string>
-    <string name="show_subscribe">Subscribe</string>
-    <string name="episode_open_show">Open %1$s</string>
+    <string name="subscribe">Subscribe</string>
     <string name="episode_open_genre">Open the %1$s category</string>
     <string name="show_episodes_loading">Loading episodes</string>
     <string name="show_resume">Resume</string>
     <string name="show_button_time">· %1$s</string>
-    <string name="show_play_label">Play %1$s, %2$s</string>
     <string name="show_more">More</string>
     <string name="show_more_label">Show description, tap to read all of it</string>
     <string name="show_episodes_heading">Episodes</string>
@@ -109,13 +109,8 @@
     <string name="show_cadence_monthly">Monthly</string>
     <string name="show_usual_day">Usually publishes %1$s</string>
     <string name="show_last_exact">last played %1$s</string>
-    <string name="show_meta_sep"> · </string>
 
     <!-- Genres -->
-    <plurals name="genres_shows">
-        <item quantity="one">%1$d show</item>
-        <item quantity="other">%1$d shows</item>
-    </plurals>
     <string name="genres_empty_title">No categories yet</string>
     <string name="genres_empty_body">Each show you follow goes into a category, and Damask takes turns between them so no single category takes over.</string>
     <string name="genres_never">Not played yet</string>
@@ -146,7 +141,6 @@
     <string name="discover_failed">Can’t reach the directory right now</string>
     <string name="discover_failed_body">Your shows still play.</string>
     <string name="discover_try_again">Try again</string>
-    <string name="discover_subscribe">Subscribe</string>
     <string name="discover_subscribe_label">Subscribe to %1$s</string>
     <string name="discover_subscribing">Subscribing to %1$s</string>
     <string name="discover_subscribed">Subscribed</string>
@@ -215,16 +209,15 @@
     <string name="settings_footer_love">love</string>
     <string name="no_app_for_action">Couldn’t find an app to open that.</string>
     <string name="row_play">Play %1$s</string>
+    <string name="row_play_length">Play %1$s, %2$s</string>
     <string name="row_resume">Resume %1$s, %2$s</string>
     <string name="row_pause">Pause %1$s, %2$s</string>
 
     <!-- Manage genres and genre colours -->
     <string name="manage_genres">Manage categories</string>
-    <string name="manage_new">New category</string>
     <string name="manage_options">%1$s options: change colour, rename, delete</string>
     <string name="manage_rename">Rename</string>
     <string name="manage_colour">Change colour</string>
-    <string name="genre_options">%1$s options</string>
     <string name="manage_delete">Delete</string>
     <string name="manage_always_grey">always grey</string>
     <string name="colour_for">Colour for %1$s</string>
@@ -234,7 +227,7 @@
     <string name="save">Save</string>
     <string name="create">Create</string>
     <string name="category_name">Name</string>
-    <string name="category_new_title">New category</string>
+    <string name="category_new">New category</string>
     <string name="category_rename_title">Rename %1$s</string>
     <string name="category_delete_title">Delete %1$s?</string>
     <plurals name="category_delete_body">
@@ -269,7 +262,7 @@
     <string name="dl_row_temporary">Temporary copy</string>
     <string name="dl_row_waiting">Waiting to download</string>
     <string name="dl_row_downloading">Downloading, %1$d%%</string>
-    <string name="dl_row_failed">Download failed</string>
+    <string name="dl_failed">Download failed</string>
     <string name="dl_row_unplayable">Can’t play offline</string>
     <string name="dl_meta_downloading">Downloading · %1$d%% of %2$s</string>
     <string name="dl_meta_queued">Waiting to download · %1$s</string>
@@ -277,7 +270,6 @@
     <string name="dl_meta_space">Waiting for space · %1$s</string>
     <string name="dl_meta_temporary">Temporary copy · may be cleared</string>
     <string name="dl_meta_downloaded">Downloaded · %1$s</string>
-    <string name="dl_meta_failed">Download failed</string>
     <string name="dl_mobile_title">You’re on mobile data</string>
     <plurals name="dl_mobile_body">
         <item quantity="one">This episode is about %2$s.</item>
@@ -298,6 +290,7 @@
     <string name="dl_select_title">Download episodes</string>
     <string name="dl_select_close">Stop choosing episodes</string>
     <string name="dl_next">Next</string>
+    <!-- "Episodes" as a unit to pick by; show_episodes_heading and dl_auto_count are a heading and a setting: kept apart for translation. -->
     <string name="dl_by_episodes">Episodes</string>
     <string name="dl_by_hours">Hours</string>
     <string name="dl_by_hand">I’ll choose</string>
@@ -311,6 +304,7 @@
     </plurals>
     <string name="dl_by_hand_hint">Tap episodes to tick or untick them.</string>
     <string name="dl_fewer">Fewer</string>
+    <!-- "More" as in one more (the stepper), not show_more's "show more": a translation may need other words. -->
     <string name="dl_more">More</string>
     <string name="dl_select_summary">%1$d to download · ≈ %2$s of %3$s free</string>
     <plurals name="dl_select_confirm">
@@ -319,8 +313,7 @@
     </plurals>
     <string name="dl_select_already">Already downloaded</string>
     <string name="dl_title">Downloads</string>
-    <string name="dl_settings_title">Download settings</string>
-    <string name="dl_settings_open">Download settings</string>
+    <string name="dl_settings">Download settings</string>
     <string name="dl_auto_used">Auto downloads</string>
     <string name="dl_auto_of">%1$s of %2$s</string>
     <string name="dl_storage_free">%1$s free on this device.</string>
@@ -328,8 +321,6 @@
     <string name="dl_storage_temporary">Plus %1$s of temporary copies.</string>
     <string name="dl_change_limit">Change limit</string>
     <string name="dl_clear_all">Clear all</string>
-    <string name="dl_section_progress">In progress</string>
-    <string name="dl_section_downloaded">Downloaded</string>
     <string name="dl_section_temporary">Temporary copies</string>
     <string name="dl_temporary_body">Left over from streaming. Your device may clear these.</string>
     <string name="dl_delete">Delete download</string>

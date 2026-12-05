@@ -65,7 +65,7 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.discover_failed
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_idle_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_idle_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_no_match
-import uk.co.kilfeder.damask.podcasts.ui.resources.discover_subscribe
+import uk.co.kilfeder.damask.podcasts.ui.resources.subscribe
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_subscribe_label
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_subscribed
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_subscribing
@@ -245,7 +245,7 @@ private fun SubscribeAction(row: DiscoverRowUi, onSubscribe: () -> Unit, modifie
         DiscoverRowState.NEW -> {
             val label = stringResource(Res.string.discover_subscribe_label, row.title)
             FilledTonalButton(onClick = onSubscribe, modifier = modifier.semantics { contentDescription = label }) {
-                Text(stringResource(Res.string.discover_subscribe))
+                Text(stringResource(Res.string.subscribe))
             }
         }
         DiscoverRowState.SUBSCRIBING -> {

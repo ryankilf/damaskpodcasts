@@ -59,10 +59,10 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_delete
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_delete_all
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_empty
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_section_downloaded
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_section_progress
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_downloaded
+import uk.co.kilfeder.damask.podcasts.ui.resources.in_progress
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_section_temporary
-import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings_open
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_settings
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_storage_chosen
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_storage_free
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_storage_temporary
@@ -115,10 +115,10 @@ private fun DownloadsContent(state: DownloadsUiState, actions: DownloadsActions,
         state.storage?.let { storage ->
             item(key = "storage") { StorageCard(storage, state.clearAll != null, actions, { confirming = true }) }
         }
-        rows("progress", Res.string.dl_section_progress, state.inProgress, actions.onOpenEpisode) { row ->
+        rows("progress", Res.string.in_progress, state.inProgress, actions.onOpenEpisode) { row ->
             EndButton(Icons.Rounded.Close, stringResource(Res.string.dl_cancel)) { actions.onCancel(row.id) }
         }
-        rows("downloaded", Res.string.dl_section_downloaded, state.downloaded, actions.onOpenEpisode) { row ->
+        rows("downloaded", Res.string.dl_downloaded, state.downloaded, actions.onOpenEpisode) { row ->
             EndButton(Icons.Rounded.Delete, stringResource(Res.string.dl_delete)) { actions.onDelete(row.id) }
         }
         if (state.temporary.isNotEmpty()) {
@@ -142,7 +142,7 @@ private fun DownloadsContent(state: DownloadsUiState, actions: DownloadsActions,
         }
         item(key = "settings") {
             TextButton(onClick = actions.onSettings, modifier = Modifier.padding(Spacing.Space2)) {
-                IconLabel(Icons.Rounded.Tune, stringResource(Res.string.dl_settings_open))
+                IconLabel(Icons.Rounded.Tune, stringResource(Res.string.dl_settings))
             }
         }
     }

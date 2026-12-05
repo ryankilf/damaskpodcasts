@@ -113,7 +113,3 @@ internal fun DownloadBannerBar(banner: DownloadBanner?, onManage: () -> Unit, mo
         }
     }
 }
-
-/** The shell's ViewModel's mobile-data answers on their own, to hand down. */
-internal fun mobileDataAnswers(viewModel: MobileDataAnswers): MobileDataAnswers =
-    object : MobileDataAnswers by viewModel {}

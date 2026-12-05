@@ -15,13 +15,9 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -144,21 +140,15 @@ private fun SelectionSheet(selecting: DownloadSelectionUi, actions: DownloadSele
 }
 
 /** "Episodes | Hours | I'll choose". */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PickByChooser(selecting: DownloadSelectionUi, actions: DownloadSelecting, modifier: Modifier = Modifier) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        PickBy.entries.forEachIndexed { i, by ->
-            SegmentedButton(
-                selected = by == selecting.by,
-                onClick = { actions.onPickChange(selecting.next, by) },
-                shape = SegmentedButtonDefaults.itemShape(i, PickBy.entries.size),
-                icon = {},
-            ) {
-                Text(stringResource(by.label), maxLines = 1)
-            }
-        }
-    }
+    SegmentedChoice(
+        options = PickBy.entries,
+        selected = selecting.by,
+        label = { stringResource(it.label) },
+        onSelect = { actions.onPickChange(selecting.next, it) },
+        modifier = modifier,
+    )
 }
 
 /** "Next [− n +] episodes" (or hours): ticks the first n as it changes. */
@@ -208,7 +198,3 @@ private val PickBy.label
         PickBy.HOURS -> Res.string.dl_by_hours
         PickBy.HAND -> Res.string.dl_by_hand
     }
-
-/** A list's Download episodes intents on their own, to hand down (the ViewModel stays with the screen). */
-internal fun downloadSelecting(viewModel: DownloadSelecting): DownloadSelecting =
-    object : DownloadSelecting by viewModel {}

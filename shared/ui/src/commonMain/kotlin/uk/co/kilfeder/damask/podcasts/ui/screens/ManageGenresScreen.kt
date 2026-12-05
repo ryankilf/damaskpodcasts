@@ -7,7 +7,7 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.genreSwatch
 import uk.co.kilfeder.damask.podcasts.ui.components.rememberGenreEditState
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreMenu
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditDialogs
-import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditIntents
+import uk.co.kilfeder.damask.podcasts.ui.components.genreEdits
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreEditState
 import uk.co.kilfeder.damask.podcasts.ui.components.GenreEdit
 import androidx.compose.foundation.layout.Arrangement
@@ -44,9 +44,9 @@ import uk.co.kilfeder.damask.podcasts.ui.components.GenreChip
 import uk.co.kilfeder.damask.podcasts.ui.components.hueName
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.colour_change
-import uk.co.kilfeder.damask.podcasts.ui.resources.genres_shows
+import uk.co.kilfeder.damask.podcasts.ui.resources.shows_count
 import uk.co.kilfeder.damask.podcasts.ui.resources.manage_always_grey
-import uk.co.kilfeder.damask.podcasts.ui.resources.manage_new
+import uk.co.kilfeder.damask.podcasts.ui.resources.category_new
 import uk.co.kilfeder.damask.podcasts.ui.resources.row_meta
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
@@ -69,12 +69,7 @@ internal fun ManageGenresScreen(
     ManageGenresContent(state, editing, modifier)
     GenreEditDialogs(
         state = editing,
-        editor = GenreEditIntents(
-            onColourChange = viewModel::onColourChange,
-            onRename = viewModel::onRename,
-            onDelete = viewModel::onDelete,
-            onCreate = viewModel::onCreate,
-        ),
+        editor = genreEdits(viewModel),
     )
 }
 
@@ -86,7 +81,7 @@ private fun ManageGenresContent(state: ManageGenresUiState, editing: GenreEditSt
             item(key = "new") {
                 val padding = Modifier.padding(horizontal = Spacing.Space4, vertical = Spacing.Space2)
                 OutlinedButton(onClick = { editing.open = GenreEdit.New(state.nextHue) }, modifier = padding) {
-                    IconLabel(Icons.Rounded.Add, stringResource(Res.string.manage_new))
+                    IconLabel(Icons.Rounded.Add, stringResource(Res.string.category_new))
                 }
             }
         }
@@ -95,7 +90,7 @@ private fun ManageGenresContent(state: ManageGenresUiState, editing: GenreEditSt
 
 @Composable
 private fun CategoryRow(category: ManagedGenreUi, editing: GenreEditState, modifier: Modifier = Modifier) {
-    val shows = pluralStringResource(Res.plurals.genres_shows, category.showCount, category.showCount)
+    val shows = pluralStringResource(Res.plurals.shows_count, category.showCount, category.showCount)
     // The dot's and ⋮'s touch targets fill the row's height and run to the screen edges.
     Row(
         verticalAlignment = Alignment.CenterVertically,
