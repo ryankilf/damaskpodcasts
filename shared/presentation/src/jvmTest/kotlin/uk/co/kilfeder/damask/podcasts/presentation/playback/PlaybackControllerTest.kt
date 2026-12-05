@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
+import uk.co.kilfeder.damask.podcasts.core.playback.ResumePosition
+import uk.co.kilfeder.damask.podcasts.core.model.ShowId
+import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import kotlinx.coroutines.flow.first
 import uk.co.kilfeder.damask.podcasts.core.model.DAY_MS
 import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
@@ -179,6 +182,40 @@ class PlaybackControllerTest {
         playback.play(EpisodeId("hist", "h1"), context = null)
         awaitThat("back on h1") { playback.state.value?.id == EpisodeId("hist", "h1") }
         assertEquals(20 * MINUTE_MS, engine.loads.last().startMs)
+    }
+
+    /** A place saved on a copy two minutes longer than the feed says (ads), never played here since. */
+    private suspend fun savedOnALongerCopy(): EpisodeId {
+        val key = EpisodeKey(ShowId("hist"), "h1")
+        graph.onDb { graph.listening.savePosition(key, 20 * MINUTE_MS, HOUR_MS + 2 * MINUTE_MS, PlayContext.UpNext) }
+        return EpisodeId("hist", "h1")
+    }
+
+    @Test
+    fun resumingOnTheSameCopyStartsExactlyWhereItWasLeft() = runBlocking {
+        seed()
+        val h1 = savedOnALongerCopy()
+        playback.play(h1, context = null)
+        awaitThat("loaded") { playback.state.value?.id == h1 }
+        assertEquals(20 * MINUTE_MS, engine.loads.last().startMs, "the feed's length isn't the copy's")
+        engine.emit(EngineEvent.Prepared(HOUR_MS + 2 * MINUTE_MS))
+        awaitThat("length known") { playback.state.value?.durationMs == HOUR_MS + 2 * MINUTE_MS }
+        assertEquals(20 * MINUTE_MS, engine.positionMs, "same copy, so no rewind")
+    }
+
+    @Test
+    fun resumingOnACopyWithDifferentAdsGoesBackALittle() = runBlocking {
+        seed()
+        val h1 = savedOnALongerCopy()
+        playback.play(h1, context = null)
+        awaitThat("loaded") { playback.state.value?.id == h1 }
+        engine.emit(EngineEvent.Prepared(HOUR_MS))
+        val rewound = 20 * MINUTE_MS - ResumePosition.REWIND_MS
+        awaitThat("rewound") { engine.positionMs == rewound }
+        engine.positionMs = 25 * MINUTE_MS
+        engine.emit(EngineEvent.Prepared(HOUR_MS + MINUTE_MS))
+        awaitThat("prepared again") { playback.state.value?.durationMs == HOUR_MS + MINUTE_MS }
+        assertEquals(25 * MINUTE_MS, engine.positionMs, "only once")
     }
 
     @Test

@@ -6,6 +6,8 @@ import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.core.model.PlayContext
 import uk.co.kilfeder.damask.podcasts.core.model.PlayedBy
+import uk.co.kilfeder.damask.podcasts.core.model.PositionState
+import uk.co.kilfeder.damask.podcasts.core.playback.ResumePosition
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import kotlin.time.Instant
 
@@ -33,6 +35,19 @@ internal class ListeningSession(
      * apart). Listening time still counts, and reaching the end still finishes it.
      */
     var markedPlayed = false
+
+    /** The place it resumed from, until [adRewind] has checked it against the real length. */
+    var resumed: PositionState? = null
+
+    /**
+     * The first time the player knows this copy's length: where to go back to if it differs from
+     * the copy the place was saved on (ads vary per fetch), or null to stay put. Asks only once.
+     */
+    fun adRewind(playerDurationMs: Long): Long? {
+        val saved = resumed ?: return null
+        resumed = null
+        return ResumePosition.resumeAtMs(saved, playerDurationMs).takeIf { it < saved.positionMs }
+    }
 
     /** The engine has reported a play state for this episode at least once. */
     var hasStarted = false

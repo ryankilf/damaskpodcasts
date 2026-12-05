@@ -87,7 +87,10 @@ internal class PlaybackCore(
             stopWithoutSaving()
             return
         }
-        session = ListeningSession(graph, key, plan.context, plan.categoryId).also { it.durationMs = plan.durationMs }
+        session = ListeningSession(graph, key, plan.context, plan.categoryId).also {
+            it.durationMs = plan.durationMs
+            it.resumed = plan.resumed
+        }
         engine.load(plan.request, playWhenReady = true)
         _state.value = NowPlaying(
             id = key.toId(),
@@ -124,6 +127,7 @@ internal class PlaybackCore(
                 current.durationMs = duration
                 graph.onDb { graph.listening.reportPlayerDuration(current.key, duration) }
                 _state.update { it?.copy(durationMs = duration) }
+                current.adRewind(duration)?.let(engine::seekTo)
             }
             is EngineEvent.PlayingChanged -> onPlayingChanged(current, event.playing)
             is EngineEvent.BufferingChanged -> _state.update { it?.copy(buffering = event.buffering) }

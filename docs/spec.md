@@ -396,7 +396,7 @@ There are two kinds of saved audio. A **download** stays until you delete it or 
 
 **Playback always prefers the local copy:** a download's file, else the streaming cache, else the network.
 
-**Dynamic ad insertion.** Ad slots sit at fixed points in the content, but the ads that fill them vary in length with every fetch, so two devices' copies can be offset from each other by up to a couple of minutes. Nothing can line them up exactly. When resuming a position saved on a copy whose length differs from the local one by more than 5 seconds (`duration_at_save_ms`), rewind 30 seconds. That way you sometimes hear a little again, but never skip anything.
+**Dynamic ad insertion.** Ad slots sit at fixed points in the content, but the ads that fill them vary in length with every fetch, so two devices' copies can be offset from each other by up to a couple of minutes. Nothing can line them up exactly. When resuming a position saved on a copy whose length differs from the local one by more than 5 seconds (`duration_at_save_ms`), rewind 30 seconds. The local length is the player's, checked once it has opened the copy; the feed's stated length is never used for this, as it rarely matches any copy. That way you sometimes hear a little again, but never skip anything.
 
 Design: the "Downloads and offline" row on the design canvas, and the brief beside it.
 
