@@ -141,8 +141,19 @@ internal class Downloads(
         }
     }
 
-    /** Clear all: every download, done or on its way. */
+    /** Delete all: every download, done or on its way. */
     suspend fun removeAll() = remove(records.value.keys)
+
+    /**
+     * The storage card's clear: switches auto download off first (otherwise its next sweep would
+     * fetch the same episodes again), then deletes everything it downloaded, done or on its way.
+     */
+    suspend fun stopAuto() {
+        val current = settings.value
+        if (current.policy.autoDownload) setSettings(current.copy(policy = current.policy.copy(autoDownload = false)))
+        val auto = graph.onDb { graph.downloadRepository.all().filter { it.origin == DownloadOrigin.AUTO } }
+        remove(auto.map { it.key })
+    }
 
     /** Clears every temporary copy that isn't also a download. */
     suspend fun clearTemporary(urls: Collection<String>) {

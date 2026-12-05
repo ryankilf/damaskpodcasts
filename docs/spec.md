@@ -442,9 +442,9 @@ One 16dp icon in the row's meta line, after the length and after the video badge
 
 Settings › Downloads, and the storage-full banner's Manage. For managing storage, so its rows have no play buttons; tapping one opens the episode.
 
-- **A storage card** measures auto download's allowance, not the phone: "Auto downloads · 640 MB of 1 GB", a bar, and a line for what's outside it ("Plus 580 MB you chose, and 220 MB of temporary copies. 6.4 GB free on this phone."). **Change limit** opens Download settings; **Clear all** (error colour) asks first: "Delete all downloads?" "This frees 1.4 GB from 23 episodes. Damask remembers how far you got in each one, so you can carry on where you left off whenever you're online."
+- **A storage card** measures auto download's allowance, not the phone: "Auto downloads · 640 MB of 1 GB", a bar, and a line for what's outside it ("Plus 580 MB you chose, and 220 MB of temporary copies. 6.4 GB free on this phone."). **Change limit** opens Download settings. Once auto download has fetched something, a clear sits beside it (error colour), and it asks first. While auto download is on it's **Turn off and clear**: "Turn off auto download?" "This frees 307 MB from 5 episodes. Damask remembers how far you got in each one, so you can carry on where you left off whenever you're online. Auto download stays off until you turn it back on in Download settings." (Clearing alone would be undone at the next sweep, which fetches the same episodes again.) With auto download already off it's **Clear**: "Delete auto downloads?" Downloads you chose are never touched.
 - **In progress:** what's downloading or waiting, with the reason, and a cancel on each row.
-- **Downloaded:** newest first, a delete (bin, neutral colour) on each row: instant, with an Undo snackbar.
+- **Downloaded:** newest first, a delete (bin, neutral colour) on each row: instant, with an Undo snackbar. **Delete all** (error colour) beside the heading deletes every download, yours and auto download's, and cancels any on their way, after asking: "Delete all downloads?" "This frees 1.4 GB from 23 episodes. Damask remembers how far you got in each one…" Auto download stays as it is.
 - **Temporary copies:** "Left over from streaming. Your phone may clear these." Keep on each row, and Clear all for the section.
 
 ### Download settings

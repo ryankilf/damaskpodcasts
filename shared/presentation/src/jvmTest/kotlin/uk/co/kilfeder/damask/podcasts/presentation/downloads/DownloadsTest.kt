@@ -160,6 +160,32 @@ class DownloadsTest {
     }
 
     @Test
+    fun clearingAutoDownloadsTurnsItOffAndKeepsWhatYouChose() = runBlocking {
+        seed()
+        graph.downloads.setSettings(DownloadSettings(graph.downloads.settings.value.policy.copy(autoDownload = true)))
+        awaitThat("auto download done") {
+            graph.downloadRepository.all().singleOrNull()?.state == DownloadState.DONE
+        }
+        val autoFile = File(graph.downloadRepository.all().single().path!!)
+        val chosen = EpisodeKey(ShowId("hist"), "h0")
+        graph.db.feedQueries.upsertEpisode(
+            "hist", "h0", "The long thaw", START_MS - 2 * HOUR_MS, "https://cdn/h0.mp3", null, HOUR_MS, null, null,
+            enclosure_length = audio.size.toLong(), enclosure_type = "audio/mpeg",
+        )
+        graph.downloads.request(listOf(chosen), mobileOk = false)
+        awaitThat("chosen done") {
+            graph.downloadRepository.all().any { it.key == chosen && it.state == DownloadState.DONE }
+        }
+        graph.downloads.stopAuto()
+        assertEquals(false, graph.downloads.settings.value.policy.autoDownload, "auto download is off")
+        assertEquals(listOf(chosen), graph.downloadRepository.all().map { it.key }, "only yours is left")
+        assertTrue(!autoFile.exists(), "the auto download's file is gone")
+        graph.downloads.sweepNow()
+        val afterSweep = graph.downloadRepository.all().map { it.key }
+        assertEquals(listOf(chosen), afterSweep, "and the next sweep fetches nothing")
+    }
+
+    @Test
     fun storageFullPausesWithoutDeleting() = runBlocking {
         seed()
         platform.free = 1

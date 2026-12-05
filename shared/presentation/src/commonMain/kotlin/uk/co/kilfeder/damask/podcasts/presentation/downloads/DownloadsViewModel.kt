@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadRecord
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
@@ -31,8 +32,8 @@ data class StorageUi(
     val free: String,
 )
 
-/** "Delete all downloads?": what Clear all frees. */
-data class ClearAllUi(val size: String, val count: Int)
+/** What a clear frees: [size] from [count] finished downloads. */
+data class ClearUi(val size: String, val count: Int)
 
 data class DownloadsUiState(
     val loading: Boolean = true,
@@ -42,8 +43,12 @@ data class DownloadsUiState(
     /** Newest first; each row's length is its size. */
     val downloaded: List<EpisodeRowUi> = emptyList(),
     val temporary: List<EpisodeRowUi> = emptyList(),
-    /** null when there's nothing to clear. */
-    val clearAll: ClearAllUi? = null,
+    /** Delete all, beside Downloaded: every finished download. null when there's none. */
+    val deleteAll: ClearUi? = null,
+    /** The storage card's clear: what auto download fetched. null when there's none. */
+    val clearAuto: ClearUi? = null,
+    /** Clearing auto downloads also turns auto download off, and says so. */
+    val autoDownloadOn: Boolean = false,
 )
 
 /** Settings › Downloads (spec › Storage › The Downloads list). No play buttons: it's for storage. */
@@ -84,9 +89,10 @@ class DownloadsViewModel internal constructor(private val graph: AppGraph) : Vie
                 val size = Sizes.bytes(view.temporary[e.audioUrl] ?: 0)
                 e.toRow(library, rotation, now, view).copy(length = Summarised(size, size))
             },
-            // What it frees: the finished downloads (it cancels any still in progress too).
-            clearAll = done.takeIf { it.isNotEmpty() }
-                ?.let { ClearAllUi(Sizes.bytes(it.sumOf { r -> r.bytes ?: 0 }), it.size) },
+            // What each frees: the finished downloads (both cancel any still in progress too).
+            deleteAll = done.freed(),
+            clearAuto = done.filter { it.origin == DownloadOrigin.AUTO }.freed(),
+            autoDownloadOn = view.policy.autoDownload,
         )
     }.stateInUi(viewModelScope, DownloadsUiState())
 
@@ -99,9 +105,14 @@ class DownloadsViewModel internal constructor(private val graph: AppGraph) : Vie
     /** Keep on a temporary copy. */
     fun onKeep(id: EpisodeId) = EpisodeDownloads(graph, id).onKeep()
 
-    /** Clear all, once confirmed: every download. */
-    fun onClearAll() {
+    /** Delete all, once confirmed: every download. */
+    fun onDeleteAll() {
         viewModelScope.launch { graph.downloads.removeAll() }
+    }
+
+    /** The storage card's clear, once confirmed: auto download off, and what it fetched deleted. */
+    fun onClearAuto() {
+        viewModelScope.launch { graph.downloads.stopAuto() }
     }
 
     /** The temporary copies' Clear all. */
@@ -112,3 +123,6 @@ class DownloadsViewModel internal constructor(private val graph: AppGraph) : Vie
         }
     }
 }
+
+private fun List<DownloadRecord>.freed() =
+    takeIf { it.isNotEmpty() }?.let { ClearUi(Sizes.bytes(it.sumOf { r -> r.bytes ?: 0 }), it.size) }

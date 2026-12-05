@@ -348,6 +348,12 @@
         <item quantity="other">This frees %2$s from %1$d episodes. Damask remembers how far you got in each one, so you can carry on where you left off whenever you’re online.</item>
     </plurals>
     <string name="dl_delete_all">Delete all</string>
+    <string name="dl_clear_auto">Clear</string>
+    <string name="dl_clear_auto_off">Turn off and clear</string>
+    <string name="dl_clear_auto_title">Delete auto downloads?</string>
+    <string name="dl_clear_auto_off_title">Turn off auto download?</string>
+    <string name="dl_clear_auto_off_note">Auto download stays off until you turn it back on in Download settings.</string>
+    <string name="dl_clear_auto_off_confirm">Turn off and delete</string>
     <string name="dl_settings_entry_body">Auto download, auto delete, mobile data</string>
     <string name="dl_group_auto">Auto download</string>
     <string name="dl_auto">Keep Up Next downloaded</string>

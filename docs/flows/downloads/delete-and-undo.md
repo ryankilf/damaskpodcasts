@@ -2,7 +2,7 @@
 
 Deleting one download, from the episode's button or from the Downloads list, hides it at once
 and offers Undo; the file goes only once Undo's chance has passed. Cancelling one on its way and
-"Clear all" act straight away. Behaviour: [spec › Downloading](../../spec.md#downloading) (the
+Delete all and clearing auto downloads act straight away, once confirmed. Behaviour: [spec › Downloading](../../spec.md#downloading) (the
 button's menu) and [› The Downloads list](../../spec.md#the-downloads-list).
 
 ## Deleting one, with Undo
@@ -59,16 +59,21 @@ button's menu) and [› The Downloads list](../../spec.md#the-downloads-list).
   [`DownloadQueue.run`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt)
   deletes the part file (a download paused rather than cancelled keeps it, to resume).
 
-## Clear all
+## Delete all, and clearing auto downloads
 
-- The storage card's Clear all, offered once something has finished downloading, asks first
-  ([`ClearAllDialog`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/DownloadsScreen.kt),
-  from [`ClearAllUi`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt)),
-  then [`DownloadsViewModel.onClearAll`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt)
-  calls [`Downloads.removeAll`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt):
-  every download, done or on its way, with no Undo (the dialog is the safeguard; its size and
-  count are both the finished downloads, which is what it frees). Listening
-  positions are untouched.
+- **Delete all**, beside the Downloaded heading, asks first
+  ([`ClearDialog`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/DownloadsScreen.kt), from
+  [`ClearUi`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt)), then
+  [`DownloadsViewModel.onDeleteAll`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt) calls
+  [`Downloads.removeAll`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt): every download, done or on its way, with no Undo (the
+  dialog is the safeguard; its size and count are the finished downloads, which is what it
+  frees). Auto download is left as it is. Listening positions are untouched.
+- **The storage card's clear**, offered once auto download has finished something, asks with the
+  same dialog, then [`DownloadsViewModel.onClearAuto`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt) calls
+  [`Downloads.stopAuto`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt). It switches auto download off first, through
+  [`Downloads.setSettings`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt), whose sweep drops what it hadn't fetched; otherwise
+  the next sweep would fetch the same episodes again. Then it removes every auto download. Ones
+  you chose stay. While auto download is on, the button and the dialog say it turns it off.
 - Temporary copies' own Clear all is
   [`DownloadsViewModel.onClearTemporary`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt),
   which clears them from the streaming cache through

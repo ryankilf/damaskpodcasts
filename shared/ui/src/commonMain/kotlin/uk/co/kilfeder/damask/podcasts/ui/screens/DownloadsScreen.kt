@@ -40,7 +40,6 @@ import uk.co.kilfeder.damask.podcasts.ui.components.ConfirmDialog
 import uk.co.kilfeder.damask.podcasts.ui.components.IconLabel
 import uk.co.kilfeder.damask.podcasts.ui.components.KeepButton
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.ClearAllUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsUiState
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsViewModel
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.StorageUi
@@ -54,6 +53,13 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.dl_auto_used
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_cancel
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_change_limit
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_all
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_auto
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_auto_off
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_auto_off_confirm
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_auto_off_note
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_auto_off_title
+import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_auto_title
+import uk.co.kilfeder.damask.podcasts.ui.resources.manage_delete
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_clear_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_delete
@@ -78,7 +84,8 @@ private class DownloadsActions(
     val onDelete: (EpisodeId) -> Unit,
     val onKeep: (EpisodeId) -> Unit,
     val onClearTemporary: () -> Unit,
-    val onClearAll: () -> Unit,
+    val onDeleteAll: () -> Unit,
+    val onClearAuto: () -> Unit,
     val onSettings: () -> Unit,
     val onOpenEpisode: (EpisodeId) -> Unit,
 )
@@ -101,7 +108,8 @@ internal fun DownloadsScreen(
         onDelete = viewModel::onDelete,
         onKeep = viewModel::onKeep,
         onClearTemporary = viewModel::onClearTemporary,
-        onClearAll = viewModel::onClearAll,
+        onDeleteAll = viewModel::onDeleteAll,
+        onClearAuto = viewModel::onClearAuto,
         onSettings = onSettings,
         onOpenEpisode = onOpenEpisode,
     )
@@ -110,15 +118,27 @@ internal fun DownloadsScreen(
 
 @Composable
 private fun DownloadsContent(state: DownloadsUiState, actions: DownloadsActions, modifier: Modifier = Modifier) {
-    var confirming by remember { mutableStateOf(false) }
+    var confirming by remember { mutableStateOf<Clearing?>(null) }
     LazyColumn(modifier) {
         state.storage?.let { storage ->
-            item(key = "storage") { StorageCard(storage, state.clearAll != null, actions, { confirming = true }) }
+            item(key = "storage") {
+                StorageCard(
+                    storage = storage,
+                    clearTurnsOff = state.clearAuto?.let { state.autoDownloadOn },
+                    onSettings = actions.onSettings,
+                    onClear = { confirming = Clearing.AUTO },
+                )
+            }
         }
         rows("progress", Res.string.in_progress, state.inProgress, actions.onOpenEpisode) { row ->
             EndButton(Icons.Rounded.Close, stringResource(Res.string.dl_cancel)) { actions.onCancel(row.id) }
         }
-        rows("downloaded", Res.string.dl_downloaded, state.downloaded, actions.onOpenEpisode) { row ->
+        val deleteAll: @Composable () -> Unit = {
+            TextButton(onClick = { confirming = Clearing.ALL }) {
+                Text(stringResource(Res.string.dl_delete_all), color = MaterialTheme.colorScheme.error)
+            }
+        }
+        rows("downloaded", Res.string.dl_downloaded, state.downloaded, actions.onOpenEpisode, deleteAll) { row ->
             EndButton(Icons.Rounded.Delete, stringResource(Res.string.dl_delete)) { actions.onDelete(row.id) }
         }
         if (state.temporary.isNotEmpty()) {
@@ -146,24 +166,22 @@ private fun DownloadsContent(state: DownloadsUiState, actions: DownloadsActions,
             }
         }
     }
-    val clearAll = state.clearAll
-    if (confirming && clearAll != null) {
-        ClearAllDialog(clearAll, onConfirm = {
-            confirming = false
-            actions.onClearAll()
-        }, onDismiss = { confirming = false })
-    }
+    confirming?.let { clearing -> ClearDialog(clearing, state, actions, onDone = { confirming = null }) }
 }
+
+/** Which clear is asking: Delete all beside Downloaded, or the storage card's auto downloads. */
+private enum class Clearing { ALL, AUTO }
 
 private fun LazyListScope.rows(
     key: String,
     title: StringResource,
     rows: List<EpisodeRowUi>,
     onOpen: (EpisodeId) -> Unit,
+    action: (@Composable () -> Unit)? = null,
     end: @Composable (EpisodeRowUi) -> Unit,
 ) {
     if (rows.isEmpty()) return
-    sectionHeader(key, title)
+    sectionHeader(key, title, action = action)
     items(rows, key = { "$key-${it.id.key}" }) { row ->
         EpisodeRow(row, playing = false, onClick = { onOpen(row.id) }, onPlayPause = {}, end = { end(row) })
     }
@@ -176,15 +194,16 @@ private fun EndButton(icon: ImageVector, label: String, onClick: () -> Unit) {
 
 /**
  * "Auto downloads 640 MB of 1 GB", a bar, and what's outside the allowance: what you chose,
- * temporary copies, and what's free. Change limit opens Download settings; Clear all (in red)
- * asks first.
+ * temporary copies, and what's free. Change limit opens Download settings. The clear (in red)
+ * asks first; [clearTurnsOff] is null when auto download has nothing to clear, and true when
+ * clearing also turns it off ("Turn off and clear").
  */
 @Composable
 private fun StorageCard(
     storage: StorageUi,
-    canClear: Boolean,
-    actions: DownloadsActions,
-    onClearAll: () -> Unit,
+    clearTurnsOff: Boolean?,
+    onSettings: () -> Unit,
+    onClear: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -215,10 +234,11 @@ private fun StorageCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Space2)) {
-                OutlinedButton(onClick = actions.onSettings) { Text(stringResource(Res.string.dl_change_limit)) }
-                if (canClear) {
-                    TextButton(onClick = onClearAll) {
-                        Text(stringResource(Res.string.dl_clear_all), color = MaterialTheme.colorScheme.error)
+                OutlinedButton(onClick = onSettings) { Text(stringResource(Res.string.dl_change_limit)) }
+                if (clearTurnsOff != null) {
+                    TextButton(onClick = onClear) {
+                        val label = if (clearTurnsOff) Res.string.dl_clear_auto_off else Res.string.dl_clear_auto
+                        Text(stringResource(label), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -234,14 +254,28 @@ private fun storageLine(storage: StorageUi): String = listOfNotNull(
     stringResource(Res.string.dl_storage_free, storage.free),
 ).joinToString(" ")
 
-/** "Delete all downloads?": says what it frees, and that your place in each is kept. */
+/**
+ * Asks before a clear: says what it frees and that your place in each is kept, and, when it
+ * turns auto download off, that it stays off. [onDone] closes it, either way.
+ */
 @Composable
-private fun ClearAllDialog(clearAll: ClearAllUi, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun ClearDialog(clearing: Clearing, state: DownloadsUiState, actions: DownloadsActions, onDone: () -> Unit) {
+    val freed = (if (clearing == Clearing.ALL) state.deleteAll else state.clearAuto) ?: return
+    val turnsOff = clearing == Clearing.AUTO && state.autoDownloadOn
+    val frees = pluralStringResource(Res.plurals.dl_clear_body, freed.count, freed.count, freed.size)
+    val (title, confirm) = when {
+        clearing == Clearing.ALL -> Res.string.dl_clear_title to Res.string.dl_delete_all
+        turnsOff -> Res.string.dl_clear_auto_off_title to Res.string.dl_clear_auto_off_confirm
+        else -> Res.string.dl_clear_auto_title to Res.string.manage_delete
+    }
     ConfirmDialog(
-        title = stringResource(Res.string.dl_clear_title),
-        body = pluralStringResource(Res.plurals.dl_clear_body, clearAll.count, clearAll.count, clearAll.size),
-        confirm = stringResource(Res.string.dl_delete_all),
-        onConfirm = onConfirm,
-        onDismiss = onDismiss,
+        title = stringResource(title),
+        body = if (turnsOff) "$frees ${stringResource(Res.string.dl_clear_auto_off_note)}" else frees,
+        confirm = stringResource(confirm),
+        onConfirm = {
+            onDone()
+            if (clearing == Clearing.ALL) actions.onDeleteAll() else actions.onClearAuto()
+        },
+        onDismiss = onDone,
     )
 }
