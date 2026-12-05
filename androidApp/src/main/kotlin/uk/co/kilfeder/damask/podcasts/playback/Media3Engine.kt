@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.playback
 
+import uk.co.kilfeder.damask.podcasts.presentation.car.CarIds
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackFailure
 import uk.co.kilfeder.damask.podcasts.car.ArtworkProvider
 import android.content.ComponentName
@@ -14,7 +15,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
-import uk.co.kilfeder.damask.podcasts.R
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,7 +41,7 @@ private const val NOW_PLAYING_ART = 512
  * can't fetch it from the web, and the lock screen and notification read it the same way.
  */
 internal fun nowPlayingArtwork(context: Context, mediaId: String): Uri =
-    ArtworkProvider.uriOf(context, "show/${mediaId.substringBefore('/')}", NOW_PLAYING_ART)
+    ArtworkProvider.uriOf(context, CarIds.episodeArtwork(mediaId), NOW_PLAYING_ART)
 
 class Media3Engine(private val context: Context) : AudioEngine {
     override val available = true

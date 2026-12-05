@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.playback
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.MediaKey
+import uk.co.kilfeder.damask.podcasts.presentation.playback.onMediaKey
 import dev.nucleusframework.media.control.MediaControlEvent
 import dev.nucleusframework.media.control.MediaControlService
 import dev.nucleusframework.media.control.MediaMetadata
@@ -61,8 +63,8 @@ internal object SystemMediaControls {
             MediaControlEvent.Play -> if (!playing) playback.togglePlayPause()
             MediaControlEvent.Pause, MediaControlEvent.Stop -> if (playing) playback.togglePlayPause()
             MediaControlEvent.Toggle -> playback.togglePlayPause()
-            MediaControlEvent.Next -> playback.skipForward()
-            MediaControlEvent.Previous -> playback.skipBack()
+            MediaControlEvent.Next -> playback.onMediaKey(MediaKey.NEXT)
+            MediaControlEvent.Previous -> playback.onMediaKey(MediaKey.PREVIOUS)
             is MediaControlEvent.SeekBy -> playback.skipBy(event.offsetMs)
             is MediaControlEvent.SetPosition -> playback.seekTo(event.positionMs)
             else -> Unit

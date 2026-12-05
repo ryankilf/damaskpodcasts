@@ -15,11 +15,14 @@ interface EpisodeDownloadActions {
     /** Keep: a temporary copy becomes a download, with no network. */
     fun onKeep()
 
-    /** The downloaded tick's menu: Remove download. */
+    /** The downloaded tick's menu: Delete download, with Undo (as the Downloads list does). */
     fun onRemoveDownload()
 }
 
-/** One episode's download actions. They outlive the screen (the process scope): each is quick. */
+/**
+ * One episode's download actions, wherever they're offered (its button, the Downloads list's rows),
+ * so each does the same thing everywhere. They outlive the screen (the process scope): each is quick.
+ */
 internal class EpisodeDownloads(private val graph: AppGraph, private val id: EpisodeId) : EpisodeDownloadActions {
     private val key get() = id.toKey()
 
@@ -29,8 +32,7 @@ internal class EpisodeDownloads(private val graph: AppGraph, private val id: Epi
             when (graph.downloads.view.value.status(episode).kind) {
                 DownloadKind.NONE, DownloadKind.FAILED ->
                     graph.downloadRequests.ask(listOf(key), DownloadRules.estimateBytes(episode))
-                DownloadKind.DOWNLOADING, DownloadKind.QUEUED, DownloadKind.WAITING_FOR_SPACE ->
-                    graph.downloads.remove(listOf(key))
+                DownloadKind.DOWNLOADING, DownloadKind.QUEUED, DownloadKind.WAITING_FOR_SPACE -> cancelNow()
                 // Tapping the hourglass is asking to go ahead on mobile data.
                 DownloadKind.WAITING_FOR_WIFI -> graph.downloads.allowMobile(key, allowed = true)
                 DownloadKind.TEMPORARY -> graph.downloads.keep(key, episode.audioUrl)
@@ -43,7 +45,12 @@ internal class EpisodeDownloads(private val graph: AppGraph, private val id: Epi
         graph.scope.launch { graph.downloads.keep(key, graph.rotation.first().library.episode(key)?.audioUrl) }
     }
 
-    override fun onRemoveDownload() {
-        graph.scope.launch { graph.downloads.remove(listOf(key)) }
+    override fun onRemoveDownload() = graph.downloadRequests.deleteWithUndo(listOf(key))
+
+    /** Stops one under way or waiting: nothing to undo, as nothing was saved yet. */
+    fun onCancel() {
+        graph.scope.launch { cancelNow() }
     }
+
+    private suspend fun cancelNow() = graph.downloads.remove(listOf(key))
 }

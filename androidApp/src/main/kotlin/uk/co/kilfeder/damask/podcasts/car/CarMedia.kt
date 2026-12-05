@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.car
 
+import uk.co.kilfeder.damask.podcasts.presentation.car.CarNode
 import uk.co.kilfeder.damask.podcasts.ui.platform.PlatformText
 import uk.co.kilfeder.damask.podcasts.ui.platform.textNow
 import android.content.Context
@@ -62,7 +63,7 @@ private fun CarItem.mediaType(): Int = when {
     tab == CarTab.SHOWS -> MediaMetadata.MEDIA_TYPE_FOLDER_PODCASTS
     tab == CarTab.GENRES -> MediaMetadata.MEDIA_TYPE_FOLDER_GENRES
     tab != null -> MediaMetadata.MEDIA_TYPE_FOLDER_MIXED
-    browsable && mediaId.startsWith("show/") -> MediaMetadata.MEDIA_TYPE_PODCAST
+    browsable && CarIds.parse(mediaId) is CarNode.Show -> MediaMetadata.MEDIA_TYPE_PODCAST
     browsable -> MediaMetadata.MEDIA_TYPE_FOLDER_MIXED
     else -> MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE
 }

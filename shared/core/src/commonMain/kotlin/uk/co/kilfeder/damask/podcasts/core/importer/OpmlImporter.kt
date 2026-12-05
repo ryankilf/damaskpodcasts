@@ -1,12 +1,9 @@
 package uk.co.kilfeder.damask.podcasts.core.importer
 
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
+import uk.co.kilfeder.damask.podcasts.core.feed.FEED_CONCURRENCY
+import uk.co.kilfeder.damask.podcasts.core.feed.fetchEach
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 import uk.co.kilfeder.damask.podcasts.core.data.CategoryPrefill
 import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.FetchedFeed
@@ -58,22 +55,15 @@ class OpmlImporter(
      */
     suspend fun prepare(
         opml: String,
-        concurrency: Int = DEFAULT_CONCURRENCY,
+        concurrency: Int = FEED_CONCURRENCY,
         listener: ImportListener = ImportListener.NONE,
     ): List<ImportCandidate> {
         val entries = Opml.parse(opml)
         categories.seedAppleCategories()
-        val permits = Semaphore(concurrency)
         val reporting = Mutex()
         listener.onStarted(entries)
-        val candidates = coroutineScope {
-            entries.mapIndexed { index, entry ->
-                async {
-                    val candidate = permits.withPermit { candidate(entry) }
-                    reporting.withLock { listener.onFeedRead(index, candidate) }
-                    candidate
-                }
-            }.awaitAll()
+        val candidates = entries.withIndex().toList().fetchEach(concurrency) { (index, entry) ->
+            candidate(entry).also { reporting.withLock { listener.onFeedRead(index, it) } }
         }
         return candidates.sortedWith(compareBy<ImportCandidate> { it.title.lowercase() }.thenBy { it.entry.feedUrl })
     }
@@ -132,8 +122,4 @@ class OpmlImporter(
             is FetchResult.Unavailable -> null to NEEDS_LOGIN
             is FetchResult.Failed -> null to result.reason
         }
-
-    private companion object {
-        const val DEFAULT_CONCURRENCY = 8
-    }
 }

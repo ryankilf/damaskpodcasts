@@ -72,14 +72,21 @@ data class Show(
             ?: if (type == ShowType.SERIAL) EpisodeOrder.OLDEST_FIRST else EpisodeOrder.NEWEST_FIRST
 
     /**
-     * Serial shows, and shows listed oldest first, keep every episode the feed has (oldest first
-     * means nothing without the old ones); others keep the latest [keepCount].
+     * Serial shows, and shows listed oldest first (by the show, or by its genre: [genreOrder]),
+     * keep every episode the feed has, since oldest first means nothing without the old ones;
+     * others keep the latest [keepCount]. A show's own keep setting wins. The one rule for both.
      */
-    val keepMode: KeepMode
-        get() {
-            val keepAll = type == ShowType.SERIAL || episodeOrder == EpisodeOrder.OLDEST_FIRST
-            return keepModeOverride ?: if (keepAll) KeepMode.ALL else KeepMode.LATEST
-        }
+    fun keepMode(genreOrder: GenreOrder = GenreOrder.VARIETY): KeepMode {
+        val keepAll = type == ShowType.SERIAL || listsOldestFirst(genreOrder)
+        return keepModeOverride ?: if (keepAll) KeepMode.ALL else KeepMode.LATEST
+    }
+
+    /**
+     * Listed oldest first, by the show or its genre: it needs every episode, so it also forgets
+     * the feed's cache headers to download it in full next time (see the repositories).
+     */
+    private fun listsOldestFirst(genreOrder: GenreOrder): Boolean =
+        episodeOrder == EpisodeOrder.OLDEST_FIRST || genreOrder == GenreOrder.OLDEST_FIRST
 
     companion object {
         const val DEFAULT_KEEP_COUNT = 10
@@ -107,8 +114,20 @@ val newestFirst: Comparator<Episode> = compareByDescending<Episode> { it.publish
 /** Oldest first; ties broken by GUID. */
 val oldestFirst: Comparator<Episode> = compareBy<Episode> { it.publishedAt }.thenBy { it.key.guid }
 
+/** Episodes in this order: the one mapping from an order to a comparator. */
+val EpisodeOrder.comparator: Comparator<Episode>
+    get() = when (this) {
+        EpisodeOrder.NEWEST_FIRST -> newestFirst
+        EpisodeOrder.OLDEST_FIRST -> oldestFirst
+    }
+
+/** A genre's order by date ([EpisodeOrder]); null for variety, which goes round its shows instead. */
+val GenreOrder.byDate: EpisodeOrder?
+    get() = when (this) {
+        GenreOrder.VARIETY -> null
+        GenreOrder.NEWEST_FIRST -> EpisodeOrder.NEWEST_FIRST
+        GenreOrder.OLDEST_FIRST -> EpisodeOrder.OLDEST_FIRST
+    }
+
 /** Orders a show's episodes in its own order (newest- or oldest-first). */
-fun Show.episodeComparator(): Comparator<Episode> = when (episodeOrder) {
-    EpisodeOrder.NEWEST_FIRST -> newestFirst
-    EpisodeOrder.OLDEST_FIRST -> oldestFirst
-}
+fun Show.episodeComparator(): Comparator<Episode> = episodeOrder.comparator

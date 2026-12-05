@@ -1,12 +1,14 @@
 package uk.co.kilfeder.damask.podcasts.presentation.genres
 
+import uk.co.kilfeder.damask.podcasts.presentation.app.QueueIntents
+import uk.co.kilfeder.damask.podcasts.presentation.app.QueuePaging
+import uk.co.kilfeder.damask.podcasts.presentation.app.setGenreOrder
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
 import kotlinx.coroutines.flow.first
-import uk.co.kilfeder.damask.podcasts.presentation.app.refreshShows
 import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toGenreOrder
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toListOrder
@@ -14,20 +16,15 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.nextUpOf
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NextUpUi
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.ListOrder
 import uk.co.kilfeder.damask.podcasts.presentation.format.lastPlayed
-import uk.co.kilfeder.damask.podcasts.presentation.episodes.markPlayed
-import uk.co.kilfeder.damask.podcasts.presentation.app.PAGE_SIZE
 import uk.co.kilfeder.damask.podcasts.presentation.app.page
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
-import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toRow
 import uk.co.kilfeder.damask.podcasts.presentation.format.Summarised
@@ -60,13 +57,13 @@ class GenreQueueViewModel internal constructor(
     private val graph: AppGraph,
     categoryId: String,
     private val selection: DownloadSelection = DownloadSelection(graph.downloadRequests),
-) : ViewModel(), GenreEdits by GenreEditor(graph), DownloadSelecting by selection {
+    private val paging: QueuePaging = QueuePaging(graph),
+) : ViewModel(), GenreEdits by GenreEditor(graph), DownloadSelecting by selection, QueueIntents by paging {
     private val id = CategoryId(categoryId)
-    private val size = MutableStateFlow(PAGE_SIZE)
 
     val uiState: StateFlow<GenreQueueUiState> = combine(
         graph.rotation,
-        size,
+        paging.size,
         graph.downloads.view,
         selection.active,
     ) { rotation, size, downloads, _ ->
@@ -92,15 +89,9 @@ class GenreQueueViewModel internal constructor(
         )
     }.stateInUi(viewModelScope, GenreQueueUiState())
 
-    fun onLoadMore() = size.update { it + PAGE_SIZE }
-
     /** The order chip: the queue's order, which is also what autoplay plays next in this genre. */
     fun onOrderChange(order: ListOrder) {
-        viewModelScope.launch {
-            graph.onDb { graph.genres.setOrder(id, order.toGenreOrder()) }
-            // Oldest first keeps every episode: fetch the genre's feeds in full now.
-            if (order == ListOrder.OLDEST_FIRST) graph.refreshShows(currentShows())
-        }
+        viewModelScope.launch { graph.setGenreOrder(id, order.toGenreOrder(), currentShows()) }
     }
 
     /** "Find more comedy" on an empty genre: Discover opens searching for the genre's name. */
@@ -109,8 +100,4 @@ class GenreQueueViewModel internal constructor(
     }
 
     private suspend fun currentShows() = graph.rotation.first().library.showsIn(id).map { it.id }
-
-    fun onMarkPlayed(id: EpisodeId) {
-        viewModelScope.launch { graph.markPlayed(id) }
-    }
 }

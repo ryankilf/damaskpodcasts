@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.presentation.episodes
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.Speeds
+import uk.co.kilfeder.damask.podcasts.presentation.playback.cycleSpeed
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackFailure
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.EpisodeDownloadActions
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.EpisodeDownloads
@@ -100,11 +102,9 @@ class EpisodeViewModel internal constructor(
         now.durationMs?.let { graph.playback.seekTo((it * fraction.coerceIn(0f, 1f)).toLong()) }
     }
 
-    /** Steps through [SPEEDS]. */
+    /** Steps through the player's [Speeds]. */
     fun onCycleSpeed() {
-        val current = graph.playback.state.value?.speed ?: 1f
-        val next = SPEEDS.firstOrNull { it > current + SPEED_EPSILON } ?: SPEEDS.first()
-        graph.playback.setSpeed(next)
+        graph.playback.cycleSpeed(Speeds.PLAYER)
     }
 
     /** The Played tick: marks played, or unplayed (which also resets the position, per the spec). */
@@ -163,13 +163,6 @@ class EpisodeViewModel internal constructor(
             canWatch = now.canWatch,
             watching = now.watching,
         )
-    }
-
-    private companion object {
-        const val SPEED_EPSILON = 0.01f
-
-        /** The speed button steps through these, then wraps to the slowest. */
-        val SPEEDS = listOf(0.8f, 1f, 1.2f, 1.5f, 1.8f, 2f)
     }
 }
 

@@ -1,12 +1,12 @@
 package uk.co.kilfeder.damask.podcasts.presentation.settings
 
+import uk.co.kilfeder.damask.podcasts.presentation.app.write
 import uk.co.kilfeder.damask.podcasts.presentation.app.ThemeMode
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 
 data class SettingsUiState(
@@ -21,14 +21,14 @@ class SettingsViewModel internal constructor(private val graph: AppGraph) : View
         .stateInUi(viewModelScope, SettingsUiState())
 
     fun onHideExplicitChanged(value: Boolean) {
-        viewModelScope.launch { graph.onDb { graph.preferences.setHideExplicit(value) } }
+        graph.write(viewModelScope) { graph.preferences.setHideExplicit(value) }
     }
 
     fun onThemeModeChanged(value: ThemeMode) {
-        viewModelScope.launch { graph.onDb { graph.preferences.setThemeMode(value) } }
+        graph.write(viewModelScope) { graph.preferences.setThemeMode(value) }
     }
 
     fun onUseWallpaperColoursChanged(value: Boolean) {
-        viewModelScope.launch { graph.onDb { graph.preferences.setUseWallpaperColours(value) } }
+        graph.write(viewModelScope) { graph.preferences.setUseWallpaperColours(value) }
     }
 }

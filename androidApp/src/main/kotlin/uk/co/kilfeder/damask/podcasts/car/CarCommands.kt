@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.car
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.Speeds
 import uk.co.kilfeder.damask.podcasts.presentation.format.Numbers
 import uk.co.kilfeder.damask.podcasts.ui.platform.PlatformText
 import uk.co.kilfeder.damask.podcasts.ui.platform.textNow
@@ -53,12 +54,12 @@ internal object CarCommands {
             .setSlots(CommandButton.SLOT_OVERFLOW)
             .build()
 
-    private fun speedIcon(speed: Float): Int = when {
-        speed >= SPEED_1_5 -> CommandButton.ICON_PLAYBACK_SPEED_1_5
-        speed >= SPEED_1_2 -> CommandButton.ICON_PLAYBACK_SPEED_1_2
-        else -> CommandButton.ICON_PLAYBACK_SPEED_1_0
-    }
+    /** One icon per step of the car's [Speeds], in the same order. */
+    private fun speedIcon(speed: Float): Int = SPEED_ICONS[Speeds.CAR.stepOf(speed)]
 
-    private const val SPEED_1_5 = 1.5f
-    private const val SPEED_1_2 = 1.2f
+    private val SPEED_ICONS = listOf(
+        CommandButton.ICON_PLAYBACK_SPEED_1_0,
+        CommandButton.ICON_PLAYBACK_SPEED_1_2,
+        CommandButton.ICON_PLAYBACK_SPEED_1_5,
+    )
 }

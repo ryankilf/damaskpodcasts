@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.retention
 
+import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
 import uk.co.kilfeder.damask.podcasts.core.model.newestFirst
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
@@ -18,8 +19,14 @@ import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
  */
 class Retention(private val rules: ListeningRules) {
 
-    fun episodesToPrune(show: Show, episodes: List<Episode>, nowMs: Long): List<EpisodeKey> {
-        if (show.keepMode == KeepMode.ALL) return emptyList()
+    /** What to drop from [show]'s cache; [genreOrder] is its genre's order (oldest first keeps all). */
+    fun episodesToPrune(
+        show: Show,
+        episodes: List<Episode>,
+        nowMs: Long,
+        genreOrder: GenreOrder = GenreOrder.VARIETY,
+    ): List<EpisodeKey> {
+        if (show.keepMode(genreOrder) == KeepMode.ALL) return emptyList()
         val kept = episodes
             .sortedWith(newestFirst)
             .take(show.keepCount.coerceAtLeast(0))

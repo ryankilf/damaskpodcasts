@@ -1,5 +1,8 @@
 package uk.co.kilfeder.damask.podcasts.presentation.shows
 
+import uk.co.kilfeder.damask.podcasts.presentation.app.write
+import uk.co.kilfeder.damask.podcasts.core.rotation.nextUpIn
+import uk.co.kilfeder.damask.podcasts.presentation.app.setShowOrder
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
@@ -11,7 +14,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.genres.toColour
 import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
 import uk.co.kilfeder.damask.podcasts.presentation.genres.hueOf
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NextUpUi
-import uk.co.kilfeder.damask.podcasts.presentation.app.refreshShows
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.nextUpOf
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toEpisodeOrder
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toListOrder
@@ -103,8 +105,7 @@ class ShowViewModel internal constructor(
             // Every row is this show, so the date takes the show name's place.
             row.copy(genre = null, showTitle = row.published.summary)
         }
-        val next = ordered.filter { rotation.isInProgress(it) }.maxByOrNull { it.position?.hlc?.value ?: 0 }
-            ?: ordered.firstOrNull { !it.isPlayed }
+        val next = rotation.nextUpIn(ordered)
         val order = show.episodeOrder.toListOrder()
         return ShowUiState(
             loading = false,
@@ -171,11 +172,7 @@ class ShowViewModel internal constructor(
 
     /** The order chip: the list's order, and the order the show plays in. */
     fun onOrderChange(order: ListOrder) {
-        viewModelScope.launch {
-            graph.onDb { graph.shows.setEpisodeOrder(id, order.toEpisodeOrder()) }
-            // Oldest first keeps every episode: fetch the feed in full now to bring older ones back.
-            if (order == ListOrder.OLDEST_FIRST) graph.refreshShows(listOf(id))
-        }
+        viewModelScope.launch { graph.setShowOrder(id, order.toEpisodeOrder()) }
     }
 
     /**
@@ -186,7 +183,5 @@ class ShowViewModel internal constructor(
         graph.shows.setSubscribed(id, true)
     }
 
-    private fun write(block: () -> Unit) {
-        viewModelScope.launch { graph.onDb(block) }
-    }
+    private fun write(block: () -> Unit) = graph.write(viewModelScope, block)
 }

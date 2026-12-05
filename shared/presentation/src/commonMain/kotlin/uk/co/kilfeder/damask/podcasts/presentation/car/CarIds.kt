@@ -66,6 +66,18 @@ object CarIds {
         }
     }
 
+    /**
+     * Row pictures go by the same path as their node, so [CarArtworkSource] reads them with [parse]:
+     * a genre's next show's cover, or a show's. An episode uses its show's (one per show caches well).
+     */
+    fun genreArtwork(categoryId: String): String = of(CarNode.Genre(categoryId))
+
+    /** A show's cover: its rows, its episodes' rows, and the playing episode. */
+    fun showArtwork(showId: String): String = of(CarNode.Show(showId))
+
+    /** The cover of the show the episode with media ID [episodeKey] ([EpisodeId.key]) belongs to. */
+    fun episodeArtwork(episodeKey: String): String = showArtwork(episodeKey.substringBefore(SEP))
+
     private fun episode(list: String, id: EpisodeId): CarNode.Episode? = when (list) {
         "u" -> CarNode.Episode(id, PlaySource.UpNext)
         "p" -> CarNode.Episode(id, PlaySource.Resume)

@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.playback
 
+import uk.co.kilfeder.damask.podcasts.presentation.playback.MediaKey
+import uk.co.kilfeder.damask.podcasts.presentation.playback.onMediaKey
 import kotlinx.coroutines.FlowPreview
 import android.content.pm.PackageManager
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackController
@@ -78,10 +80,9 @@ class PlaybackService : MediaLibraryService() {
         )
         val graph = (application as DamaskApplication).graph
         val callback = CarSessionCallback(this, graph.carLibrary, graph.carControls, graph.playback, scope)
-        // On a car (Android Automotive), every Next is the next episode.
         val car = packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
-        val nextEpisode = if (car) graph.playback::skipToNext else null
-        val built = MediaLibrarySession.Builder(this, SkipsForNextAndPrevious(player, nextEpisode), callback)
+        val keys = MediaKeys(player) { graph.playback.onMediaKey(it, carSystem = car) }
+        val built = MediaLibrarySession.Builder(this, keys, callback)
             .setSessionActivity(openApp)
             .setMediaButtonPreferences(CarCommands.buttons(this, speed = 1f))
             .build()
@@ -132,17 +133,15 @@ private class PausesWhenCastingEnds(private val local: Player) : CastPlayer.Tran
  * media buttons; Android Auto's own controller is caught by CarSessionCallback).
  */
 @OptIn(UnstableApi::class)
-private class SkipsForNextAndPrevious(
-    player: Player,
-    private val nextEpisode: (() -> Unit)?,
-) : ForwardingPlayer(player) {
-    override fun seekToNext() = nextEpisode?.invoke() ?: seekForward()
+/** Next and Previous from the system's controls go to the app's one rule ([onMediaKey]). */
+private class MediaKeys(player: Player, private val onKey: (MediaKey) -> Unit) : ForwardingPlayer(player) {
+    override fun seekToNext() = onKey(MediaKey.NEXT)
 
-    override fun seekToNextMediaItem() = nextEpisode?.invoke() ?: seekForward()
+    override fun seekToNextMediaItem() = onKey(MediaKey.NEXT)
 
-    override fun seekToPrevious() = seekBack()
+    override fun seekToPrevious() = onKey(MediaKey.PREVIOUS)
 
-    override fun seekToPreviousMediaItem() = seekBack()
+    override fun seekToPreviousMediaItem() = onKey(MediaKey.PREVIOUS)
 
     override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon()
         .addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS)

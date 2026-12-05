@@ -150,7 +150,7 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
      * in Played; its episodes leave every queue.
      */
     fun onUnsubscribe(showId: String, title: String) {
-        viewModelScope.launch { graph.onDb { graph.shows.setSubscribed(ShowId(showId), false) } }
+        graph.write(viewModelScope) { graph.shows.setSubscribed(ShowId(showId), false) }
         if (nav.value.top == Destination.Show(showId)) onBack()
         message.value = AppMessage.Unsubscribed(showId, title)
     }
@@ -162,7 +162,7 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
     fun onMessageAction(message: AppMessage) {
         when (message) {
             is AppMessage.Unsubscribed ->
-                viewModelScope.launch { graph.onDb { graph.shows.setSubscribed(ShowId(message.showId), true) } }
+                graph.write(viewModelScope) { graph.shows.setSubscribed(ShowId(message.showId), true) }
             // "Resume here": playing the loaded episode carries on where it is.
             is AppMessage.CastStopped -> graph.playback.state.value?.let { graph.playback.play(it.id, context = null) }
             is AppMessage.StoppedAskingAboutMobileData -> graph.downloadRequests.undoStoppedAsking(message.event)

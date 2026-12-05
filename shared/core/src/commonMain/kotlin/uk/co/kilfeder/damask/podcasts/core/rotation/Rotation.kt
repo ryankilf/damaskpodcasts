@@ -1,12 +1,11 @@
 package uk.co.kilfeder.damask.podcasts.core.rotation
 
-import uk.co.kilfeder.damask.podcasts.core.model.oldestFirst
-import uk.co.kilfeder.damask.podcasts.core.model.newestFirst
+import uk.co.kilfeder.damask.podcasts.core.model.byDate
+import uk.co.kilfeder.damask.podcasts.core.model.comparator
 import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
 import uk.co.kilfeder.damask.podcasts.core.model.Category
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
-import uk.co.kilfeder.damask.podcasts.core.model.Hlc
 import uk.co.kilfeder.damask.podcasts.core.model.Show
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.core.model.episodeComparator
@@ -32,26 +31,28 @@ class Rotation(
 
     /** Genres list: categories by LRP, never-listened first (then by name, for a stable order). */
     fun genres(): List<Category> = library.categories.sortedWith(
-        compareBy<Category, Hlc?>(nullsFirst()) { history.lastListened(it.id) }
+        leastRecentlyListened<Category> { history.lastListened(it.id) }
             .thenBy { it.name.lowercase() }
             .thenBy { it.id.value },
     )
 
-    /** Home › In Progress: started, unfinished, unexpired episodes; most recently played first. */
-    fun inProgress(): List<Episode> = library.subscribedShows
-        .flatMap { show -> library.episodesOf(show.id).filter { rules.isInProgress(it, show, nowMs) } }
-        .sortedByDescending { it.position?.hlc }
+    /**
+     * Home › In Progress: started, unfinished, unexpired episodes; most recently played first.
+     * A genre's queue asks for its own [shows], leaving out played ones being re-heard ([include]).
+     */
+    fun inProgress(
+        shows: List<Show> = library.subscribedShows,
+        include: (Episode) -> Boolean = { true },
+    ): List<Episode> = shows
+        .flatMap { show -> library.episodesOf(show.id).filter { include(it) && rules.isInProgress(it, show, nowMs) } }
+        .sortedWith(recentlyPlayedFirst)
 
     /**
      * A category's queue: its in-progress episodes (most recently played first), then the rest in
      * the genre's order ([genreRest]). Played episodes being re-listened stay out of queues.
      */
     fun genreQueue(categoryId: CategoryId): Sequence<Episode> {
-        val inProgress = library.showsIn(categoryId)
-            .flatMap { show ->
-                library.episodesOf(show.id).filter { !it.isPlayed && rules.isInProgress(it, show, nowMs) }
-            }
-            .sortedByDescending { it.position?.hlc }
+        val inProgress = inProgress(library.showsIn(categoryId)) { !it.isPlayed }
         return inProgress.asSequence() + genreRest(categoryId)
     }
 
@@ -101,12 +102,9 @@ class Rotation(
      * episode each per round), or every one by date, newest or oldest first.
      */
     private fun genreRest(categoryId: CategoryId): Sequence<Episode> {
-        val byDate = when (library.category(categoryId)?.order ?: GenreOrder.VARIETY) {
-            GenreOrder.VARIETY -> return showRounds(categoryId)
-            GenreOrder.NEWEST_FIRST -> newestFirst
-            GenreOrder.OLDEST_FIRST -> oldestFirst
-        }
-        return library.showsIn(categoryId).flatMap { candidates(it) }.sortedWith(byDate).asSequence()
+        val byDate = (library.category(categoryId)?.order ?: GenreOrder.VARIETY).byDate
+            ?: return showRounds(categoryId)
+        return library.showsIn(categoryId).flatMap { candidates(it) }.sortedWith(byDate.comparator).asSequence()
     }
 
     /** The round-robin part of a genre queue: shows by LRP, one unplayed episode each per round. */
@@ -115,7 +113,7 @@ class Rotation(
 
     /** Shows within a genre: LRP, never listened first, then by ID for a stable order. */
     private val byShowLrp: Comparator<Show> =
-        compareBy<Show, Hlc?>(nullsFirst()) { history.lastListened(it.id) }.thenBy { it.id.value }
+        leastRecentlyListened<Show> { history.lastListened(it.id) }.thenBy { it.id.value }
 
     /** A show's unplayed, not-in-progress episodes in its own order (newest- or oldest-first). */
     private fun candidates(show: Show): Sequence<Episode> = library.episodesOf(show.id)

@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.shows
 
+import uk.co.kilfeder.damask.podcasts.presentation.app.write
 import uk.co.kilfeder.damask.podcasts.presentation.format.artworkOf
 import uk.co.kilfeder.damask.podcasts.presentation.format.lastPlayed
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
@@ -9,7 +10,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.Show
 import uk.co.kilfeder.damask.podcasts.core.rotation.Library
 import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
@@ -71,7 +71,7 @@ class ShowsViewModel internal constructor(private val graph: AppGraph) : ViewMod
     }
 
     fun onOrderChange(order: ShowsOrder) {
-        viewModelScope.launch { graph.onDb { graph.preferences.setShowsOrder(order) } }
+        graph.write(viewModelScope) { graph.preferences.setShowsOrder(order) }
     }
 }
 

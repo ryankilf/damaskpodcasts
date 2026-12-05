@@ -13,7 +13,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
-import uk.co.kilfeder.damask.podcasts.presentation.episodes.toKey
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.toRow
 import uk.co.kilfeder.damask.podcasts.presentation.format.Sizes
 import uk.co.kilfeder.damask.podcasts.presentation.format.Summarised
@@ -92,20 +91,13 @@ class DownloadsViewModel internal constructor(private val graph: AppGraph) : Vie
     }.stateInUi(viewModelScope, DownloadsUiState())
 
     /** A row's ✕ in In progress: cancels at once. */
-    fun onCancel(id: EpisodeId) {
-        viewModelScope.launch { graph.downloads.remove(listOf(id.toKey())) }
-    }
+    fun onCancel(id: EpisodeId) = EpisodeDownloads(graph, id).onCancel()
 
     /** A row's bin in Downloaded: gone at once, with Undo in a snackbar. */
-    fun onDelete(id: EpisodeId) = graph.downloadRequests.deleteWithUndo(listOf(id.toKey()))
+    fun onDelete(id: EpisodeId) = EpisodeDownloads(graph, id).onRemoveDownload()
 
     /** Keep on a temporary copy. */
-    fun onKeep(id: EpisodeId) {
-        viewModelScope.launch {
-            val key = id.toKey()
-            graph.downloads.keep(key, graph.rotation.first().library.episode(key)?.audioUrl)
-        }
-    }
+    fun onKeep(id: EpisodeId) = EpisodeDownloads(graph, id).onKeep()
 
     /** Clear all, once confirmed: every download. */
     fun onClearAll() {

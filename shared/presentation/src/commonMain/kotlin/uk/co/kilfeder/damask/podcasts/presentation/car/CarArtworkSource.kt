@@ -18,11 +18,9 @@ class CarArtworkSource internal constructor(private val graph: AppGraph) {
     suspend fun artwork(path: String): ArtworkUi? {
         val rotation = graph.freshRotation()
         val library = rotation.library
-        val parts = path.split('/')
-        return when (parts.firstOrNull()) {
-            "show" -> library.showsById[ShowId(parts.getOrNull(1).orEmpty())]
-                ?.let(library::artworkOf)
-            "genre" -> rotation.covers(CategoryId(parts.getOrNull(1).orEmpty())).firstOrNull()
+        return when (val node = CarIds.parse(path)) {
+            is CarNode.Show -> library.showsById[ShowId(node.showId)]?.let(library::artworkOf)
+            is CarNode.Genre -> rotation.covers(CategoryId(node.categoryId)).firstOrNull()
             else -> null
         }
     }

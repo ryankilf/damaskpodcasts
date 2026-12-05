@@ -75,7 +75,7 @@ class CarLibrary internal constructor(private val graph: AppGraph) {
         title = category.name,
         subtitle = CarSubtitle.LastPlayed(rotation.lastPlayed(category.id, graph.wallClockMs())?.summary),
         browsable = true,
-        artworkPath = "genre/${category.id.value}",
+        artworkPath = CarIds.genreArtwork(category.id.value),
     )
 
     private fun show(show: uk.co.kilfeder.damask.podcasts.core.model.Show, rotation: Rotation) = CarItem(
@@ -83,7 +83,7 @@ class CarLibrary internal constructor(private val graph: AppGraph) {
         title = show.title,
         subtitle = CarSubtitle.LastPlayed(rotation.lastPlayed(show.id, graph.wallClockMs())?.summary),
         browsable = true,
-        artworkPath = "show/${show.id.value}",
+        artworkPath = CarIds.showArtwork(show.id.value),
     )
 
     private fun episode(episode: Episode, rotation: Rotation, source: PlaySource): CarItem {
@@ -98,8 +98,7 @@ class CarLibrary internal constructor(private val graph: AppGraph) {
                 else -> CarSubtitle.ShowAndLength(row.showTitle, length)
             },
             browsable = false,
-            // The show's cover: episode art is mostly the same picture, and one per show caches well.
-            artworkPath = "show/${row.id.showId}",
+            artworkPath = CarIds.showArtwork(row.id.showId),
             progress = row.progress,
         )
     }

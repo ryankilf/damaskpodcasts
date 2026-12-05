@@ -5,7 +5,8 @@ import uk.co.kilfeder.damask.podcasts.core.model.GenreOrder
 
 /**
  * The order a list of episodes is in, which is also the order they play in. A show offers newest
- * and oldest first; a genre offers variety (the rotation) too.
+ * and oldest first; a genre offers variety (the rotation) too. It mirrors core's GenreOrder on
+ * purpose: the UI can't import core, so this is the one adapter, not a second rule.
  */
 enum class ListOrder { VARIETY, NEWEST_FIRST, OLDEST_FIRST }
 

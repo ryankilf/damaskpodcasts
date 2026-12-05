@@ -1,10 +1,5 @@
 package uk.co.kilfeder.damask.podcasts.core.feed
 
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import uk.co.kilfeder.damask.podcasts.core.data.FeedStatus
 import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.FetchedFeed
@@ -21,15 +16,12 @@ class FeedRefresher(
     private val fetcher: FeedFetcher,
     private val feeds: FeedRepository,
 ) {
-    suspend fun refreshAll(concurrency: Int = DEFAULT_CONCURRENCY): Map<ShowId, RefreshOutcome> =
+    suspend fun refreshAll(concurrency: Int = FEED_CONCURRENCY): Map<ShowId, RefreshOutcome> =
         refresh(feeds.subscribedShowIds(), concurrency)
 
     /** Refreshes [ids], a few at a time. */
-    suspend fun refresh(ids: Collection<ShowId>, concurrency: Int = DEFAULT_CONCURRENCY): Map<ShowId, RefreshOutcome> =
-        coroutineScope {
-            val permits = Semaphore(concurrency)
-            ids.map { id -> async { id to permits.withPermit { refresh(id) } } }.awaitAll().toMap()
-        }
+    suspend fun refresh(ids: Collection<ShowId>, concurrency: Int = FEED_CONCURRENCY): Map<ShowId, RefreshOutcome> =
+        ids.fetchEach(concurrency) { id -> id to refresh(id) }.toMap()
 
     suspend fun refresh(id: ShowId): RefreshOutcome {
         val show = feeds.show(id)?.takeIf { it.subscribed == 1L } ?: return RefreshOutcome.SKIPPED
@@ -64,9 +56,5 @@ class FeedRefresher(
         }
         feeds.applyFeed(id, fetched)
         return RefreshOutcome.UPDATED
-    }
-
-    private companion object {
-        const val DEFAULT_CONCURRENCY = 6
     }
 }
