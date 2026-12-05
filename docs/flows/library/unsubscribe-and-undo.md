@@ -32,7 +32,7 @@ behaviour is in [spec › Screens](../../spec.md#screens) (Show).
 - The shell's [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/App.kt)
   shows the snackbar with Undo, long enough to use it.
 - Undo calls
-  [`AppViewModel.onMessageAction`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt),
+  [`AppViewModel.onMessageClosed`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt),
   which writes the show back as subscribed through the same
   [`ShowRepository.setSubscribed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/ShowRepository.kt).
   The show comes back in its old genre, with its order and history, because nothing else changed.

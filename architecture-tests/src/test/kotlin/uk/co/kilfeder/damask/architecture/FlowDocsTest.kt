@@ -22,7 +22,7 @@ class FlowDocsTest {
     }
 
     @Test
-    fun `every code link reaches a file that has the symbol it names`() {
+    fun `every code link reaches a file that declares the symbol it names`() {
         val broken = docs.flatMap { doc ->
             LINK.findAll(doc.readText()).mapNotNull { match ->
                 val (text, target) = match.destructured
@@ -32,8 +32,7 @@ class FlowDocsTest {
                     target.startsWith("http") -> null
                     !file.exists() -> "${doc.name}: $target doesn't exist"
                     file.isDirectory || !text.startsWith("`") -> null
-                    !Regex("""\b${Regex.escape(symbol)}\b""").containsMatchIn(file.readText()) ->
-                        "${doc.name}: ${file.name} has no `$symbol`"
+                    !declares(file.readText(), symbol) -> "${doc.name}: ${file.name} doesn't declare `$symbol`"
                     else -> null
                 }
             }.toList()
@@ -57,6 +56,20 @@ class FlowDocsTest {
                     offenders.joinToString("\n  "),
             )
         }
+    }
+
+    /**
+     * [text] declares [symbol], not merely mentions it: a function, property or type (an
+     * extension's receiver allowed), an enum entry, or an SQLDelight query label.
+     */
+    private fun declares(text: String, symbol: String): Boolean {
+        val name = Regex.escape(symbol)
+        return listOf(
+            """\b(fun|val|var|class|object|interface|typealias)\s+(<[^>]*>\s*)?([\w.<>?, ]+\.)?$name\b""",
+            """^\s*$name\s*[,({;]?\s*$""",
+            """^\s*$name\s*\(""",
+            """^$name:\s*$""",
+        ).any { Regex(it, RegexOption.MULTILINE).containsMatchIn(text) }
     }
 
     private companion object {

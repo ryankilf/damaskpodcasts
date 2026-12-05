@@ -7,7 +7,7 @@ How an episode gets from a tap to your ears, and how listening is recorded. The 
 | Piece | Where | Does |
 |---|---|---|
 | `AudioEngine` | `presentation/playback` | The interface each platform implements: load, play, pause, seek, speed, clear, and events. It only plays. |
-| `PlaybackController` | `presentation/playback` | What the UI calls (`play`, `togglePlayPause`, `seekTo`, `skipBy`, `setSpeed`, `onMarkedPlayed`) and the `NowPlaying` state it shows. One per process, on `AppGraph.playback`. |
+| `PlaybackController` | `presentation/playback` | What the UI calls (`play`, `togglePlayPause`, `seekTo`, `skipBy`, `setSpeed`, `markPlayed`, `skipToNext`) and the `NowPlaying` state it shows. One per process, on `AppGraph.playback`. |
 | `PlaybackCore` | `presentation/playback` | The rules: resume, save, finish, autoplay. Handles engine events whoever caused them (the app, the notification, headphones, the car). |
 | `ListeningSession` | `presentation/playback` | The episode being played: saves its position and adds listening time on the write triggers. |
 | `PlaybackPlan` | `presentation/playback` | Works out what to load: the audio's address (a download wins over the feed URL), the start position, the context, the category. |

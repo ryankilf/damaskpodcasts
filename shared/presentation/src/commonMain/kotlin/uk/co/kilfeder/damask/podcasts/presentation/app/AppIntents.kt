@@ -31,8 +31,11 @@ interface AppNavigation {
 interface AppIntents : AppNavigation, MobileDataAnswers {
     fun onRowPlayPause(id: EpisodeId, source: PlaySource)
 
-    /** A snackbar's button (Undo, Resume here). */
-    fun onMessageAction(message: AppMessage)
+    /**
+     * A snackbar has gone: [acted] if its button (Undo, Resume here) was pressed. If not, what
+     * Undo would have stopped goes ahead.
+     */
+    fun onMessageClosed(message: AppMessage, acted: Boolean)
 
     fun onMessageShown()
 }

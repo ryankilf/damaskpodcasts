@@ -124,7 +124,11 @@ internal class PlaybackCore(
                 current.seeked(event.fromMs, event.toMs, playing = _state.value?.isPlaying == true)
                 _state.update { it?.copy(positionMs = event.toMs) }
             }
-            EngineEvent.Ended -> onEnded(current)
+            EngineEvent.Ended -> moveOn { ended ->
+                ended.finish(ended.durationMs ?: engine.positionMs)
+                // A copy left whole by streaming this episode is now a temporary copy.
+                graph.downloads.platform.cache.refresh()
+            }
             is EngineEvent.Failed -> {
                 stopTicker()
                 _state.update { it?.copy(isPlaying = false, buffering = false, error = event.reason) }
@@ -153,15 +157,26 @@ internal class PlaybackCore(
         }
     }
 
-    private suspend fun onEnded(current: ListeningSession) {
-        stopTicker()
-        current.finish(current.durationMs ?: engine.positionMs)
-        val downloads = graph.downloads.view.value
-        val next = Autoplay.next(graph.freshRotation(), current.context, current.key, playable = downloads::playable)
-        // A copy left whole by streaming this episode is now a temporary copy.
-        graph.downloads.platform.cache.refresh()
-        session = null
-        if (next == null) stopWithoutSaving() else start(next.key, current.context)
+    /**
+     * Puts the loaded episode down and plays what follows it in its context, as autoplay picks it
+     * ([Autoplay.next], from a rotation read after [finish] has been written). [finish] is how it
+     * ended (reached the end, or marked played): it's no longer the session first, so nothing can
+     * save a position over it, and if nothing follows, playback stops. With no [finish] (the
+     * car's Next) it's paused where it is and stays In Progress, and with nothing next it plays on.
+     */
+    suspend fun moveOn(finish: (suspend (ListeningSession) -> Unit)? = null) {
+        val current = session ?: return
+        if (finish != null) {
+            stopTicker()
+            session = null
+            finish(current)
+        }
+        val playable = graph.downloads.view.value::playable
+        val next = Autoplay.next(graph.freshRotation(), current.context, current.key, playable = playable)
+        when {
+            next != null -> start(next.key, current.context)
+            finish != null -> stopWithoutSaving()
+        }
     }
 
     private suspend fun tick() {

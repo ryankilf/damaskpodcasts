@@ -56,7 +56,7 @@ Behaviour: [spec › Downloading](../../spec.md#downloading) (Networks and Roami
   which [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/App.kt)
   shows as a snackbar with Undo.
 - Undo goes through
-  [`AppViewModel.onMessageAction`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)
+  [`AppViewModel.onMessageClosed`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)
   to [`DownloadRequests.undoStoppedAsking`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt):
   the setting goes back on, each of those downloads loses its go-ahead (`Downloads.allowMobile`),
   so the queue pauses them, and the same question is asked again with the box unticked.

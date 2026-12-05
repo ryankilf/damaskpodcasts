@@ -242,8 +242,20 @@ class PlaybackControllerTest {
     fun markingThePlayingEpisodePlayedStopsWithoutSavingOverIt() = runBlocking {
         seed()
         startPlaying(EpisodeId("hist", "h1"), PlayContext.None)
-        playback.onMarkedPlayed(EpisodeId("hist", "h1"))
+        playback.markPlayed(EpisodeId("hist", "h1"))
         awaitThat("stopped") { playback.state.value == null }
+        assertNull(position("hist", "h1"))
+    }
+
+    @Test
+    fun theCarsMarkPlayedMovesOnWithoutLeavingItInProgress() = runBlocking {
+        seed()
+        startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
+        engine.positionMs = 20 * MINUTE_MS
+        playback.markPlayed(EpisodeId("hist", "h1"), playNext = true)
+        awaitThat("moved on") { playback.state.value?.id == EpisodeId("pol", "p1") }
+        assertEquals("MARKED", played("hist", "h1")?.played_by)
+        // No position was saved on the way out, so nothing can count as listening after the mark.
         assertNull(position("hist", "h1"))
     }
 

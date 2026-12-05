@@ -51,11 +51,10 @@ class DownloadsViewModel internal constructor(private val graph: AppGraph) : Vie
     val uiState: StateFlow<DownloadsUiState> = combine(
         graph.rotation,
         graph.downloads.view,
-        graph.downloadRequests.deleting,
-    ) { rotation, view, deleting ->
+    ) { rotation, view ->
         val library = rotation.library
         val now = graph.wallClockMs()
-        val records = view.records.values.filter { it.key !in deleting }
+        val records = view.records.values
         fun row(key: EpisodeKey) = library.episode(key)?.toRow(library, rotation, now, view)
         val done = records.filter { it.state == DownloadState.DONE }.sortedByDescending { it.completedAtMs }
         val busy = records.filter { it.state != DownloadState.DONE }.sortedBy { it.requestedAtMs }

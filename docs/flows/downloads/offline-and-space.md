@@ -53,11 +53,10 @@ downloads are pending. Behaviour: [spec › Offline](../../spec.md#offline),
   [`HomeViewModel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/home/HomeViewModel.kt),
   [`GenreQueueViewModel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/genres/GenreQueueViewModel.kt)
   and [`ShowViewModel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/shows/ShowViewModel.kt).
-- Autoplay skips what can't play: both
-  [`PlaybackCore.onEnded`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/playback/PlaybackCore.kt)
-  and the car's Next
-  ([`PlaybackController.skipToNext`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/playback/PlaybackController.kt))
-  pass `DownloadsView.playable` to
+- Autoplay skips what can't play:
+  [`PlaybackCore.moveOn`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/playback/PlaybackCore.kt),
+  which picks what follows an episode that ended, was marked played or was skipped with the
+  car's Next, passes `DownloadsView.playable` to
   [`Autoplay.next`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/playback/Autoplay.kt).
 - Downloads offline:
   [`DownloadRules.hold`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt)

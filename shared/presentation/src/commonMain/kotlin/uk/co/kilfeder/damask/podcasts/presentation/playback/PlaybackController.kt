@@ -1,7 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
-import uk.co.kilfeder.damask.podcasts.presentation.app.freshRotation
-import uk.co.kilfeder.damask.podcasts.core.playback.Autoplay
+import uk.co.kilfeder.damask.podcasts.core.model.PlayedBy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -109,20 +108,24 @@ class PlaybackController internal constructor(
      * one isn't finished: it keeps its position and stays In Progress.
      */
     fun skipToNext() {
-        scope.launch {
-            core.locked {
-                val current = session ?: return@locked
-                val playable = graph.downloads.view.value::playable
-                val next = Autoplay.next(graph.freshRotation(), current.context, current.key, playable = playable)
-                    ?: return@locked
-                start(next.key, current.context)
-            }
-        }
+        scope.launch { core.locked { moveOn() } }
     }
 
-    /** Marking the playing episode played stops it without saving a position over the mark. */
-    fun onMarkedPlayed(id: EpisodeId) {
-        scope.launch { core.locked { if (session?.key == id.toKey()) stopWithoutSaving() } }
+    /**
+     * Mark played by hand. If [id] is the one loaded it stops, or with [playNext] (the car, so it
+     * doesn't fall silent) moves on to what's next, and the mark is written inside the same lock,
+     * so no position saved on the way out can land after it and make it In Progress again.
+     */
+    suspend fun markPlayed(id: EpisodeId, playNext: Boolean = false) = core.locked {
+        suspend fun mark() = graph.onDb { graph.listening.markPlayed(id.toKey(), PlayedBy.MARKED) }
+        when {
+            session?.key != id.toKey() -> mark()
+            playNext -> moveOn { mark() }
+            else -> {
+                stopWithoutSaving()
+                mark()
+            }
+        }
     }
 
     companion object {

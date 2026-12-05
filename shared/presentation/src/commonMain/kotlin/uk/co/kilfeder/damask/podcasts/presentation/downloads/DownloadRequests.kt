@@ -4,21 +4,16 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadRules
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.presentation.format.Sizes
-
-/** How long a deleted download can be brought back (the snackbar's Undo). */
-private const val UNDO_MS = 6_000L
 
 /** "You're on mobile data": how many episodes, and about how big ("64 MB"). */
 data class MobileDataPromptUi(val count: Int, val size: String)
@@ -54,15 +49,11 @@ internal class DownloadRequests(
 
     private val pending = MutableStateFlow<Pending?>(null)
     private val _events = MutableSharedFlow<DownloadEvent>(extraBufferCapacity = 1)
-    private val _deleting = MutableStateFlow<Set<EpisodeKey>>(emptySet())
 
     val prompt: StateFlow<MobileDataPromptUi?> = pending
         .map { p -> p?.let { MobileDataPromptUi(it.keys.size, Sizes.bytes(it.bytes)) } }
         .stateIn(scope, SharingStarted.Eagerly, null)
     val events: SharedFlow<DownloadEvent> = _events.asSharedFlow()
-
-    /** Deleted from the list, but still on disk until Undo's chance has passed. */
-    val deleting: StateFlow<Set<EpisodeKey>> = _deleting.asStateFlow()
 
     /** Downloads [keys] ([bytes] about), asking first if it would use mobile data. */
     fun ask(keys: List<EpisodeKey>, bytes: Long) {
@@ -102,19 +93,27 @@ internal class DownloadRequests(
         }
     }
 
-    /** Deletes [keys] after Undo's chance; until then they're only hidden. */
+    /**
+     * Hides [keys] and offers Undo. They're deleted by [finishDelete] once the snackbar has gone
+     * without Undo: the snackbar's own outcome, not a second timer, so Undo works for exactly
+     * as long as it's on screen, however long that is or however late it shows.
+     */
     fun deleteWithUndo(keys: List<EpisodeKey>) {
-        _deleting.update { it + keys }
+        downloads.deleting.update { it + keys }
         _events.tryEmit(DownloadEvent.Deleted(keys))
-        scope.launch {
-            delay(UNDO_MS)
-            val still = keys.filter { it in _deleting.value }
-            downloads.remove(still)
-            _deleting.update { it - still.toSet() }
-        }
     }
 
-    fun undoDelete(event: DownloadEvent.Deleted) = _deleting.update { it - event.keys.toSet() }
+    fun undoDelete(event: DownloadEvent.Deleted) = downloads.deleting.update { it - event.keys.toSet() }
+
+    /** The snackbar went without Undo: deletes what's still waiting. */
+    fun finishDelete(event: DownloadEvent.Deleted) {
+        val still = event.keys.filter { it in downloads.deleting.value }
+        if (still.isEmpty()) return
+        scope.launch {
+            downloads.remove(still)
+            downloads.deleting.update { it - still.toSet() }
+        }
+    }
 
     private suspend fun setAsk(value: Boolean) {
         val settings = downloads.settings.value

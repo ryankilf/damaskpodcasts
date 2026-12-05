@@ -185,7 +185,7 @@ private fun ShowMessages(
     intents: AppIntents,
 ) {
     val messageShown by rememberUpdatedState(intents::onMessageShown)
-    val messageAction by rememberUpdatedState(intents::onMessageAction)
+    val messageClosed by rememberUpdatedState(intents::onMessageClosed)
     // Above the return: it must stay when the message clears.
     val scope = rememberCoroutineScope()
     message ?: return
@@ -212,8 +212,14 @@ private fun ShowMessages(
         scope.launch {
             // A message with a button stays long enough to use it.
             val duration = if (action == null) SnackbarDuration.Short else SnackbarDuration.Long
-            val result = snackbars.showSnackbar(text, actionLabel = action, duration = duration)
-            if (result == SnackbarResult.ActionPerformed) messageAction(message)
+            // The snackbar's outcome is the only clock: Undo works while it shows, and anything
+            // else (timed out, swiped away, or never finished) lets the change go ahead.
+            var result = SnackbarResult.Dismissed
+            try {
+                result = snackbars.showSnackbar(text, actionLabel = action, duration = duration)
+            } finally {
+                messageClosed(message, result == SnackbarResult.ActionPerformed)
+            }
         }
         messageShown()
     }

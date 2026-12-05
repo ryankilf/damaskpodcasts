@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.downloads
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import app.cash.sqldelight.coroutines.asFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,15 +46,22 @@ internal class Downloads(
     val settings: StateFlow<DownloadSettings> = graph.preferences.downloads
         .stateIn(scope, SharingStarted.Eagerly, DownloadSettings())
 
+    /**
+     * Deleted but still undoable ([DownloadRequests.deleteWithUndo]): gone from [view], so every
+     * screen shows them as not downloaded, though the files stay until the Undo has passed.
+     */
+    val deleting = MutableStateFlow<Set<EpisodeKey>>(emptySet())
+
     val view: StateFlow<DownloadsView> = combine(
         combine(records, queue.progress, queue.running, queue.spaceFull, ::Partial),
         connection,
         settings,
         platform.cache.complete,
-    ) { part, connection, settings, temporary ->
+        deleting,
+    ) { part, connection, settings, temporary, deleting ->
         DownloadsView(
             available = platform.available,
-            records = part.records,
+            records = part.records - deleting,
             progress = part.progress,
             running = part.running,
             connection = connection,

@@ -22,10 +22,9 @@ Behaviour: [spec › The Downloads list](../../spec.md#the-downloads-list) and
 ## The Downloads list
 
 - [`DownloadsViewModel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt)
-  combines the rotation,
+  combines the rotation and
   [`Downloads.view`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt)
-  and [`DownloadRequests.deleting`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt)
-  (so a delete waiting on Undo is already gone from the list) into
+  (which already leaves out a delete waiting on Undo; see [Delete and undo](delete-and-undo.md)) into
   [`DownloadsUiState`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt).
 - Its rows are ordinary episode rows
   ([`toRow`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/episodes/EpisodeRows.kt)):

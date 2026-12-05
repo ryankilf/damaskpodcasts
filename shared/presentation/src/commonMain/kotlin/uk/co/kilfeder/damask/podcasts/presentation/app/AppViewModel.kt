@@ -33,12 +33,12 @@ enum class Stage {
 sealed interface AppMessage {
     data class ShowsAdded(val count: Int) : AppMessage
 
-    /** Offers Undo ([AppViewModel.onMessageAction]). [title] is blank for a show never read. */
+    /** Offers Undo ([AppViewModel.onMessageClosed]). [title] is blank for a show never read. */
     data class Unsubscribed(val showId: String, val title: String) : AppMessage
 
     /**
      * Casting ended (the speaker dropped off, or it was stopped): paused here at [at] ("22:06"),
-     * never playing out loud. Offers "Resume here" ([AppViewModel.onMessageAction]).
+     * never playing out loud. Offers "Resume here" ([AppViewModel.onMessageClosed]).
      */
     data class CastStopped(val at: String) : AppMessage
 
@@ -158,10 +158,15 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
     }
 
     /**
-     * A snackbar's button: Undo after unsubscribing (subscribes again), or "Resume here" after
-     * casting stopped (plays on this device from where it paused).
+     * A snackbar closed. Its button: Undo after unsubscribing (subscribes again), after deleting
+     * downloads, or after "we won't ask again"; or "Resume here" after casting stopped (plays on
+     * this device from where it paused). Closed without it, a delete waiting on Undo goes ahead.
      */
-    override fun onMessageAction(message: AppMessage) {
+    override fun onMessageClosed(message: AppMessage, acted: Boolean) {
+        if (!acted) {
+            if (message is AppMessage.DownloadsDeleted) graph.downloadRequests.finishDelete(message.event)
+            return
+        }
         when (message) {
             is AppMessage.Unsubscribed ->
                 graph.write(viewModelScope) { graph.shows.setSubscribed(ShowId(message.showId), true) }

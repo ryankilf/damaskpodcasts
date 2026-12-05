@@ -3,7 +3,6 @@ package uk.co.kilfeder.damask.podcasts.presentation.car
 import uk.co.kilfeder.damask.podcasts.presentation.playback.Speeds
 import uk.co.kilfeder.damask.podcasts.presentation.playback.cycleSpeed
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
-import uk.co.kilfeder.damask.podcasts.presentation.episodes.markPlayed
 import uk.co.kilfeder.damask.podcasts.presentation.playback.toContext
 
 /** What the car can do: play a row, and the Speed and Mark played buttons (design: Playback and browse actions). */
@@ -21,8 +20,7 @@ class CarControls internal constructor(private val graph: AppGraph) {
      */
     suspend fun markPlayed() {
         val playing = graph.playback.state.value?.id ?: return
-        graph.playback.skipToNext()
-        graph.markPlayed(playing)
+        graph.playback.markPlayed(playing, playNext = true)
     }
 
     /** The Speed button: the car's [Speeds], then round again. Returns the new speed. */

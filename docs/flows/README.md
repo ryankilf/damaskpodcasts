@@ -14,7 +14,9 @@ the spec's behaviour or values.
 - **Every step names its code** as a link to the file, with the symbol as the link text:
   [`PlaybackController.play`](../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/playback/PlaybackController.kt).
   `FlowDocsTest` (in `architecture-tests`, part of `check`) fails when a linked file is gone or
-  no longer has the symbol, so a rename or a move means updating the flow in the same change.
+  no longer declares the symbol (a mention isn't enough), so a rename or a move means updating
+  the flow in the same change. Link a symbol whenever you name one: names in plain backticks
+  aren't checked.
 - **No exact values.** Thresholds, delays, sizes and counts live in the code; name the constant
   (`DEFAULT_LISTEN_THRESHOLD_FRACTION`) and link to it, rather than copying the value. The same test fails on a
   digit in the prose.

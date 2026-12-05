@@ -43,6 +43,9 @@ private class FakePlatform(dir: File) : DownloadPlatform {
     }
 }
 
+/** Longer than the old fixed Undo window, shorter than a long snackbar. */
+private const val AWAIT_SNACKBAR_MS = 7_000L
+
 class DownloadsTest {
     private val file = tempDatabaseFile("downloads")
     private val dir = createTempDirectory("damask-dl").toFile()
@@ -93,6 +96,30 @@ class DownloadsTest {
         }
         graph.downloads.remove(listOf(key))
         assertTrue(!File(record.path!!).exists(), "removing deletes the file")
+    }
+
+    @Test
+    fun aDeleteWaitsForTheSnackbarSoUndoWorksAsLongAsItShows() = runBlocking {
+        seed()
+        graph.downloads.request(listOf(key), mobileOk = false)
+        awaitThat("done") { graph.downloadRepository.all().singleOrNull()?.state == DownloadState.DONE }
+        val path = graph.downloadRepository.all().single().path!!
+        val requests = graph.downloadRequests
+
+        requests.deleteWithUndo(listOf(key))
+        awaitThat("hidden everywhere") { key !in graph.downloads.view.value.records }
+        // Long after any timer would have fired, the snackbar is still up: nothing is deleted.
+        delay(AWAIT_SNACKBAR_MS)
+        assertTrue(File(path).exists(), "still on disk while Undo shows")
+        requests.undoDelete(DownloadEvent.Deleted(listOf(key)))
+        awaitThat("back after Undo") { graph.downloads.view.value.records[key]?.state == DownloadState.DONE }
+
+        val event = DownloadEvent.Deleted(listOf(key))
+        requests.deleteWithUndo(event.keys)
+        requests.finishDelete(event)
+        awaitThat("deleted once the snackbar goes") { graph.downloadRepository.all().isEmpty() }
+        awaitThat("nothing left pending") { key !in graph.downloads.deleting.value }
+        assertTrue(!File(path).exists(), "file removed")
     }
 
     @Test

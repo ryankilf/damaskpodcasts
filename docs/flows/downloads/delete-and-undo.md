@@ -18,22 +18,27 @@ button's menu) and [› The Downloads list](../../spec.md#the-downloads-list).
   which calls
   [`DownloadRequests.deleteWithUndo`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt).
 - `deleteWithUndo` adds the keys to
-  [`DownloadRequests.deleting`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt),
-  which the Downloads list leaves out, and emits
+  [`Downloads.deleting`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt),
+  which [`Downloads.view`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt) leaves out, so every screen (the
+  Downloads list, the episode's button, row marks) shows it as not downloaded at once, and emits
   [`DownloadEvent.Deleted`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt).
-  The file stays on disk, and still plays, meanwhile; only the Downloads list hides it, so the
-  episode's own button keeps its tick until the delete happens.
+  The file stays on disk meanwhile.
 - [`AppViewModel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)
   turns the event into
   [`AppMessage.DownloadsDeleted`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt),
   and the shell's
   [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/App.kt)
   shows the snackbar with Undo.
+- The snackbar's outcome decides, with no timer of its own, so Undo works for exactly as long as
+  it's on screen, however long that is and however late it appears behind other messages.
 - Undo goes through
-  [`AppViewModel.onMessageAction`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)
+  [`AppViewModel.onMessageClosed`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)
   to [`DownloadRequests.undoDelete`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt),
   which takes the keys out of `deleting`, so the download is back as it was.
-- Otherwise, after `UNDO_MS`, `deleteWithUndo` removes whatever is still in `deleting` with
+- Any other ending (timed out, swiped away, or the shell gone before it finished) goes through
+  [`AppViewModel.onMessageClosed`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)
+  to [`DownloadRequests.finishDelete`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt),
+  which removes whatever is still in `deleting` with
   [`Downloads.remove`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt):
   the rows through
   [`DownloadRepository.delete`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/DownloadRepository.kt),
