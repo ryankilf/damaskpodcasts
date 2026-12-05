@@ -1,7 +1,7 @@
 # Genres
 
 Putting a show in a genre, and making, renaming, recolouring and deleting genres. Every show is in
-exactly one genre; Uncategorised is built in and can't be changed. Merging genres isn't built yet.
+exactly one genre; Uncategorised is built in and can't be changed. There's no merging, by choice.
 The behaviour is in [spec › Core concepts](../../spec.md#core-concepts) and
 [spec › Screens](../../spec.md#screens) (Manage categories, Category queue, Show).
 

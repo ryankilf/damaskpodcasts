@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
+import kotlinx.coroutines.flow.first
 import uk.co.kilfeder.damask.podcasts.core.model.DAY_MS
 import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
 import uk.co.kilfeder.damask.podcasts.core.model.MINUTE_MS
@@ -12,7 +13,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -271,6 +271,27 @@ class PlaybackControllerTest {
         playback.markPlayed(EpisodeId("hist", "h1"))
         awaitThat("stopped") { playback.state.value == null }
         assertNull(position("hist", "h1"))
+    }
+
+    @Test
+    fun theSpeedIsRememberedOnThisDeviceForEveryEpisode() = runBlocking {
+        seed()
+        startPlaying(EpisodeId("hist", "h1"), PlayContext.UpNext)
+        playback.setSpeed(1.5f)
+        awaitThat("speed set") { playback.state.value?.speed == 1.5f }
+        awaitThat("speed saved") { graph.db.appSettingQueries.selectAll().executeAsList().any { it.value_ == "1.5" } }
+        // After a restart: a new graph on the same database, and another show's episode.
+        val restarted = FakeEngine()
+        val again = AppGraph(
+            desktopDriverFactory(file),
+            wallClockMs = { now },
+            engineFactory = { restarted },
+            mainDispatcher = Dispatchers.Default.limitedParallelism(1),
+        )
+        again.playback.play(EpisodeId("pol", "p1"), PlayContext.UpNext)
+        awaitThat("loaded") { again.playback.state.value?.id == EpisodeId("pol", "p1") }
+        assertEquals(1.5f, restarted.loads.single().speed)
+        assertEquals(1.5f, again.playback.state.value?.speed)
     }
 
     @Test

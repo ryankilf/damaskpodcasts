@@ -94,7 +94,9 @@ class PlaybackController internal constructor(
         engine.seekTo(now.durationMs?.let { target.coerceAtMost(it) } ?: target)
     }
 
-    fun setSpeed(value: Float) = core.setSpeed(value)
+    fun setSpeed(value: Float) {
+        scope.launch { core.locked { setSpeed(value) } }
+    }
 
     /** Watch the loaded episode's video, or go back to its audio (leaving Now Playing does). */
     fun watch(video: Boolean) {

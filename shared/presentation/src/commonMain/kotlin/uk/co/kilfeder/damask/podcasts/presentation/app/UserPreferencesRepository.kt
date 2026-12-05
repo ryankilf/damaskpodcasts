@@ -25,6 +25,8 @@ data class AppSettings(
     val showsOrder: ShowsOrder = ShowsOrder.A_TO_Z,
     /** Settings › Autoplay: when an episode finishes, play what follows it. On by default. */
     val autoplay: Boolean = true,
+    /** The last playback speed chosen on this device; every episode starts at it. */
+    val speed: Float = 1f,
 )
 
 internal class UserPreferencesRepository(private val db: DamaskDatabase) {
@@ -40,6 +42,7 @@ internal class UserPreferencesRepository(private val db: DamaskDatabase) {
                 themeMode = ThemeMode.entries.firstOrNull { it.name == map[THEME_MODE] } ?: ThemeMode.AUTOMATIC,
                 showsOrder = ShowsOrder.entries.firstOrNull { it.name == map[SHOWS_ORDER] } ?: ShowsOrder.A_TO_Z,
                 autoplay = map[AUTOPLAY] != FALSE,
+                speed = map[SPEED]?.toFloatOrNull()?.takeIf { it.isFinite() && it > 0f } ?: 1f,
             )
         }
 
@@ -57,6 +60,8 @@ internal class UserPreferencesRepository(private val db: DamaskDatabase) {
 
     fun setAutoplay(value: Boolean) = put(AUTOPLAY, value)
 
+    fun setSpeed(value: Float) = db.appSettingQueries.put(SPEED, value.toString())
+
     fun setShowsOrder(value: ShowsOrder) = db.appSettingQueries.put(SHOWS_ORDER, value.name)
 
     private fun put(key: String, value: Boolean) = db.appSettingQueries.put(key, if (value) TRUE else FALSE)
@@ -67,6 +72,7 @@ internal class UserPreferencesRepository(private val db: DamaskDatabase) {
         const val THEME_MODE = "theme_mode"
         const val SHOWS_ORDER = "shows_order"
         const val AUTOPLAY = "autoplay"
+        const val SPEED = "speed"
         const val TRUE = "true"
         const val FALSE = "false"
     }

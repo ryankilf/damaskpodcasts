@@ -47,7 +47,6 @@ internal class PlaybackCore(
     var session: ListeningSession? = null
         private set
     private val ticker = Ticker(scope, TICK_MS) { locked { tick() } }
-    private var speed = 1f
     private val _castEnded = MutableSharedFlow<Long>(extraBufferCapacity = 1)
 
     /** Casting ended with an episode loaded: it's paused here, at this position (ms). */
@@ -67,10 +66,11 @@ internal class PlaybackCore(
 
     suspend fun locked(block: suspend PlaybackCore.() -> Unit) = mutex.withLock { block() }
 
-    fun setSpeed(value: Float) {
-        speed = value
+    /** Sets the speed, and remembers it on this device for every episode after (spec › Playback speed). */
+    suspend fun setSpeed(value: Float) {
         engine.setSpeed(value)
         _state.update { it?.copy(speed = value) }
+        graph.onDb { graph.preferences.setSpeed(value) }
     }
 
     suspend fun start(key: EpisodeKey, requested: PlayContext?) {
@@ -80,6 +80,7 @@ internal class PlaybackCore(
         }
         session?.let { if (_state.value?.isPlaying == true) it.save(engine.positionMs, stopped = true) }
         val library = graph.library.first()
+        val speed = graph.preferences.values.first().speed
         val plan = PlaybackPlan.of(graph, library, key, requested, speed)
         if (plan == null) {
             stopWithoutSaving()

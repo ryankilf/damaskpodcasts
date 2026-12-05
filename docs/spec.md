@@ -25,7 +25,7 @@ Every build is local-only with no account. The private build is for dogfooding; 
 
 One rule orders everything: **unfinished first, then least recently played (LRP).**
 
-- **Category.** Each show belongs to exactly one category. Categories are yours to create, rename, merge or split; Apple's top-level list is only the starting set. Multi-category membership would let heavily tagged shows win the rotation more often.
+- **Category.** Each show belongs to exactly one category. Categories are yours to create, rename, recolour or delete; Apple's top-level list is only the starting set. Multi-category membership would let heavily tagged shows win the rotation more often.
 - **Assignment.** On import, the user must confirm or change each show's category. The suggestion is prefilled by mapping the feed's first `itunes:category` and subcategory through `apple_category_map`.
 - **Played state belongs to the episode.** It is the same however you reached the episode, whether from Up Next, a category queue or Played.
 - **LRP primitive.** For any group of episodes, `lastListened(group)` = the latest time any episode in that group passed the listen threshold. A group never listened to sorts first. The same primitive runs over categories (Up Next and the Categories list) and over shows (inside a category queue).
@@ -38,7 +38,7 @@ One rule orders everything: **unfinished first, then least recently played (LRP)
 
 **Retention and show type.** A show's defaults come from its feed's `itunes:type`, and any show can override them. Episodic shows (the default) play newest-first and keep the latest 10 episodes. Serial shows, meant to be heard in order like chapters, play oldest-first and keep every episode. Retention is applied when the feed is fetched and doesn't affect what's still on the server. **Pinned episodes are never pruned:** that covers anything currently in progress (expired in-progress episodes lose this protection), any download you asked for or kept (auto downloads aren't pinned), and the minimal record the Played screen needs, whatever the keep setting says.
 
-**Deleting and merging categories.** Merging reassigns the shows and repoints the mapping rows in one step. A category can be deleted only when it's empty. A built-in **Uncategorised** category (`is_system`) can't be renamed or deleted. It catches any show whose category is missing or tombstoned, which can happen if another device deleted it concurrently, and it takes part in the rotation like any other category.
+**Deleting categories.** Any category can be deleted, after a confirmation; its shows move to Uncategorised (nothing is rewritten: a show whose category is gone counts as Uncategorised). There's no merge: to fold one category into another, move its shows, then delete it. A built-in **Uncategorised** category (`is_system`) can't be renamed or deleted. It catches any show whose category is missing or tombstoned, which can happen if another device deleted it concurrently, and it takes part in the rotation like any other category.
 
 ## Episode lifecycle
 
@@ -68,6 +68,7 @@ An unplayed episode can also be marked played directly. Marking an episode unpla
 Offline, autoplay skips to the next episode in the context that can play (see Storage › Offline).
 
 - A global autoplay switch (Settings › Listening, on by default, per device): off means playback always stops.
+- **Speed is remembered on this device:** the last speed you chose applies to every episode, including after a restart. It isn't per show, and it doesn't sync.
 - "Stop after this episode" on Now Playing, which also works as a sleep option. It belongs to the episode playing; starting another clears it.
 - Both only stop autoplay at the end of an episode. Mark played and a car's Next still move on, because you asked.
 - Serial shows don't override the context: a serial heard via Up Next continues with Up Next. Serials are normally listened to from their show page anyway.
