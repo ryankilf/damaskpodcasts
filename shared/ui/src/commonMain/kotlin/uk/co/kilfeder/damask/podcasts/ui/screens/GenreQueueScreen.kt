@@ -245,7 +245,7 @@ private fun GenreQueueList(
             }
         }
         items(state.upNext, key = { it.id.key }) { row(it, listBackground) }
-        loadMore(state.canLoadMore, onLoadMore)
+        loadMore(state.canLoadMore, state.upNext.size, onLoadMore)
     }
 }
 

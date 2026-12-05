@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -164,9 +165,16 @@ internal fun LazyListScope.sectionHeader(
     }
 }
 
-internal fun LazyListScope.loadMore(visible: Boolean, onLoadMore: () -> Unit) {
+/**
+ * The end of a paged list (spec › Up Next): scrolling it into view loads the next page. A list lays
+ * out only what's on screen, so this item composing means the end came into view. Keyed on [loaded]
+ * (the rows so far), it asks again after each page while the end is still in view, so a tall window
+ * fills. Show more stays for keyboards and screen readers.
+ */
+internal fun LazyListScope.loadMore(visible: Boolean, loaded: Int, onLoadMore: () -> Unit) {
     if (!visible) return
     item(key = "load-more") {
+        LaunchedEffect(loaded) { onLoadMore() }
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(Spacing.Space2)) {
             TextButton(onClick = onLoadMore) { Text(stringResource(Res.string.load_more)) }
         }

@@ -212,7 +212,7 @@ private fun HomeList(
                     onSwipe = { onDismissEpisode(row.id) },
                 )
             }
-            loadMore(state.canLoadMore, onLoadMore)
+            loadMore(state.canLoadMore, state.upNext.size, onLoadMore)
         }
     }
 }

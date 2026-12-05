@@ -41,9 +41,9 @@ listening reorders it with no state to update. The behaviour is in
   from [`toRow`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/episodes/EpisodeRows.kt),
   drawn by [`HomeScreen`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/HomeScreen.kt)
   under In Progress (see [In Progress](in-progress.md)).
-- Reaching the end of the list shows
+- Scrolling the end of the list into view composes
   [`loadMore`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/Common.kt),
-  which calls [`QueuePaging.onLoadMore`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/QueuePaging.kt)
+  which calls (by itself, and again after each page while the end is still on screen, or from its Show more button) [`QueuePaging.onLoadMore`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/QueuePaging.kt)
   to grow the page by another [`PAGE_SIZE`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/Flows.kt).
 - Swiping a row away calls
   [`QueuePaging.onMarkPlayed`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/QueuePaging.kt),

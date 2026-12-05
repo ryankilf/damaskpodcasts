@@ -97,7 +97,7 @@ The search backend (`shared/api`, `server/*`, `deploy/`; see [server.md](server.
 - **Import shows determinate progress**: "Reading feeds: 34 of 78", then "Saving shows: 12 of 78". Reading runs confined to the database thread (network calls still overlap), like feed refresh.
 - **The app always opens on Home.** With no subscriptions, Home, Genres and Played show empty states, and Home's empty state has "Search for podcasts" (opens the Search tab) and "Import from OPML" (opens Import; also in Settings). There is no first-run import screen (27 Nov, at the user's request).
 - **No over-18 self-declaration screen** (removed 27 Nov at the user's request; spec › Compliance updated). The 18+ store rating and the v1 minor-signal block remain.
-- **Up Next and genre queues load 30 rows at a time**, with "Show more".
+- **Up Next and genre queues load 30 rows at a time**, the next page as the end scrolls into view. Until 5 Dec only the "Show more" button at the end loaded it, which nobody expects of a scrolling list; it stays for keyboards and screen readers.
 - **Swipe actions:** swiping an Up Next or genre-queue row marks it played; on Played, swiping a played episode marks it unplayed. Both are also accessibility actions, because a swipe alone isn't usable with a screen reader.
 - **A 12dp gap** between row artwork and text comes from the EpisodeRow artboard but isn't in `tokens.json`; it's `Spacing.Space3`.
 
