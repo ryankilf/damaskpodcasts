@@ -7,6 +7,9 @@ import uk.co.kilfeder.damask.podcasts.core.feed.FeedDocument
 import uk.co.kilfeder.damask.podcasts.core.model.Category
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
+import uk.co.kilfeder.damask.podcasts.core.model.ShowType
+import uk.co.kilfeder.damask.podcasts.core.retention.Retention
+import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 import uk.co.kilfeder.damask.podcasts.core.sync.ShowIds
 import uk.co.kilfeder.damask.podcasts.core.db.Show as ShowRow
@@ -28,7 +31,10 @@ enum class FeedStatus { OK, UNAVAILABLE, FAILED }
 class FeedRepository(
     private val db: DamaskDatabase,
     private val clock: DeviceClock,
+    rules: ListeningRules = ListeningRules(),
 ) {
+    private val retention = Retention(rules)
+
     /**
      * Subscribes (or resubscribes) to [feedUrl] in [categoryId], storing [feed] if already fetched.
      *
@@ -60,11 +66,12 @@ class FeedRepository(
     fun fetchState(id: ShowId): Feed_fetch_state? = db.feedFetchStateQueries.selectByShow(id.value).executeAsOneOrNull()
 
     /**
-     * Stores a fetched feed: channel data, categories and episodes. Every episode is kept, so a
-     * show's page lists its whole feed and older ones stay after the feed drops them (spec › Every
-     * episode is kept). Downloads live in their own table, so a refresh never touches them.
+     * Stores a fetched feed: channel data, categories and episodes, then keeps what the show's
+     * queues reach (`Retention`), or everything once the whole show is loaded ([whole], or before).
+     * Notes whether the feed offered more than was kept, so the show's page can load the rest.
+     * Downloads live in their own table, so a refresh never touches them.
      */
-    fun applyFeed(id: ShowId, fetched: FetchedFeed) = db.transaction {
+    fun applyFeed(id: ShowId, fetched: FetchedFeed, whole: Boolean = false) = db.transaction {
         val doc = fetched.document
         db.feedQueries.upsertShowFeed(id.value, doc.title, doc.imageUrl, doc.itunesType, doc.author, doc.description)
         db.feedQueries.deleteShowFeedCategories(id.value)
@@ -87,6 +94,11 @@ class FeedRepository(
                 enclosure_type = episode.enclosureType,
             )
         }
+        val wasWhole = db.feedQueries.selectWholeFeed(id.value).executeAsOneOrNull()?.let(Columns::bool) == true
+        val wholeFeed = whole || wasWhole
+        val pruned = prune(id, ShowType.fromItunesType(doc.itunesType), wholeFeed)
+        val hasMore = !wholeFeed && (pruned > 0 || doc.nextPageUrl != null)
+        db.feedQueries.setShowFeedReach(Columns.bool(wholeFeed), Columns.bool(hasMore), id.value)
         db.feedFetchStateQueries.recordSuccess(id.value, fetched.etag, fetched.lastModified, clock.nowMs())
     }
 
@@ -109,6 +121,17 @@ class FeedRepository(
         // the normalised form hides (http → https) is still worth storing.
         if (show.feed_url == newUrl.trim()) return@transaction
         writeShow(show.withFeedUrl(newUrl))
+    }
+
+    /** Drops what [Retention] says to; returns how many. */
+    private fun prune(id: ShowId, type: ShowType, wholeFeed: Boolean): Int {
+        val row = db.showRow(id) ?: return 0
+        val genreOrder = db.categoryQueries.selectEpisodeOrder(row.category_id).executeAsOneOrNull()?.episode_order
+        val episodes = db.libraryQueries.selectFeedEpisodesForShow(id.value, ::episodeRow).executeAsList()
+        val show = row.toModel(type).copy(wholeFeed = wholeFeed)
+        val pruned = retention.episodesToPrune(show, episodes, clock.nowMs(), Columns.genreOrder(genreOrder))
+        pruned.forEach { key -> db.feedQueries.deleteEpisode(key.showId.value, key.guid) }
+        return pruned.size
     }
 
     private fun newShowRow(id: ShowId, feedUrl: String) = ShowRow(

@@ -2,6 +2,10 @@ package uk.co.kilfeder.damask.podcasts.presentation.shows
 
 import uk.co.kilfeder.damask.podcasts.presentation.discover.FeedProblemUi
 import uk.co.kilfeder.damask.podcasts.presentation.app.write
+import uk.co.kilfeder.damask.podcasts.presentation.app.setShowOrder
+import uk.co.kilfeder.damask.podcasts.presentation.app.loadWholeShows
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
 import uk.co.kilfeder.damask.podcasts.core.rotation.nextUpIn
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.banner
@@ -58,6 +62,10 @@ data class ShowUiState(
     val episodesLoading: Boolean = false,
     /** The episodes' downloads: the banner, and Download episodes. */
     val downloads: DownloadListUi = DownloadListUi(),
+    /** The feed has older episodes than are kept: reaching the list's end loads the whole show. */
+    val hasMore: Boolean = false,
+    /** The whole show is being loaded. */
+    val loadingOlder: Boolean = false,
 )
 
 /**
@@ -71,13 +79,15 @@ class ShowViewModel internal constructor(
     private val selection: DownloadSelection = DownloadSelection(graph.downloadRequests),
 ) : ViewModel(), DownloadSelecting by selection {
     private val id = ShowId(showId)
+    private val loadingOlder = MutableStateFlow(false)
 
     val uiState: StateFlow<ShowUiState> = combine(
         graph.rotation,
         graph.previews.state,
         graph.downloads.view,
         selection.active,
-    ) { rotation, previews, downloads, _ ->
+        loadingOlder,
+    ) { rotation, previews, downloads, _, older ->
         val library = rotation.library
         val show = library.showsById[id] ?: return@combine when (val preview = previews[id]) {
             // Opened from Discover: Apple's details now, the episodes once its feed is read.
@@ -88,6 +98,7 @@ class ShowViewModel internal constructor(
         }
         // Opened from Discover: Apple's artwork stays behind the feed's while that loads.
         state(show, library, rotation, downloads, (previews[id] as? PreviewState.Loading)?.header?.artworkUrl)
+            .copy(loadingOlder = older)
     }.stateInUi(viewModelScope, ShowUiState())
 
     private fun state(
@@ -118,6 +129,7 @@ class ShowViewModel internal constructor(
             genres = library.categoryOptions(),
             nextHue = library.nextHue(),
             downloads = list,
+            hasMore = show.hasMore,
         )
     }
 
@@ -169,9 +181,21 @@ class ShowViewModel internal constructor(
         write { graph.shows.setCategory(id, graph.genres.create(name, colour)) }
     }
 
+    /** The end of the list came into view while the feed has more: load the whole show, once at a time. */
+    fun onLoadOlder() {
+        if (!loadingOlder.compareAndSet(expect = false, update = true)) return
+        viewModelScope.launch {
+            try {
+                graph.loadWholeShows(listOf(id))
+            } finally {
+                loadingOlder.value = false
+            }
+        }
+    }
+
     /** The order chip: the list's order, and the order the show plays in. */
     fun onOrderChange(order: ListOrder) {
-        write { graph.shows.setEpisodeOrder(id, order.toEpisodeOrder()) }
+        viewModelScope.launch { graph.setShowOrder(id, order.toEpisodeOrder()) }
     }
 
     /**

@@ -98,6 +98,7 @@ internal fun ShowScreen(
         onCreateGenre = viewModel::onCreateGenre,
         onOrderChange = viewModel::onOrderChange,
         onSubscribe = viewModel::onSubscribe,
+        onLoadOlder = viewModel::onLoadOlder,
     )
     ShowContent(state, actions, intents, rowPlayer, background, downloadSelecting(viewModel), modifier)
 }
@@ -220,6 +221,7 @@ private fun ShowList(
                 modifier = Modifier.animateItem(),
             )
         }
+        loadMore(state.hasMore && !state.episodesLoading, state.episodes.size, intents.onLoadOlder, state.loadingOlder)
     }
 }
 

@@ -42,4 +42,6 @@ data class FeedDocument(
     /** `itunes:new-feed-url`: the host has moved the feed. */
     val newFeedUrl: String?,
     val episodes: List<FeedEpisode>,
+    /** RFC 5005's `atom:link rel="next"`: the feed's next page of older episodes, as written. */
+    val nextPageUrl: String? = null,
 )

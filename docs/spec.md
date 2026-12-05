@@ -36,7 +36,7 @@ One rule orders everything: **unfinished first, then least recently played (LRP)
 
 **Unplayed is not a backlog.** New episodes arrive faster than anyone could listen, so the app never treats unplayed episodes as a to-do list. Shows default to newest-first, and a show switched to oldest-first starts from its oldest episode, as the user chose. There are no unplayed counts or badges, and new subscriptions have no "start from" step.
 
-**Every episode is kept, and show type.** Every episode a feed has ever listed is kept, so a show's page scrolls back through its whole feed, and an episode the feed later drops stays. A show's defaults come from its feed's `itunes:type`, and any show can override its order. Episodic shows (the default) play newest-first, and the queues (Up Next, a genre's) reach back only through their latest 10 episodes, played or not: older ones are on the show's page, for when you go looking. Serial shows, meant to be heard in order like chapters, play oldest-first, and the queues reach every episode; so do shows listed oldest first, by the show or by its genre.
+**Retention and show type.** A show's defaults come from its feed's `itunes:type`, and any show can override them. Episodic shows (the default) play newest-first and keep the latest 10 episodes, which is also as far back as Up Next and a genre's queue reach into them (played or not). Serial shows, meant to be heard in order like chapters, play oldest-first and keep every episode; so do shows listed oldest first, by the show or by its genre. Retention is applied when the feed is fetched and doesn't affect what's still on the server. **Reaching the end of a show's page loads the rest:** when the feed offered more than was kept, the page's end shows a spinner while the whole feed is read, following its next-page links (RFC 5005's `atom:link rel="next"`, which about a third of feeds have), and from then on that show keeps every episode. Switching a show or a genre to oldest first loads its shows the same way. The queues still reach only the latest 10 of an episodic show. **Pinned episodes are never pruned:** that covers anything currently in progress (expired in-progress episodes lose this protection), any download you asked for or kept (auto downloads aren't pinned), and the minimal record the Played screen needs, whatever the keep setting says.
 
 **Deleting categories.** Any category can be deleted, after a confirmation; its shows move to Uncategorised (nothing is rewritten: a show whose category is gone counts as Uncategorised). There's no merge: to fold one category into another, move its shows, then delete it. A built-in **Uncategorised** category (`is_system`) can't be renamed or deleted. It catches any show whose category is missing or tombstoned, which can happen if another device deleted it concurrently, and it takes part in the rotation like any other category.
 
@@ -216,7 +216,9 @@ CREATE TABLE show_feed (
   image_url    TEXT,                     -- channel itunes:image
   itunes_type  TEXT,                     -- episodic | serial; drives the auto defaults
   author       TEXT,                     -- channel itunes:author, for the show page
-  description  TEXT                      -- channel description (or itunes:summary), for the show page
+  description  TEXT,                     -- channel description (or itunes:summary), for the show page
+  whole_feed   INTEGER NOT NULL DEFAULT 0, -- 1 = the whole show was loaded: keep every episode
+  has_more     INTEGER NOT NULL DEFAULT 0  -- 1 = the last fetch offered episodes that weren't kept
 );
 
 -- Every category the feed declares, as written. Input for the prefill and any future tags.
@@ -246,7 +248,7 @@ CREATE TABLE episode (
 
 -- Local only, per device, never synced (schema 12)
 CREATE TABLE download (
-  show_id, guid,                         -- the episode; no foreign key (libraries from before schema 14 had episodes pruned)
+  show_id, guid,                         -- the episode; no foreign key (retention may prune it)
   origin        TEXT NOT NULL,           -- CHOSEN (asked for, or kept) | AUTO
   state         TEXT NOT NULL,           -- QUEUED | DONE | FAILED
   mobile_ok     INTEGER NOT NULL,        -- "Download now on mobile data"
@@ -432,7 +434,7 @@ One 16dp icon in the row's meta line, after the length and after the video badge
 - **Auto delete** (Download settings) applies to every download, yours and auto download's, by two rules, each a picker that starts with **Never**:
   - **After playing:** _c_ days after the episode is played (Never, 1, 3 or 7 days; default 1). Played means finished or marked played, here or on another device (played state syncs, so finishing elsewhere starts the clock here too). Finished is already late (stopped with 2 minutes or less left), so the 30% "counts as listened" line plays no part. An episode downloaded or kept after it was played counts from the download instead, so keeping one you've heard doesn't lose it at the next sweep.
   - **If never played:** _d_ after it was downloaded (Never, 1 week, 1 month, 3 months, 6 months, 1 year; default 6 months).
-- **Unsubscribing and In Progress expiry also remove auto downloads.** A download you asked for or kept survives them.
+- **Retention, unsubscribing and In Progress expiry also remove auto downloads.** A download you asked for or kept survives them (see Retention and show type).
 - **App start and every sweep:** files are reconciled against the database, and strays left by crashes or killed downloads are deleted, as are downloads whose episode has gone.
 - Automotive OS uses smaller defaults.
 

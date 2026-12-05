@@ -22,6 +22,8 @@ class LibraryRepository(private val db: DamaskDatabase) {
                         imageUrl = feed?.image_url,
                         author = feed?.author.orEmpty(),
                         description = feed?.description.orEmpty(),
+                        wholeFeed = feed?.whole_feed?.let(Columns::bool) == true,
+                        hasMore = feed?.has_more?.let(Columns::bool) == true,
                     )
             }
         val episodes = db.libraryQueries.selectEpisodes(::episodeRow).executeAsList()

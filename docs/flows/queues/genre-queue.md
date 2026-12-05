@@ -53,12 +53,14 @@ genre and what autoplay plays next in it. The behaviour is in
   [`GenreQueueViewModel.onOrderChange`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/genres/GenreQueueViewModel.kt),
   which maps it with
   [`toGenreOrder`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/episodes/ListOrder.kt)
-  and writes it on the database thread.
+  and calls [`AppGraph.setGenreOrder`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/Orders.kt)
+  with the genre's current shows.
 - [`GenreRepository.setOrder`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/GenreRepository.kt)
-  stores it as a synced write. Nothing is fetched: every episode is already stored.
+  stores it as a synced write. For oldest first the genre's shows are then loaded whole straight
+  away, to bring their older episodes back; see [refresh feeds](../library/refresh-feeds.md).
 - From then on [`Show.queueReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt)
-  lets the queue reach every episode of the genre's shows, since the genre lists them oldest
-  first; newest first and variety reach each show's newest
+  keeps every episode of the genre's shows, and the queue reaches them all, since the genre lists
+  them oldest first. Newest first and variety reach each show's newest
   [`Show.QUEUE_REACH`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).
 - The genre's menu on this page (colour, rename, delete) is covered in
   [genres](../library/genres.md).
@@ -69,5 +71,5 @@ genre and what autoplay plays next in it. The behaviour is in
 - The orders a genre can take: [`GenreOrder`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt) and [`GenreOrder.byDate`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).
 - Shows within a genre, least recently played first: [`leastRecentlyListened`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/rotation/Orderings.kt).
 - How far back into each show: [`Show.queueReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).
-- Writing the order: [`GenreRepository.setOrder`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/GenreRepository.kt).
+- Writing the order and loading the shows whole: [`AppGraph.setGenreOrder`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/Orders.kt).
 - The UI's order type, mirroring core's: [`ListOrder`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/episodes/ListOrder.kt).

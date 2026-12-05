@@ -101,7 +101,7 @@ class AppGraph internal constructor(
     internal val db: DamaskDatabase = driverFactory.createDatabase()
     private val clock = DeviceClock(db, wallClockMs)
     internal val listening = ListeningRepository(db, clock)
-    internal val feeds = FeedRepository(db, clock)
+    internal val feeds = FeedRepository(db, clock, rules)
     internal val shows = ShowRepository(db, clock)
     internal val genres = GenreRepository(db, clock)
     internal val preferences = UserPreferencesRepository(db)
@@ -229,6 +229,9 @@ internal suspend fun AppGraph.freshRotation(): Rotation =
  */
 internal suspend fun AppGraph.refreshFeeds() = withContext(dbDispatcher) { refresher.refreshAll() }
 
-/** Refreshes just these shows (after switching them to oldest first, say). */
-internal suspend fun AppGraph.refreshShows(ids: Collection<ShowId>) =
-    withContext(dbDispatcher) { refresher.refresh(ids) }
+/**
+ * Loads these shows whole: every episode, following the feed's pages, kept from then on. For a
+ * show page's end, and for a switch to oldest first, which means nothing without the old ones.
+ */
+internal suspend fun AppGraph.loadWholeShows(ids: Collection<ShowId>) =
+    withContext(dbDispatcher) { refresher.loadWhole(ids) }

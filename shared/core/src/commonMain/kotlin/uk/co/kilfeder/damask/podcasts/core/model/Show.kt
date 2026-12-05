@@ -59,6 +59,10 @@ data class Show(
     val description: String = "",
     /** The current feed URL (a secret for private feeds: shown only when asked for). */
     val feedUrl: String = "",
+    /** Local: you loaded the whole show (reached the end of its page), so every episode is kept. */
+    val wholeFeed: Boolean = false,
+    /** Local: the last fetch offered episodes that weren't kept; the page loads them at its end. */
+    val hasMore: Boolean = false,
 ) {
     /** Serial shows play oldest-first; everything else newest-first. */
     val episodeOrder: EpisodeOrder
@@ -69,7 +73,8 @@ data class Show(
      * How many of this show's newest episodes, played or not, the queues (Up Next, its genre's)
      * reach back through (spec › Unplayed is not a backlog); null = all of them. Serial shows, and
      * shows listed oldest first (by the show, or by its genre: [genreOrder]), reach every episode,
-     * since oldest first means nothing without the old ones. The show's page always lists them all.
+     * since oldest first means nothing without the old ones. It's also what a refresh keeps
+     * (`Retention`), until you load the whole show ([wholeFeed]).
      */
     fun queueReach(genreOrder: GenreOrder): Int? {
         val oldestFirst = episodeOrder == EpisodeOrder.OLDEST_FIRST || genreOrder == GenreOrder.OLDEST_FIRST

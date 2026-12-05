@@ -22,6 +22,8 @@ internal class ShowIntents(
     val onCreateGenre: (name: String, hue: GenreHue) -> Unit,
     val onOrderChange: (ListOrder) -> Unit,
     val onSubscribe: () -> Unit,
+    /** The list's end came into view while the feed has more. */
+    val onLoadOlder: () -> Unit,
 )
 
 /** Making a new genre from the sheet: its name and colour (the show page's sheet offers this). */

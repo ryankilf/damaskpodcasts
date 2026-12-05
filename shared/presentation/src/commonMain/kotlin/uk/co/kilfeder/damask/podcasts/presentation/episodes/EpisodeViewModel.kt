@@ -46,7 +46,7 @@ data class NotesLink(val label: String, val url: String, val host: String)
  */
 data class EpisodeUiState(
     val loading: Boolean = true,
-    /** null once loaded: the episode no longer exists (pruned, before every episode was kept, and never played). */
+    /** null once loaded means the episode no longer exists (e.g. pruned and never played). */
     val episode: EpisodeRowUi? = null,
     /** The id of the show's genre, which the chip opens (its name is [EpisodeRowUi.genre]); null: none. */
     val genreId: String? = null,

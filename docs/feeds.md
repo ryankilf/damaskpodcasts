@@ -77,7 +77,7 @@ RSS 2.0 plus iTunes tags, on xmlutil's `KtXmlReader` in relaxed mode (`feed/Xml.
 
 | Fetch result | Effect |
 |---|---|
-| Fetched | Store channel data, categories and episodes (every one is kept); save cache headers. A permanent redirect or `itunes:new-feed-url` moves the show to the new URL (same ID) and clears the old cache headers |
+| Fetched | Store channel data, categories and episodes; apply retention, noting whether the feed offered more; save cache headers. A permanent redirect or `itunes:new-feed-url` moves the show to the new URL (same ID) and clears the old cache headers |
 | Not modified | Record the time |
 | Unavailable | Mark the feed `UNAVAILABLE`. Nothing is deleted; the UI will prompt to replace the URL |
 | Failed / unparseable | Mark `FAILED` with a short reason |

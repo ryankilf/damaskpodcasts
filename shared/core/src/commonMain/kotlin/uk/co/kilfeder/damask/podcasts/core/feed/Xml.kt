@@ -40,6 +40,7 @@ internal enum class Namespace(private val uri: String, private val prefix: Strin
     ITUNES("http://www.itunes.com/dtds/podcast-1.0.dtd", "itunes"),
     CONTENT("http://purl.org/rss/1.0/modules/content/", "content"),
     PODCAST("https://podcastindex.org/namespace/1.0", "podcast"),
+    ATOM("http://www.w3.org/2005/Atom", "atom"),
     ;
 
     fun matches(node: XmlNode): Boolean =

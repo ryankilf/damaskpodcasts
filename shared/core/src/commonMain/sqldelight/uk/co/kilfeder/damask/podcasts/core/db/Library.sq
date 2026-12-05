@@ -64,3 +64,6 @@ LEFT JOIN episode_position p ON p.show_id = m.show_id AND p.guid = m.guid
 LEFT JOIN episode_played pl ON pl.show_id = m.show_id AND pl.guid = m.guid
 WHERE NOT EXISTS (SELECT 1 FROM episode e WHERE e.show_id = m.show_id AND e.guid = m.guid);
 
+-- One show's feed-cache episodes with their user state (retention runs per raw show ID).
+selectFeedEpisodesForShow:
+SELECT * FROM feed_episode_state WHERE show_id = :show_id;

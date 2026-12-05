@@ -29,6 +29,8 @@ object FeedParser {
             language = channel.childText("language"),
             newFeedUrl = channel.childText("new-feed-url", Namespace.ITUNES),
             episodes = channel.children("item").mapNotNull { it.toEpisode() }.distinctBy { it.guid },
+            nextPageUrl = channel.children("link", Namespace.ATOM)
+                .firstOrNull { it.attr("rel") == "next" }?.attr("href"),
         )
     }
 

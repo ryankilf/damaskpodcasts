@@ -14,7 +14,7 @@ The docs don't repeat either. They describe the implementation and record every 
 | [Spec](spec.md) | What the app should do (product, behaviour, compliance, costs) |
 | [Flows](flows/README.md) | Each thing a person does, step by step, linked to the code that does it |
 | [Architecture](architecture.md) | Modules and layers, what may depend on what, how a future SwiftUI app fits |
-| [Rotation](rotation.md) | The listening rules, the rotation (LRP), autoplay and how far back queues reach, as implemented |
+| [Rotation](rotation.md) | The listening rules, the rotation (LRP), autoplay and retention, as implemented |
 | [Data](data.md) | The SQLite schema, last-write-wins merging, HLC timestamps, migrations |
 | [Feeds](feeds.md) | OPML import, fetching, parsing, refresh, category prefill |
 | [Playback](playback.md) | The playback controller and its rules, the platform engines, Android's media service and cache |
@@ -26,7 +26,7 @@ The docs don't repeat either. They describe the implementation and record every 
 
 | Area | State |
 |---|---|
-| Core rules (rotation, listening, autoplay, queue reach) | Done, tested |
+| Core rules (rotation, listening, autoplay, retention) | Done, tested |
 | Database (schema 9, data layer) | Done, tested |
 | Playback | Shared controller done and tested; Android (Media3, background service, mini-player, controls) working on the emulator; desktop plays through FFmpeg (media keys, loopback proxy and packaging to come); iOS not started; Android Auto built (tabs, rows, artwork, buttons; not yet tried in the Desktop Head Unit; voice to come); downloads and "stop after this episode" to come |
 | OPML import, feed fetch / parse / refresh | Done, tested; a real 78-feed Pocket Casts export imports cleanly (2 feeds are dead upstream) |

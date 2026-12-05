@@ -95,7 +95,7 @@ class ImportAndRefreshTest {
     }
 
     @Test
-    fun confirmSubscribesAndKeepsEveryEpisode() = runTest {
+    fun confirmSubscribesAndAppliesRetention() = runTest {
         serveAll()
         val candidates = importer.prepare(opml)
         val choices = candidates.map { it to it.suggestedCategory }
@@ -104,7 +104,7 @@ class ImportAndRefreshTest {
         assertEquals(4, ids.size)
         val library = LibraryRepository(db).load()
         val zeta = ShowIds.fromFeedUrl("https://zeta.example.com/feed")
-        assertEquals(12, library.episodesOf(zeta).size, "episodic: every episode kept")
+        assertEquals(10, library.episodesOf(zeta).size, "episodic: latest 10 kept")
         assertEquals("Zeta-1", library.episodesOf(zeta).maxBy { it.publishedAt }.key.guid)
         val alpha = ShowIds.fromFeedUrl("https://alpha.example.com/feed")
         assertEquals(2, library.episodesOf(alpha).size, "serial: everything kept")
@@ -128,7 +128,7 @@ class ImportAndRefreshTest {
         web.status("https://zeta.example.com/feed", HttpStatusCode.Forbidden)
         assertEquals(RefreshOutcome.UNAVAILABLE, refresher.refresh(zeta))
         assertEquals(FeedStatus.UNAVAILABLE.name, store.fetchState(zeta)?.status)
-        assertEquals(12, LibraryRepository(db).load().episodesOf(zeta).size, "nothing deleted when a feed lapses")
+        assertEquals(10, LibraryRepository(db).load().episodesOf(zeta).size, "nothing deleted when a feed lapses")
 
         // The messy feed announces itunes:new-feed-url: the show moves but keeps its ID.
         assertEquals(RefreshOutcome.UPDATED, refresher.refresh(alpha))

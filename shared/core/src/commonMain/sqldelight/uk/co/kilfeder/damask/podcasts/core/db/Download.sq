@@ -1,6 +1,6 @@
 -- Local only: this device's downloads (spec › Storage). Never synced; a file per DONE row.
--- Added in schema 12 (see migrations/11.sqm). No foreign key to `episode`: libraries from
--- before schema 14 had episodes pruned, and an orphaned row and file are cleared by the next sweep.
+-- Added in schema 12 (see migrations/11.sqm). No foreign key to `episode`: retention may prune
+-- an episode, and the orphaned row and file are cleared by the next sweep.
 CREATE TABLE download (
   show_id       TEXT NOT NULL,
   guid          TEXT NOT NULL,

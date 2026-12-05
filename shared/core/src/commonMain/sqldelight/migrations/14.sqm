@@ -1,0 +1,7 @@
+-- Schema 14 -> 15: a show keeps what its queues reach until you load the whole show (decisions ›
+-- A show's page loads the rest when you reach the end). Both start at 0, and every feed's cache
+-- headers are forgotten, so the next refresh reads each feed again: it prunes the show back to what
+-- its queues reach (schema 14 kept everything) and works out whether its feed has more.
+ALTER TABLE show_feed ADD COLUMN whole_feed INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE show_feed ADD COLUMN has_more INTEGER NOT NULL DEFAULT 0;
+UPDATE feed_fetch_state SET etag = NULL, last_modified = NULL;

@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +42,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.load_more
+import uk.co.kilfeder.damask.podcasts.ui.resources.show_episodes_loading
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
@@ -169,14 +171,20 @@ internal fun LazyListScope.sectionHeader(
  * The end of a paged list (spec › Up Next): scrolling it into view loads the next page. A list lays
  * out only what's on screen, so this item composing means the end came into view. Keyed on [loaded]
  * (the rows so far), it asks again after each page while the end is still in view, so a tall window
- * fills. Show more stays for keyboards and screen readers.
+ * fills. Show more stays for keyboards and screen readers. While [loading] (a show's page fetching
+ * the rest of its feed) a spinner takes its place.
  */
-internal fun LazyListScope.loadMore(visible: Boolean, loaded: Int, onLoadMore: () -> Unit) {
+internal fun LazyListScope.loadMore(visible: Boolean, loaded: Int, onLoadMore: () -> Unit, loading: Boolean = false) {
     if (!visible) return
     item(key = "load-more") {
         LaunchedEffect(loaded) { onLoadMore() }
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(Spacing.Space2)) {
-            TextButton(onClick = onLoadMore) { Text(stringResource(Res.string.load_more)) }
+            if (loading) {
+                val label = stringResource(Res.string.show_episodes_loading)
+                CircularProgressIndicator(Modifier.semantics { contentDescription = label })
+            } else {
+                TextButton(onClick = onLoadMore) { Text(stringResource(Res.string.load_more)) }
+            }
         }
     }
 }

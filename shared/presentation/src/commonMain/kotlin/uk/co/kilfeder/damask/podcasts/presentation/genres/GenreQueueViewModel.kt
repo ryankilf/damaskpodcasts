@@ -2,7 +2,9 @@ package uk.co.kilfeder.damask.podcasts.presentation.genres
 
 import uk.co.kilfeder.damask.podcasts.presentation.app.QueueIntents
 import uk.co.kilfeder.damask.podcasts.presentation.app.QueuePaging
-import uk.co.kilfeder.damask.podcasts.presentation.app.write
+import uk.co.kilfeder.damask.podcasts.presentation.app.setGenreOrder
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.presentation.format.ArtworkUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadListUi
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
@@ -89,11 +91,12 @@ class GenreQueueViewModel internal constructor(
 
     /** The order chip: the queue's order, which is also what autoplay plays next in this genre. */
     fun onOrderChange(order: ListOrder) {
-        graph.write(viewModelScope) { graph.genres.setOrder(id, order.toGenreOrder()) }
+        viewModelScope.launch { graph.setGenreOrder(id, order.toGenreOrder(), currentShows()) }
     }
 
     /** "Find more comedy" on an empty genre: Discover opens searching for the genre's name. */
     fun onFindMore() {
         graph.discoverSeed.value = uiState.value.genre.name
     }
+    private suspend fun currentShows() = graph.rotation.first().library.showsIn(id).map { it.id }
 }
