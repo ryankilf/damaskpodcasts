@@ -146,7 +146,7 @@ class AppGraph internal constructor(
         .map { query -> onDb { query.executeAsOneOrNull()?.last_checked } }
 
     /** Feed refresh, by hand and by itself. */
-    internal val feedRefreshes = FeedRefreshes(this)
+    val feedRefreshes = FeedRefreshes(this)
 
     /** Search text for Discover to open with ("Find more comedy" on an empty genre); taken once. */
     internal val discoverSeed = MutableStateFlow<String?>(null)

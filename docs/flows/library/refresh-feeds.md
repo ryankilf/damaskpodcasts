@@ -13,6 +13,10 @@ on the device; nothing of ours sits in between. The behaviour is in
   [`FeedRefreshes.refresh`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/FeedRefreshes.kt):
   it ignores a second ask while one is running, shows Home's spinner whoever started it, and calls
   [`AppGraph.refreshFeeds`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt).
+- On desktop, Library › Check for new episodes in
+  [`DesktopMenuBar`](../../../shared/ui/src/jvmMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/DesktopMenuBar.kt),
+  or its shortcut (Command R on a Mac, Ctrl R elsewhere), calls `FeedRefreshes.refresh` too, since a
+  mouse can't pull down.
 - [`FeedRefreshes.start`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/FeedRefreshes.kt),
   from the graph's start, does the same by itself when the last check is older than `STALE_AFTER_MS`:
   when the app opens, then looking every `LOOK_EVERY_MS` while it runs, and never while offline.

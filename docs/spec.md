@@ -466,7 +466,7 @@ Settings › Downloads › Download settings (the tune icon on the Downloads lis
 ### Polite background work
 
 - Downloads run while the app is open, and in a data sync foreground service (a quiet "Downloading episodes" notification) while it's in the background. If Android won't start the service (the app's already in the background), downloads carry on while the process lives and resume next time. Auto download and auto delete run when the app starts, ten seconds after the library or network settles, and every six hours while it runs. *Not built yet:* a periodic background worker for when the app hasn't been opened in a while.
-- Feeds are checked for new episodes when the app opens, if the last check is over an hour old, and hourly while it runs, never while offline; pulling down on Home, or Check now, checks at once. One check runs at a time.
+- Feeds are checked for new episodes when the app opens, if the last check is over an hour old, and hourly while it runs, never while offline; pulling down on Home, Check now, or on desktop Library › Check for new episodes (⌘R on a Mac, Ctrl+R elsewhere), checks at once. One check runs at a time.
 - Feed refreshes use conditional GETs (`ETag` / `If-Modified-Since`).
 - Media and caches are excluded from Android Auto Backup.
 

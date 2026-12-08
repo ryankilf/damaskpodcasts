@@ -20,6 +20,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppInfo
 import uk.co.kilfeder.damask.podcasts.presentation.app.create
 import uk.co.kilfeder.damask.podcasts.ui.App
+import uk.co.kilfeder.damask.podcasts.ui.DesktopMenuBar
 
 /** How long closing waits for the playing episode's place to save. */
 private const val CLOSE_SAVE_TIMEOUT_MS = 2_000L
@@ -42,6 +43,7 @@ fun main() {
         // this, it exits straight away and the place since the last periodic save is lost.
         LaunchedEffect(Unit) { onQuit { response -> saveThen(response::performQuit) } }
         Window(onCloseRequest = { saveThen(::exitApplication) }, title = AppInfo.NAME, icon = icon) {
+            DesktopMenuBar(graph)
             App(graph)
         }
     }

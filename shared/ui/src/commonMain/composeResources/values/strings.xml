@@ -23,6 +23,8 @@
     <string name="home_checked">Checked %1$s</string>
     <string name="home_caught_up_body">Every episode from your shows is played. New ones appear here as they’re published.</string>
     <string name="home_check_now">Check now</string>
+    <string name="menu_library">Library</string>
+    <string name="menu_check_for_new_episodes">Check for new episodes</string>
     <string name="import_subscriptions">Import subscriptions</string>
     <plurals name="shows_count">
         <item quantity="one">%1$d show</item>

@@ -16,12 +16,12 @@ private const val STALE_AFTER_MS = HOUR_MS
 private const val LOOK_EVERY_MS = 15 * MINUTE_MS
 
 /**
- * Checking every subscribed feed for new episodes (spec › Polite background work): Home's pull down and Check
- * now, and by itself when the app opens and every so often while it runs, so a desktop, where
- * nothing can be pulled, keeps up too. One at a time; asking while one runs does nothing.
- * Skipped while offline: a refresh then would only record failures.
+ * Checking every subscribed feed for new episodes (spec › Polite background work): Home's pull down,
+ * Check now and the desktop's ⌘R, and by itself when the app opens and every so often while it runs.
+ * One at a time; asking while one runs does nothing. Skipped while offline: a refresh then would
+ * only record failures.
  */
-internal class FeedRefreshes(private val graph: AppGraph) {
+class FeedRefreshes internal constructor(private val graph: AppGraph) {
     private val running = MutableStateFlow(false)
 
     /** A refresh is running, whoever started it: Home's spinner. */
@@ -39,7 +39,7 @@ internal class FeedRefreshes(private val graph: AppGraph) {
     }
 
     /** Refreshes when the feeds are stale, now and then. Once per process. */
-    fun start() {
+    internal fun start() {
         graph.scope.launch {
             while (true) {
                 val last = graph.lastChecked.first()
