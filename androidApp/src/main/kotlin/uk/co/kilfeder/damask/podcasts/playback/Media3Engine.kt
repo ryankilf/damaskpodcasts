@@ -1,11 +1,9 @@
 package uk.co.kilfeder.damask.podcasts.playback
 
-import uk.co.kilfeder.damask.podcasts.presentation.car.CarIds
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackFailure
 import uk.co.kilfeder.damask.podcasts.car.ArtworkProvider
 import android.content.ComponentName
 import android.content.Context
-import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.media3.common.C
@@ -23,16 +21,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioEngine
 import uk.co.kilfeder.damask.podcasts.presentation.playback.CastTarget
 import uk.co.kilfeder.damask.podcasts.presentation.playback.EngineEvent
 import uk.co.kilfeder.damask.podcasts.presentation.playback.MediaRequest
-
-/** The playing episode's cover, in pixels: big enough for a car's or lock screen's player. */
-private const val NOW_PLAYING_ART = 512
-
-/**
- * The cover of the show a media ID ("showId/guid") belongs to, through the app's provider: a car
- * can't fetch it from the web, and the lock screen and notification read it the same way.
- */
-internal fun nowPlayingArtwork(context: Context, mediaId: String): Uri =
-    ArtworkProvider.uriOf(context, CarIds.episodeArtwork(mediaId), NOW_PLAYING_ART)
 
 /**
  * The shared [AudioEngine] on Android: a MediaController connected to [PlaybackService]. Commands
@@ -119,7 +107,7 @@ class Media3Engine(private val context: Context) : AudioEngine {
         val metadata = MediaMetadata.Builder()
             .setTitle(request.title)
             .setArtist(request.showTitle)
-            .setArtworkUri(nowPlayingArtwork(context, request.mediaId))
+            .setArtworkUri(ArtworkProvider.nowPlaying(context, request.mediaId))
             // A Chromecast fetches the cover itself, from the web (CastMediaItems).
             .setExtras(Bundle().apply { putString(WEB_ARTWORK_KEY, request.artworkUrl) })
             .build()

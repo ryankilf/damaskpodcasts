@@ -1,6 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.car
 
 import uk.co.kilfeder.damask.podcasts.presentation.car.CarArtworkSource
+import uk.co.kilfeder.damask.podcasts.presentation.car.CarIds
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -95,6 +96,9 @@ class ArtworkProvider : ContentProvider() {
 
         /** Never more than this, whatever the car asks (design: the 1024 px copy at most). */
         const val MAX_SIZE = 1024
+
+        /** The playing episode's cover: big enough for a car's or lock screen's player. */
+        private const val NOW_PLAYING_SIZE = 512
         private const val QUALITY = 100
 
         fun uriOf(context: Context, path: String, size: Int): Uri = Uri.Builder()
@@ -104,5 +108,12 @@ class ArtworkProvider : ContentProvider() {
             .appendQueryParameter(PATH, path)
             .appendQueryParameter(SIZE, size.toString())
             .build()
+
+        /**
+         * The cover of the show a media ID ("showId/guid") belongs to, for the playing episode: a
+         * car can't fetch it from the web, and the lock screen and notification read it the same way.
+         */
+        fun nowPlaying(context: Context, mediaId: String): Uri =
+            uriOf(context, CarIds.episodeArtwork(mediaId), NOW_PLAYING_SIZE)
     }
 }

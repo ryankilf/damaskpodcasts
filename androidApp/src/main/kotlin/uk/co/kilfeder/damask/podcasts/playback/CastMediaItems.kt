@@ -2,6 +2,7 @@ package uk.co.kilfeder.damask.podcasts.playback
 
 import android.content.Context
 import android.net.Uri
+import uk.co.kilfeder.damask.podcasts.car.ArtworkProvider
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
 import androidx.media3.cast.DefaultMediaItemConverter
@@ -38,7 +39,7 @@ internal class CastMediaItems(private val context: Context) : MediaItemConverter
 
     override fun toMediaItem(mediaQueueItem: MediaQueueItem): MediaItem {
         val item = default.toMediaItem(mediaQueueItem)
-        val artwork = nowPlayingArtwork(context, item.mediaId)
+        val artwork = ArtworkProvider.nowPlaying(context, item.mediaId)
         return item.buildUpon()
             .setMediaMetadata(item.mediaMetadata.buildUpon().setArtworkUri(artwork).build())
             .build()
