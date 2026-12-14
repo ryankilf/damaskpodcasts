@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.presentation.genres.CategoryOptionUi
 import uk.co.kilfeder.damask.podcasts.presentation.genres.matching
+import uk.co.kilfeder.damask.podcasts.presentation.genres.newGenreName
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.category_no_match
 import uk.co.kilfeder.damask.podcasts.ui.resources.category_search
@@ -114,8 +115,8 @@ private fun CategorySheet(
 ) {
     var query by remember { mutableStateOf("") }
     val matches = categories.matching(query)
-    val name = query.trim()
-    val offerCreate = create != null && name.isNotEmpty() && categories.none { it.name.equals(name, ignoreCase = true) }
+    // The name "Create" would use; null when this sheet can't create, or the name is taken.
+    val newName = create?.let { categories.newGenreName(query) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
@@ -139,8 +140,8 @@ private fun CategorySheet(
                 modifier = Modifier.padding(Spacing.Space4),
             )
             LazyColumn(Modifier.weight(1f).selectableGroup()) {
-                if (offerCreate && create != null) item(key = "create") { CreateRow(name, create) }
-                if (matches.isEmpty() && !offerCreate) {
+                if (newName != null) item(key = "create") { CreateRow(newName, create) }
+                if (matches.isEmpty() && newName == null) {
                     item(key = "none") { EmptyMessage(stringResource(Res.string.category_no_match, query)) }
                 }
                 items(matches, key = { it.id }) { option ->

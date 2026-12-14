@@ -50,6 +50,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeUiState
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NotesBlock
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NotesLink
+import uk.co.kilfeder.damask.podcasts.presentation.episodes.ShowNotes
 import uk.co.kilfeder.damask.podcasts.ui.components.Artwork
 import uk.co.kilfeder.damask.podcasts.ui.components.PositionBar
 import uk.co.kilfeder.damask.podcasts.ui.components.rememberSafeIntent
@@ -62,9 +63,6 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.show_notes_links
 import uk.co.kilfeder.damask.podcasts.ui.theme.DamaskTextStyles
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
-
-/** Link schemes show notes may open; anything else (javascript:, intent:, file:) is ignored. */
-private val OPENABLE_SCHEMES = setOf("http", "https", "mailto")
 
 /** Starts a bulleted item in show notes. Not user-facing copy: a typographic mark. */
 private const val BULLET = "•  "
@@ -270,14 +268,13 @@ private fun NotesBlock.toAnnotatedString(linkStyles: TextLinkStyles, listener: L
         }
     }
 
-/** Opens show-notes links. Presentation only passes http, https and mailto; check again here. */
+/** Opens show-notes links. Presentation only passes ones it may open; check again here, by the same rule. */
 private class SafeLinks(private val openLink: (String) -> Unit) : LinkInteractionListener {
     override fun onClick(link: LinkAnnotation) {
         (link as? LinkAnnotation.Url)?.url?.let(::open)
     }
 
     fun open(url: String) {
-        val scheme = url.substringBefore(':', missingDelimiterValue = "").lowercase()
-        if (scheme in OPENABLE_SCHEMES) openLink(url)
+        if (ShowNotes.isOpenableLink(url)) openLink(url)
     }
 }

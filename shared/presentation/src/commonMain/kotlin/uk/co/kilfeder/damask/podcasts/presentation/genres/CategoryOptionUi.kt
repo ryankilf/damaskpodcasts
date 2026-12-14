@@ -15,6 +15,13 @@ data class CategoryOptionUi(
 /** The categories matching a search, by the one name-search rule ([matchingName]). */
 fun List<CategoryOptionUi>.matching(query: String): List<CategoryOptionUi> = matchingName(query) { it.name }
 
+/**
+ * The name a search would create a genre with ("Create “<name>”"): the trimmed [query], or null
+ * when it's blank or a genre already has that name, whatever its case.
+ */
+fun List<CategoryOptionUi>.newGenreName(query: String): String? =
+    query.trim().takeIf { name -> name.isNotEmpty() && none { it.name.equals(name, ignoreCase = true) } }
+
 /** Every genre, as genres are listed for choosing or managing: A–Z, with Uncategorised last. */
 internal fun Library.sortedCategories() = categories.sortedWith(compareBy({ it.isSystem }, { it.name.lowercase() }))
 

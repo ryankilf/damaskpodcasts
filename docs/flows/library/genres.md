@@ -26,7 +26,9 @@ The behaviour is in [spec › Core concepts](../../spec.md#core-concepts) and
 
 ## Create a genre
 
-- In the sheet on a show's page, typing a name no genre has offers a create row, passed in as
+- In the sheet on a show's page, typing a name no genre has (whatever its case;
+  [`newGenreName`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/genres/CategoryOptionUi.kt))
+  offers a create row, passed in as
   [`CreateGenre`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/ShowActions.kt),
   starting in [`Library.nextHue`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/genres/CategoryOptionUi.kt),
   the least-used colour. Creating calls

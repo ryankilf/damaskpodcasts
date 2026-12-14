@@ -99,7 +99,7 @@ object ShowNotes {
                 name in BLOCK_TAGS -> endBlock()
                 name == "b" || name == "strong" -> bold += if (closing) -1 else 1
                 name == "i" || name == "em" -> italic += if (closing) -1 else 1
-                name == "a" -> link = if (closing) null else openable(href(token))
+                name == "a" -> link = if (closing) null else href(token)?.takeIf(::isOpenableLink)
             }
             bold = bold.coerceAtLeast(0)
             italic = italic.coerceAtLeast(0)
@@ -151,8 +151,11 @@ object ShowNotes {
         )
     }
 
-    private fun openable(url: String?): String? =
-        url?.takeIf { candidate -> OPENABLE.any { candidate.startsWith(it, ignoreCase = true) } }
+    /**
+     * Whether show notes may open [url]: http, https and mailto only; anything else (javascript:,
+     * intent:, file:) is dropped from the notes and refused if it's clicked anyway.
+     */
+    fun isOpenableLink(url: String): Boolean = OPENABLE.any { url.startsWith(it, ignoreCase = true) }
 
     /** Splits bare http(s) URLs out of [span] as links. */
     private fun linkify(span: NotesSpan): List<NotesSpan> {

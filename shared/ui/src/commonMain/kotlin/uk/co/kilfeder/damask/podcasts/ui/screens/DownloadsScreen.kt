@@ -121,7 +121,7 @@ private fun DownloadsContent(state: DownloadsUiState, actions: DownloadsActions,
             item(key = "storage") {
                 StorageCard(
                     storage = storage,
-                    clearTurnsOff = state.clearAuto?.let { state.autoDownloadOn },
+                    clearTurnsOff = state.clearAuto?.turnsOffAuto,
                     onSettings = actions.onSettings,
                     onClear = { confirming = Clearing.AUTO },
                 )
@@ -253,7 +253,7 @@ private fun storageLine(storage: StorageUi): String = listOfNotNull(
 @Composable
 private fun ClearDialog(clearing: Clearing, state: DownloadsUiState, actions: DownloadsActions, onDone: () -> Unit) {
     val freed = (if (clearing == Clearing.ALL) state.deleteAll else state.clearAuto) ?: return
-    val turnsOff = clearing == Clearing.AUTO && state.autoDownloadOn
+    val turnsOff = freed.turnsOffAuto
     val frees = pluralStringResource(Res.plurals.dl_clear_body, freed.count, freed.count, freed.size)
     val (title, confirm) = when {
         clearing == Clearing.ALL -> Res.string.dl_clear_title to Res.string.dl_delete_all

@@ -73,7 +73,8 @@ button's menu) and [› The Downloads list](../../spec.md#the-downloads-list).
   [`Downloads.stopAuto`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt). It switches auto download off first, through
   [`Downloads.setSettings`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt), whose sweep drops what it hadn't fetched; otherwise
   the next sweep would fetch the same episodes again. Then it removes every auto download. Ones
-  you chose stay. While auto download is on, the button and the dialog say it turns it off.
+  you chose stay. While auto download is on, the button and the dialog say it turns it off
+  (`ClearUi.turnsOffAuto`, worked out once in the ViewModel).
 - Temporary copies' own Clear all is
   [`DownloadsViewModel.onClearTemporary`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt),
   which clears them from the streaming cache through

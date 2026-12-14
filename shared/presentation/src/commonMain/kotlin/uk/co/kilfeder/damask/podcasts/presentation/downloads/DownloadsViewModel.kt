@@ -32,8 +32,11 @@ data class StorageUi(
     val free: String,
 )
 
-/** What a clear frees: [size] from [count] finished downloads. */
-data class ClearUi(val size: String, val count: Int)
+/**
+ * What a clear frees: [size] from [count] finished downloads. [turnsOffAuto]: it also turns auto
+ * download off, and says so (clearing auto downloads while auto download is on).
+ */
+data class ClearUi(val size: String, val count: Int, val turnsOffAuto: Boolean = false)
 
 data class DownloadsUiState(
     val loading: Boolean = true,
@@ -47,8 +50,6 @@ data class DownloadsUiState(
     val deleteAll: ClearUi? = null,
     /** The storage card's clear: what auto download fetched. null when there's none. */
     val clearAuto: ClearUi? = null,
-    /** Clearing auto downloads also turns auto download off, and says so. */
-    val autoDownloadOn: Boolean = false,
 )
 
 /** Settings › Downloads (spec › Storage › The Downloads list). No play buttons: it's for storage. */
@@ -91,8 +92,8 @@ class DownloadsViewModel internal constructor(private val graph: AppGraph) : Vie
             },
             // What each frees: the finished downloads (both cancel any still in progress too).
             deleteAll = done.freed(),
-            clearAuto = done.filter { it.origin == DownloadOrigin.AUTO }.freed(),
-            autoDownloadOn = view.policy.autoDownload,
+            clearAuto = done.filter { it.origin == DownloadOrigin.AUTO }.freed()
+                ?.copy(turnsOffAuto = view.policy.autoDownload),
         )
     }.stateInUi(viewModelScope, DownloadsUiState())
 
