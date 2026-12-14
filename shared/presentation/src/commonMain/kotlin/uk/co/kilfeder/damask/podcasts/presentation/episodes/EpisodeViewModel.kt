@@ -16,6 +16,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
 import uk.co.kilfeder.damask.podcasts.core.rotation.Library
@@ -77,15 +79,22 @@ class EpisodeViewModel internal constructor(
     private val graph: AppGraph,
     private val id: EpisodeId,
 ) : ViewModel(), EpisodeDownloadActions by EpisodeDownloads(graph, id) {
+    /**
+     * The notes, read and parsed only when the library changes (a refresh may rewrite them), not on
+     * every tick of the player's position.
+     */
+    private val notes =
+        graph.rotation.map { graph.onDb { graph.episodes.notes(id.toKey()) } }
+            .distinctUntilChanged()
+            .map(ShowNotes::parse)
+
     val uiState: StateFlow<EpisodeUiState> =
-        combine(graph.rotation, graph.playback.state, graph.downloads.view) { rotation, now, downloads ->
+        combine(graph.rotation, graph.playback.state, graph.downloads.view, notes) { rotation, now, downloads, notes ->
             val library = rotation.library
-            val key = id.toKey()
-            val episode = library.episode(key)
+            val episode = library.episode(id.toKey())
             if (episode == null) {
                 EpisodeUiState(loading = false)
             } else {
-                val notes = ShowNotes.parse(graph.onDb { graph.episodes.notes(key) })
                 withPlayback(stateFor(episode, library, rotation, downloads, notes), now?.takeIf { it.id == id })
             }
         }.stateInUi(viewModelScope, EpisodeUiState())
