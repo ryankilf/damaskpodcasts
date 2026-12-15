@@ -78,7 +78,8 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
     ViewModel(),
     AppIntents,
     MobileDataAnswers by graph.downloadRequests,
-    AutoplayIntents by AutoplaySetting(graph) {
+    AutoplayIntents by AutoplaySetting(graph),
+    RefreshIntents by RefreshIntents(graph.feedRefreshes::refresh) {
     private val nav = MutableStateFlow(NavState())
     private val message = MutableStateFlow<AppMessage?>(null)
 

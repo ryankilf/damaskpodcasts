@@ -29,8 +29,11 @@ interface AppNavigation {
     fun onBack(): Boolean
 }
 
-/** Everything the shell asks of [AppViewModel]: navigation, rows' play buttons, messages, mobile data. */
-interface AppIntents : AppNavigation, MobileDataAnswers, AutoplayIntents {
+/**
+ * Everything the shell asks of [AppViewModel]: navigation, rows' play buttons, messages, mobile
+ * data, and checking for new episodes.
+ */
+interface AppIntents : AppNavigation, MobileDataAnswers, AutoplayIntents, RefreshIntents {
     fun onRowPlayPause(id: EpisodeId, source: PlaySource)
 
     /**

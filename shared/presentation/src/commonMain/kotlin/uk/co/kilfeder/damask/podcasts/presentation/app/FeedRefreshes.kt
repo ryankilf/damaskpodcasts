@@ -15,6 +15,11 @@ private const val STALE_AFTER_MS = HOUR_MS
 /** How often a running app looks at whether they're stale. */
 private const val LOOK_EVERY_MS = 15 * MINUTE_MS
 
+/** Asking for new episodes now: the desktop's Library › Check for new episodes. */
+fun interface RefreshIntents {
+    fun onRefresh()
+}
+
 /**
  * Checking every subscribed feed for new episodes (spec › Polite background work): Home's pull down,
  * Check now and the desktop's ⌘R, and by itself when the app opens and every so often while it runs.

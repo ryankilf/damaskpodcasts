@@ -15,8 +15,11 @@ on the device; nothing of ours sits in between. The behaviour is in
   [`AppGraph.refreshFeeds`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt).
 - On desktop, Library › Check for new episodes in
   [`DesktopMenuBar`](../../../shared/ui/src/jvmMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/DesktopMenuBar.kt),
-  or its shortcut (Command R on a Mac, Ctrl R elsewhere), calls `FeedRefreshes.refresh` too, since a
-  mouse can't pull down.
+  or its shortcut (Command R on a Mac, Ctrl R elsewhere), asks
+  [`AppViewModel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)
+  through its
+  [`RefreshIntents`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/FeedRefreshes.kt),
+  which hands it to `FeedRefreshes.refresh` too, since a mouse can't pull down.
 - [`FeedRefreshes.start`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/FeedRefreshes.kt),
   from the graph's start, does the same by itself when the last check is older than `STALE_AFTER_MS`:
   when the app opens, then looking every `LOOK_EVERY_MS` while it runs, and never while offline.
