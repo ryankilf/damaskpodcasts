@@ -33,7 +33,9 @@ The behaviour is in [spec › Core concepts](../../spec.md#core-concepts) and
   starting in [`Library.nextHue`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/genres/CategoryOptionUi.kt),
   the least-used colour. Creating calls
   [`ShowViewModel.onCreateGenre`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/shows/ShowViewModel.kt),
-  which makes the genre and moves the show into it in one write.
+  which hands over to
+  [`GenreEditor.create`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/genres/GenreEditor.kt)
+  to make the genre (by the same checks as New genre) and moves the show into it in one write.
 - On Manage genres, New genre opens the name dialog
   ([`GenreEditDialogs`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/GenreEditing.kt),
   [`CategoryNameDialog`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/CategoryDialogs.kt))

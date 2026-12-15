@@ -14,7 +14,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelection
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSelecting
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadsView
 import uk.co.kilfeder.damask.podcasts.presentation.discover.PreviewHeader
-import uk.co.kilfeder.damask.podcasts.presentation.genres.toColour
+import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreEditor
 import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
 import uk.co.kilfeder.damask.podcasts.presentation.genres.hueOf
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.NextUpUi
@@ -175,10 +175,8 @@ class ShowViewModel internal constructor(
     }
 
     /** "Create “<name>”" in the genre sheet: makes the genre and moves the show into it. */
-    fun onCreateGenre(name: String, hue: GenreHue) {
-        val colour = hue.toColour() ?: return
-        if (name.isBlank()) return
-        write { graph.shows.setCategory(id, graph.genres.create(name, colour)) }
+    fun onCreateGenre(name: String, hue: GenreHue) = GenreEditor(graph).create(name, hue) { genre ->
+        graph.shows.setCategory(id, genre)
     }
 
     /** The end of the list came into view while the feed has more: load the whole show, once at a time. */

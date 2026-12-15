@@ -32,10 +32,16 @@ internal class GenreEditor(private val graph: AppGraph) : GenreEdits {
 
     override fun onDelete(id: String) = write { graph.genres.delete(CategoryId(id)) }
 
-    override fun onCreate(name: String, hue: GenreHue) {
+    override fun onCreate(name: String, hue: GenreHue) = create(name, hue) {}
+
+    /**
+     * Makes a genre, then hands its id to [then] in the same write: a show's genre sheet moves the
+     * show into it. A blank name, or a hue with no colour, makes nothing.
+     */
+    fun create(name: String, hue: GenreHue, then: (CategoryId) -> Unit) {
         val colour = hue.toColour() ?: return
         if (name.isBlank()) return
-        write { graph.genres.create(name, colour) }
+        write { then(graph.genres.create(name, colour)) }
     }
 
     private fun write(block: () -> Unit) {
