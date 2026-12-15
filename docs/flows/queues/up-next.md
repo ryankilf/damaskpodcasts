@@ -9,6 +9,7 @@ listening reorders it with no state to update. The behaviour is in
 
 - Any write to the tables the library reads makes
   [`AppGraph.library`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt)
+  ([`LibraryRepository.observe`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/LibraryRepository.kt), which watches them)
   reload [`LibraryRepository.load`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/LibraryRepository.kt),
   and [`AppGraph.rotation`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt)
   builds a new [`Rotation`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/rotation/Rotation.kt)

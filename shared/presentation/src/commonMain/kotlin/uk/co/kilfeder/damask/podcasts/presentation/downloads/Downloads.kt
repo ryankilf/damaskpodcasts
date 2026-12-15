@@ -1,7 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.downloads
 
 import kotlinx.coroutines.flow.MutableStateFlow
-import app.cash.sqldelight.coroutines.asFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,8 +34,8 @@ internal class Downloads(
     private val queue = DownloadQueue(graph, platform, files, scope, transfer, graph.wallClockMs)
     private val sweeps = DownloadSweep(graph, this, scope)
 
-    val records: StateFlow<Map<EpisodeKey, DownloadRecord>> = graph.db.downloadQueries.selectAll().asFlow()
-        .map { graph.onDb { graph.downloadRepository.all() }.associateBy { it.key } }
+    val records: StateFlow<Map<EpisodeKey, DownloadRecord>> = graph.downloadRepository
+        .observeAll(graph.dbDispatcher).map { all -> all.associateBy { it.key } }
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     val connection: StateFlow<Connection> = platform.network

@@ -39,7 +39,8 @@ got. Behaviour: [spec › Downloading](../../spec.md#downloading) and
 ## Running
 
 - [`Downloads.records`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt)
-  watches the `download` table, so the new row reaches the queue with no further call.
+  watches the `download` table
+  ([`DownloadRepository.observeAll`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/DownloadRepository.kt)), so the new row reaches the queue with no further call.
 - [`DownloadQueue.reconsider`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt)
   runs on every change to the rows, the network or the settings. It keeps the running download if
   it's still allowed, and otherwise starts the first queued one that

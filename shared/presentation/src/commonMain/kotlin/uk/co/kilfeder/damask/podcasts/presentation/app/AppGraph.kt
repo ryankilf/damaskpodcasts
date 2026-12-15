@@ -7,12 +7,10 @@ import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadRequests
 import uk.co.kilfeder.damask.podcasts.presentation.settings.LicencesViewModel
 
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
 import uk.co.kilfeder.damask.podcasts.presentation.genres.ManageGenresViewModel
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.core.data.GenreRepository
-import app.cash.sqldelight.coroutines.asFlow
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +20,6 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
@@ -141,18 +138,11 @@ class AppGraph internal constructor(
     }
 
     /** The latest snapshot, reloaded whenever any table it reads changes. */
-    internal val library: Flow<Library> = combine(
-        db.libraryQueries.selectEpisodes().asFlow(),
-        db.showQueries.selectAll().asFlow(),
-        db.categoryQueries.selectLive().asFlow(),
-        db.feedQueries.selectShowFeeds().asFlow(),
-    ) { _, _, _, _ -> }
-        .mapLatest { onDb { libraryRepository.load() } }
+    internal val library: Flow<Library> = libraryRepository.observe(dbDispatcher)
         .shareIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), replay = 1)
 
     /** When the app last checked feeds for new episodes (null: never), for Home's "Checked …". */
-    internal val lastChecked: Flow<Long?> = db.feedFetchStateQueries.selectLastChecked().asFlow()
-        .map { query -> onDb { query.executeAsOneOrNull()?.last_checked } }
+    internal val lastChecked: Flow<Long?> = libraryRepository.observeLastChecked(dbDispatcher)
 
     /** Feed refresh, by hand and by itself. */
     val feedRefreshes = FeedRefreshes(this)

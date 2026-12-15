@@ -1,5 +1,10 @@
 package uk.co.kilfeder.damask.podcasts.core.data
 
+import app.cash.sqldelight.coroutines.asFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.db.Download
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadRecord
@@ -11,6 +16,10 @@ import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 class DownloadRepository(private val db: DamaskDatabase) {
 
     fun all(): List<DownloadRecord> = db.downloadQueries.selectAll().executeAsList().map { it.toRecord() }
+
+    /** [all], again whenever a download row changes, each read on [reads]. */
+    fun observeAll(reads: CoroutineContext): Flow<List<DownloadRecord>> =
+        db.downloadQueries.selectAll().asFlow().map { withContext(reads) { all() } }
 
     /** Queues a download, or upgrades one (an auto one becomes yours; a failed one is queued again). */
     fun request(key: EpisodeKey, origin: DownloadOrigin, mobileOk: Boolean, nowMs: Long) =

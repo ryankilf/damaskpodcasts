@@ -65,7 +65,8 @@ on the device; nothing of ours sits in between. The behaviour is in
   [`needsLogin`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpFailures.kt).
 - Not modified: [`FeedRepository.recordNotModified`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
   notes the time, which Home shows as when feeds were last checked
-  ([`AppGraph.lastChecked`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt)).
+  ([`AppGraph.lastChecked`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt),
+  from [`LibraryRepository.observeLastChecked`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/LibraryRepository.kt)).
 - Unavailable or failed: [`FeedRepository.recordProblem`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
   stores a [`FeedStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
   and the short reason. Nothing is deleted.

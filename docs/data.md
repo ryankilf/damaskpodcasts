@@ -50,7 +50,7 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 ## Reading: `LibraryRepository`
 
-`load()` builds the rotation's `Library`. It reads every feed-cache episode, plus episodes that have left their feed but still have `episode_meta` (so Played survives pruning).
+`load()` builds the rotation's `Library`; `observe()` loads it again whenever a table it reads changes (`AppGraph.library`), and `observeLastChecked()` gives Home's "Checked …". Presentation never queries the database itself: it watches these flows (and `DownloadRepository.observeAll()`). It reads every feed-cache episode, plus episodes that have left their feed but still have `episode_meta` (so Played survives pruning).
 
 ## Writing user state: `ListeningRepository`
 
