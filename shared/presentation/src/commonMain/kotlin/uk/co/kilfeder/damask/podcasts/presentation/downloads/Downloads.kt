@@ -166,7 +166,7 @@ internal class Downloads(
     }
 }
 
-private fun NetworkType.toKind() = when (this) {
+internal fun NetworkType.toKind() = when (this) {
     NetworkType.NONE -> NetworkKind.NONE
     NetworkType.WIFI -> NetworkKind.WIFI
     NetworkType.MOBILE -> NetworkKind.MOBILE

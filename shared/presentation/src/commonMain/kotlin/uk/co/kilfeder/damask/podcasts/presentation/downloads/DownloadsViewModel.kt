@@ -7,8 +7,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadRecord
-import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
-import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
@@ -60,40 +58,31 @@ class DownloadsViewModel internal constructor(private val graph: AppGraph) : Vie
     ) { rotation, view ->
         val library = rotation.library
         val now = graph.wallClockMs()
-        val records = view.records.values
         fun row(key: EpisodeKey) = library.episode(key)?.toRow(library, rotation, now, view)
-        val done = records.filter { it.state == DownloadState.DONE }.sortedByDescending { it.completedAtMs }
-        val busy = records.filter { it.state != DownloadState.DONE }.sortedBy { it.requestedAtMs }
-        val temporary = library.episodes.filter { e ->
-            e.audioUrl in view.temporary && view.records[e.key]?.state != DownloadState.DONE
-        }
-        val autoBytes = done.filter { it.origin == DownloadOrigin.AUTO }.sumOf { it.bytes ?: 0 }
-        val chosenBytes = done.filter { it.origin == DownloadOrigin.CHOSEN }.sumOf { it.bytes ?: 0 }
-        val tempBytes = temporary.sumOf { view.temporary[it.audioUrl] ?: 0 }
+        val use = view.storage(library.episodes)
         val limit = view.policy.autoLimitBytes
         DownloadsUiState(
             loading = false,
             storage = StorageUi(
-                autoUsed = Sizes.bytes(autoBytes),
+                autoUsed = Sizes.bytes(use.autoBytes),
                 autoLimit = Sizes.bytes(limit),
-                autoFraction = (autoBytes.toFloat() / limit).coerceIn(0f, 1f),
-                chosen = chosenBytes.takeIf { it > 0 }?.let(Sizes::bytes),
-                temporary = tempBytes.takeIf { it > 0 }?.let(Sizes::bytes),
+                autoFraction = (use.autoBytes.toFloat() / limit).coerceIn(0f, 1f),
+                chosen = use.chosenBytes.takeIf { it > 0 }?.let(Sizes::bytes),
+                temporary = use.temporaryBytes.takeIf { it > 0 }?.let(Sizes::bytes),
                 free = Sizes.bytes(view.freeBytes),
             ),
-            inProgress = busy.mapNotNull { row(it.key) },
-            downloaded = done.mapNotNull { record ->
+            inProgress = use.pending.mapNotNull { row(it.key) },
+            downloaded = use.downloaded.mapNotNull { record ->
                 val size = Sizes.bytes(record.bytes ?: 0)
                 row(record.key)?.copy(length = Summarised(size, size))
             },
-            temporary = temporary.map { e ->
+            temporary = use.temporary.map { e ->
                 val size = Sizes.bytes(view.temporary[e.audioUrl] ?: 0)
                 e.toRow(library, rotation, now, view).copy(length = Summarised(size, size))
             },
             // What each frees: the finished downloads (both cancel any still in progress too).
-            deleteAll = done.freed(),
-            clearAuto = done.filter { it.origin == DownloadOrigin.AUTO }.freed()
-                ?.copy(turnsOffAuto = view.policy.autoDownload),
+            deleteAll = use.downloaded.freed(),
+            clearAuto = use.autoDownloaded.freed()?.copy(turnsOffAuto = view.policy.autoDownload),
         )
     }.stateInUi(viewModelScope, DownloadsUiState())
 
@@ -126,4 +115,4 @@ class DownloadsViewModel internal constructor(private val graph: AppGraph) : Vie
 }
 
 private fun List<DownloadRecord>.freed() =
-    takeIf { it.isNotEmpty() }?.let { ClearUi(Sizes.bytes(it.sumOf { r -> r.bytes ?: 0 }), it.size) }
+    takeIf { it.isNotEmpty() }?.let { ClearUi(Sizes.bytes(it.bytes()), it.size) }

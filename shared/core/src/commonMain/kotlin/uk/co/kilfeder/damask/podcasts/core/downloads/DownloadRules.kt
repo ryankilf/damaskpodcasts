@@ -1,6 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.core.downloads
 
 import uk.co.kilfeder.damask.podcasts.core.model.HOUR_MS
+import uk.co.kilfeder.damask.podcasts.core.model.MEBIBYTE
 import uk.co.kilfeder.damask.podcasts.core.model.SECOND_MS
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.Episode
@@ -19,10 +20,13 @@ private const val GUESS_BYTES = HOUR_MS / SECOND_MS * GUESS_BYTES_PER_SECOND
 private const val UP_NEXT_LOOKAHEAD = 200
 
 /**
- * The download rules (spec › Storage): which network a download may use, what auto download
- * fetches and drops, and what auto delete removes. Pure: no I/O, no clock.
+ * The download rules (spec › Storage): which network a download may use, which runs next, what
+ * auto download fetches and drops, and what auto delete removes. Pure: no I/O, no clock.
  */
 object DownloadRules {
+
+    /** Below this much free space, downloads pause ("Waiting for space"). */
+    const val RESERVE_BYTES = 200 * MEBIBYTE
 
     /** About how big [episode]'s audio is: the feed's figure, else its length at 128 kbit/s. */
     fun estimateBytes(episode: Episode): Long =
@@ -31,20 +35,38 @@ object DownloadRules {
             ?: GUESS_BYTES
 
     /** Why [record] can't download on [connection] now; null = it can. Space is checked apart. */
-    fun hold(record: DownloadRecord, connection: Connection, policy: DownloadPolicy): Hold? = when (connection.kind) {
-        NetworkKind.NONE -> Hold.OFFLINE
-        NetworkKind.WIFI -> null
-        NetworkKind.ROAMING -> if (policy.allowRoaming) mobileHold(record, connection, policy) else Hold.WIFI
-        NetworkKind.MOBILE -> mobileHold(record, connection, policy)
-    }
-
-    private fun mobileHold(record: DownloadRecord, connection: Connection, policy: DownloadPolicy): Hold? {
-        val allowed = when (record.origin) {
+    fun hold(record: DownloadRecord, connection: Connection, policy: DownloadPolicy): Hold? {
+        val mobileAllowed = when (record.origin) {
             DownloadOrigin.CHOSEN -> record.mobileOk || !policy.askBeforeMobile
             DownloadOrigin.AUTO -> policy.autoOnMobile && !connection.dataSaver
         }
-        return if (allowed) null else Hold.WIFI
+        return when (connection.kind) {
+            NetworkKind.NONE -> Hold.OFFLINE
+            NetworkKind.WIFI -> null
+            NetworkKind.ROAMING -> if (policy.allowRoaming && mobileAllowed) null else Hold.WIFI
+            NetworkKind.MOBILE -> if (mobileAllowed) null else Hold.WIFI
+        }
     }
+
+    /**
+     * The download to run now: [running] while it's still queued and allowed, else the first
+     * queued one the network allows, yours before auto downloads, oldest request first. Null: none.
+     */
+    fun next(
+        records: Map<EpisodeKey, DownloadRecord>,
+        running: EpisodeKey?,
+        connection: Connection,
+        policy: DownloadPolicy,
+    ): DownloadRecord? {
+        val runnable = { record: DownloadRecord ->
+            record.state == DownloadState.QUEUED && hold(record, connection, policy) == null
+        }
+        val order = compareBy<DownloadRecord> { it.origin != DownloadOrigin.CHOSEN }.thenBy { it.requestedAtMs }
+        return running?.let(records::get)?.takeIf(runnable) ?: records.values.filter(runnable).minWithOrNull(order)
+    }
+
+    /** Whether a transfer that broke counts as failed: offline mid-download isn't, it carries on later. */
+    fun failsOn(connection: Connection): Boolean = connection.online
 
     /**
      * Whether asking for a download now should first ask about mobile data (spec › Networks).

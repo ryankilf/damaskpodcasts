@@ -31,6 +31,8 @@ Behaviour: [spec › The Downloads list](../../spec.md#the-downloads-list) and
   [`Downloads.view`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt)
   (which already leaves out a delete waiting on Undo; see [Delete and undo](delete-and-undo.md)) into
   [`DownloadsUiState`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt).
+- [`DownloadsView.storage`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsView.kt) sorts what's stored and sums it by origin, in raw numbers
+  ([`StorageUse`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsView.kt)); the ViewModel only words it.
 - Its rows are ordinary episode rows
   ([`toRow`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/episodes/EpisodeRows.kt)):
   In progress by when they were asked for, Downloaded newest first with its file size in place of
@@ -108,5 +110,5 @@ Behaviour: [spec › The Downloads list](../../spec.md#the-downloads-list) and
 
 - Defaults and the pickers' choices: [`DownloadPolicy`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadModel.kt).
 - How settings are stored: [`DownloadSettingsKeys`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadSettings.kt).
-- The list's sections and the storage card's sums: [`DownloadsViewModel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt).
+- The list's sections and the storage card's sums: [`DownloadsView.storage`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsView.kt); their words: [`DownloadsViewModel`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsViewModel.kt).
 - Keep: [`Downloads.keep`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt).

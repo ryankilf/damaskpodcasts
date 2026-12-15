@@ -64,7 +64,8 @@ downloads are pending. Behaviour: [spec › Offline](../../spec.md#offline),
 - Downloads offline:
   [`DownloadRules.hold`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt)
   holds every one, and a transfer that fails while offline isn't marked failed
-  ([`DownloadQueue`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt)'s
+  ([`DownloadRules.failsOn`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt), asked by
+  [`DownloadQueue`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt)'s
   `failed`), so it carries on when the network's back.
 
 ## The banner
@@ -88,7 +89,7 @@ downloads are pending. Behaviour: [spec › Offline](../../spec.md#offline),
   (the folder's disk, or its parent's before the folder exists), as their
   [`DownloadPlatform.freeBytes`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadPlatform.kt).
 - [`DownloadQueue.run`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt)
-  won't start below `RESERVE_BYTES`, and `DownloadQueue.progressFor` checks again every
+  won't start below [`DownloadRules.RESERVE_BYTES`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt), and `DownloadQueue.progressFor` checks again every
   `SPACE_CHECK_BYTES`, stopping the transfer (its part file kept) when it runs low.
 - `DownloadQueue.waitForSpace` sets `spaceFull` and looks again after `SPACE_RETRY_MS`. Meanwhile
   [`DownloadsView.status`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsView.kt)
@@ -119,4 +120,4 @@ downloads are pending. Behaviour: [spec › Offline](../../spec.md#offline),
 - What plays offline: [`DownloadsView.playable`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsView.kt), and what's hidden: [`DownloadsView.hidden`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsView.kt).
 - Which banner: [`banner`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadUi.kt).
 - Which network kind is which: each platform's monitor, such as [`NetworkMonitor`](../../../androidApp/src/main/kotlin/uk/co/kilfeder/damask/podcasts/downloads/NetworkMonitor.kt); what each kind allows: [`DownloadRules.hold`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt).
-- Free space: [`freeBytesAt`](../../../shared/presentation/src/jvmAndAndroidMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/FreeSpace.kt), and when to pause: [`DownloadQueue`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt).
+- Free space: [`freeBytesAt`](../../../shared/presentation/src/jvmAndAndroidMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/FreeSpace.kt), and when to pause: [`DownloadRules.RESERVE_BYTES`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt), applied by [`DownloadQueue`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt).

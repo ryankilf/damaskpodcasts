@@ -15,13 +15,8 @@ import uk.co.kilfeder.damask.podcasts.core.downloads.Connection
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadFiles
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadRecord
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadRules
-import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
-import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
-
-/** Below this much free space, downloads pause ("Waiting for space"). */
-private const val RESERVE_BYTES = 200 * MEBIBYTE
 
 /** While storage is full, look again this often. */
 private const val SPACE_RETRY_MS = 60_000L
@@ -33,9 +28,9 @@ private const val PROGRESS_EVERY_MS = 500L
 private const val SPACE_CHECK_BYTES = 8 * MEBIBYTE
 
 /**
- * Runs downloads one at a time: the first queued one the network allows, yours before auto
- * downloads, oldest request first. It stops one when it's cancelled or the network stops
- * allowing it (the part file stays, so it resumes), and pauses everything when space runs low.
+ * Runs downloads one at a time, the one [DownloadRules.next] picks. It stops one when it's
+ * cancelled or the network stops allowing it (the part file stays, so it resumes), and pauses
+ * everything when space runs below [DownloadRules.RESERVE_BYTES].
  */
 internal class DownloadQueue(
     private val graph: AppGraph,
@@ -67,19 +62,16 @@ internal class DownloadQueue(
         connection: Connection,
         settings: DownloadSettings,
     ) {
-        fun runnable(record: DownloadRecord) =
-            record.state == DownloadState.QUEUED && DownloadRules.hold(record, connection, settings.policy) == null
-        val current = running.value
-        if (job?.isActive == true && current != null && records[current]?.let(::runnable) == true) return
+        val current = running.value.takeIf { job?.isActive == true }
+        val next = DownloadRules.next(records, current, connection, settings.policy)
+        if (current != null && next?.key == current) return
         job?.cancel()
-        val next = records.values.filter(::runnable)
-            .minWithOrNull(compareBy<DownloadRecord> { it.origin != DownloadOrigin.CHOSEN }.thenBy { it.requestedAtMs })
         running.value = next?.key
         job = next?.let { record -> scope.launch { run(record) } }
     }
 
     private suspend fun run(record: DownloadRecord) {
-        if (platform.freeBytes() < RESERVE_BYTES) return waitForSpace()
+        if (platform.freeBytes() < DownloadRules.RESERVE_BYTES) return waitForSpace()
         spaceFull.value = false
         val url = graph.onDb { graph.episodes.media(record.key) }?.url
             ?: return graph.onDb { graph.downloadRepository.markFailed(record.key) }
@@ -109,7 +101,7 @@ internal class DownloadQueue(
         return { done, total ->
             if (done - checked > SPACE_CHECK_BYTES) {
                 checked = done
-                if (platform.freeBytes() < RESERVE_BYTES) throw SpaceFull()
+                if (platform.freeBytes() < DownloadRules.RESERVE_BYTES) throw SpaceFull()
             }
             val t = now()
             if (t - shown >= PROGRESS_EVERY_MS) {
@@ -119,9 +111,9 @@ internal class DownloadQueue(
         }
     }
 
-    /** Offline mid-download isn't a failure: it carries on when the network's back. */
+    /** A transfer broke: failed, unless [DownloadRules.failsOn] says the network's to blame. */
     private suspend fun failed(record: DownloadRecord) {
-        if (platform.network.value.type != NetworkType.NONE) {
+        if (DownloadRules.failsOn(Connection(platform.network.value.type.toKind()))) {
             graph.onDb { graph.downloadRepository.markFailed(record.key) }
         } else {
             running.value = null

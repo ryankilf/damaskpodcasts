@@ -42,13 +42,14 @@ got. Behaviour: [spec › Downloading](../../spec.md#downloading) and
   watches the `download` table
   ([`DownloadRepository.observeAll`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/DownloadRepository.kt)), so the new row reaches the queue with no further call.
 - [`DownloadQueue.reconsider`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt)
-  runs on every change to the rows, the network or the settings. It keeps the running download if
-  it's still allowed, and otherwise starts the first queued one that
+  runs on every change to the rows, the network or the settings. It runs whatever
+  [`DownloadRules.next`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt) picks: the running download if it's still allowed,
+  and otherwise the first queued one that
   [`DownloadRules.hold`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt)
   lets through: yours before auto downloads, oldest request first. A download the network no
   longer allows is cancelled, and resumes later from its part file.
 - [`DownloadQueue.run`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt)
-  first checks free space against `RESERVE_BYTES` ([Offline and space](offline-and-space.md)),
+  first checks free space against [`DownloadRules.RESERVE_BYTES`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt) ([Offline and space](offline-and-space.md)),
   then looks up the audio address with
   [`EpisodeRepository.media`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/EpisodeRepository.kt).
   With no address left, the download fails.
@@ -72,7 +73,7 @@ got. Behaviour: [spec › Downloading](../../spec.md#downloading) and
 - A failure while online is marked with
   [`DownloadRepository.markFailed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/DownloadRepository.kt);
   one while offline isn't a failure, and the queue tries again when the network's back
-  (`DownloadQueue.failed`).
+  ([`DownloadRules.failsOn`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt)).
 - From then on, playback reads the downloaded file first:
   [`selectMedia`](../../../shared/core/src/commonMain/sqldelight/uk/co/kilfeder/damask/podcasts/core/db/Feed.sq)
   joins finished downloads, and
@@ -107,7 +108,7 @@ got. Behaviour: [spec › Downloading](../../spec.md#downloading) and
 
 - What may download on which network: [`DownloadRules.hold`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt).
 - Size estimates: [`DownloadRules.estimateBytes`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt).
-- Queue order, one at a time, and pausing: [`DownloadQueue`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt).
+- Queue order, the space kept free, and what counts as failed: [`DownloadRules.next`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt), [`DownloadRules.RESERVE_BYTES`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt) and [`DownloadRules.failsOn`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt); running them one at a time, and pausing: [`DownloadQueue`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadQueue.kt).
 - Resuming, and what counts as a finished download: [`AudioTransfer`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/AudioTransfer.kt) and [`AudioFetch`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/AudioFetch.kt).
 - File names: [`DownloadFiles`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadFiles.kt).
 - An episode's state on screen: [`DownloadsView.status`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadsView.kt), and its icon: [`icon`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/DownloadStatus.kt).

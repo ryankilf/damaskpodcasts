@@ -74,6 +74,21 @@ class DownloadRulesTest {
     }
 
     @Test
+    fun yoursRunFirstThenTheOldestRequestAndTheRunningOneCarriesOn() {
+        val wifi = Connection(NetworkKind.WIFI)
+        val policy = DownloadPolicy()
+        val oldAuto = record(episode("s", "a"), DownloadOrigin.AUTO, DownloadState.QUEUED).copy(requestedAtMs = 1)
+        val newChosen = record(episode("s", "b"), DownloadOrigin.CHOSEN, DownloadState.QUEUED).copy(requestedAtMs = 3)
+        val oldChosen = record(episode("s", "c"), DownloadOrigin.CHOSEN, DownloadState.QUEUED).copy(requestedAtMs = 2)
+        val records = listOf(oldAuto, newChosen, oldChosen).associateBy { it.key }
+        assertEquals(oldChosen, DownloadRules.next(records, null, wifi, policy))
+        assertEquals(oldAuto, DownloadRules.next(records, oldAuto.key, wifi, policy))
+        assertNull(DownloadRules.next(records, null, Connection(NetworkKind.NONE), policy))
+        assertTrue(DownloadRules.failsOn(wifi))
+        assertTrue(!DownloadRules.failsOn(Connection(NetworkKind.NONE)))
+    }
+
+    @Test
     fun autoDownloadTakesTheFirstFewWithinTheLimit() {
         val upNext = listOf(sized("a", "1", 400), sized("b", "2", 400), sized("c", "3", 400), sized("d", "4", 10))
         val policy = DownloadPolicy(autoDownload = true, autoCount = 3)
