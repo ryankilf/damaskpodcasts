@@ -41,7 +41,7 @@ import uk.co.kilfeder.damask.podcasts.core.data.ListeningRepository
 import uk.co.kilfeder.damask.podcasts.core.data.createDatabase
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedFetcher
-import uk.co.kilfeder.damask.podcasts.core.feed.HttpClients
+import uk.co.kilfeder.damask.podcasts.core.net.HttpClients
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedRefresher
 import uk.co.kilfeder.damask.podcasts.core.importer.OpmlImporter
 import uk.co.kilfeder.damask.podcasts.core.rotation.Library

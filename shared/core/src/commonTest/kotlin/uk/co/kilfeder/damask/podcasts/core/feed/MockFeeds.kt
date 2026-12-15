@@ -9,6 +9,8 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import uk.co.kilfeder.damask.podcasts.core.net.identifyAsDamask
+import uk.co.kilfeder.damask.podcasts.core.net.upgradeHttpToHttps
 
 /** A scripted web of feeds for tests. Unknown URLs return 404. Records every request. */
 class MockFeeds(upgrade: Boolean = false) {

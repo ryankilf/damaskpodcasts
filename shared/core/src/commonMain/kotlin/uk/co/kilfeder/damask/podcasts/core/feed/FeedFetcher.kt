@@ -10,6 +10,10 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLBuilder
 import io.ktor.http.takeFrom
 import kotlinx.coroutines.CancellationException
+import uk.co.kilfeder.damask.podcasts.core.net.HttpClients
+import uk.co.kilfeder.damask.podcasts.core.net.isPermanent
+import uk.co.kilfeder.damask.podcasts.core.net.isRedirect
+import uk.co.kilfeder.damask.podcasts.core.net.needsLogin
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 
 sealed interface FetchResult {

@@ -42,24 +42,24 @@ on the device; nothing of ours sits in between. The behaviour is in
   [`FeedRepository.fetchState`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).
 - [`FeedFetcher.fetch`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFetcher.kt)
   sends a conditional request on
-  [`HttpClients.feeds`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpClients.kt),
+  [`HttpClients.feeds`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpClients.kt),
   the shared client with its timeouts, user agent and
-  [`retryTransientFailures`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpClients.kt).
+  [`retryTransientFailures`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpClients.kt).
 - A plain `http://` address is tried over HTTPS first by
-  [`upgradeHttpToHttps`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpsUpgrade.kt),
+  [`upgradeHttpToHttps`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpsUpgrade.kt),
   falling back to the original if that fails. The stored URL is never rewritten for it.
 - The fetcher follows redirects itself, up to its `MAX_REDIRECTS`. Which statuses are redirects,
   and which are permanent, is decided by
-  [`isRedirect`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt)
-  and [`isPermanent`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt);
+  [`isRedirect`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpFailures.kt)
+  and [`isPermanent`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpFailures.kt);
   an upgrade to HTTPS alone isn't a move ([`FeedUrl.same`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/sync/FeedUrl.kt)).
 - The response becomes a
   [`FetchResult`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFetcher.kt).
   Errors are named once, as a [`FeedProblem`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt), in
-  [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt)
-  and [`describeNetworkFailure`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt),
+  [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt)
+  and [`describeNetworkFailure`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt),
   never with the URL; the stored feed status keeps its name, for diagnosis. A login wall is
-  [`needsLogin`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt).
+  [`needsLogin`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpFailures.kt).
 - Not modified: [`FeedRepository.recordNotModified`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
   notes the time, which Home shows as when feeds were last checked
   ([`AppGraph.lastChecked`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt)).
@@ -92,8 +92,8 @@ on the device; nothing of ours sits in between. The behaviour is in
 ## Where rules live
 
 - How many feeds at once: [`FEED_CONCURRENCY`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFanOut.kt).
-- What a status or failure means: [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpFailures.kt). Its wording: [`feedProblemText`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/FeedProblemText.kt).
-- Timeouts, retries and the user agent: [`HttpClients`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpClients.kt).
-- Asking for an address securely: [`secureUrl`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpsUpgrade.kt).
+- What a status or failure means: [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt). Its wording: [`feedProblemText`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/FeedProblemText.kt).
+- Timeouts, retries and the user agent: [`HttpClients`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpClients.kt).
+- Asking for an address securely: [`secureUrl`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpsUpgrade.kt).
 - Moves and what a fetch writes: [`FeedRefresher`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedRefresher.kt) and [`FeedRepository`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).
 - What is kept: [`Retention`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt) and [`Show.queueReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).

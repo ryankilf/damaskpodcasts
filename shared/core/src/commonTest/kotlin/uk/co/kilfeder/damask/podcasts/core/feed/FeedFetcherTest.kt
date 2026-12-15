@@ -4,6 +4,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
+import uk.co.kilfeder.damask.podcasts.core.net.DAMASK_USER_AGENT
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

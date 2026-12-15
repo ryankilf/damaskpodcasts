@@ -17,7 +17,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
-import uk.co.kilfeder.damask.podcasts.core.feed.HttpClients
+import uk.co.kilfeder.damask.podcasts.core.net.HttpClients
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 
 /** A show in Apple's directory: only what Discover shows and what subscribing needs. */

@@ -1,4 +1,4 @@
-package uk.co.kilfeder.damask.podcasts.core.feed
+package uk.co.kilfeder.damask.podcasts.core.net
 
 import uk.co.kilfeder.damask.podcasts.core.APP_NAME
 import uk.co.kilfeder.damask.podcasts.core.APP_VERSION

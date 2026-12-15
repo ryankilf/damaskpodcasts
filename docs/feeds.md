@@ -1,6 +1,6 @@
 # Feeds
 
-Feeds are fetched on the device; nothing of ours sits in between. Search (Apple's directory) is for discovery only: import never sends feed URLs to it. Code is in `core/feed`, `core/importer` and `core/data/FeedRepository`.
+Feeds are fetched on the device; nothing of ours sits in between. Search (Apple's directory) is for discovery only: import never sends feed URLs to it. Code is in `core/feed`, `core/importer` and `core/data/FeedRepository`; the HTTP clients every request shares are in `core/net`.
 
 ## Import (Settings › Import from OPML)
 

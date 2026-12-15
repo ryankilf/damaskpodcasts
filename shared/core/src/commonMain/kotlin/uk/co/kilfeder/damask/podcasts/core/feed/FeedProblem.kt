@@ -1,5 +1,11 @@
 package uk.co.kilfeder.damask.podcasts.core.feed
 
+import io.ktor.http.HttpStatusCode
+import uk.co.kilfeder.damask.podcasts.core.net.isCleartextRefused
+import uk.co.kilfeder.damask.podcasts.core.net.isSecureConnectionFailure
+import uk.co.kilfeder.damask.podcasts.core.net.isServerError
+import uk.co.kilfeder.damask.podcasts.core.net.isTimeout
+
 /**
  * Why a feed couldn't be read, for the UI to put into words (strings live in the app's
  * resources, never here). Never carries the URL: private feed addresses are secrets.
@@ -37,4 +43,20 @@ enum class FeedProblem {
 
     /** Any other error status. */
     OTHER,
+}
+
+/** What an HTTP error status means for a feed. */
+internal fun describeStatus(status: Int): FeedProblem = when {
+    status == HttpStatusCode.NotFound.value || status == HttpStatusCode.Gone.value -> FeedProblem.GONE
+    status == HttpStatusCode.TooManyRequests.value -> FeedProblem.BUSY
+    HttpStatusCode.fromValue(status).isServerError -> FeedProblem.SERVER_TROUBLE
+    else -> FeedProblem.OTHER
+}
+
+/** What a failed request means for a feed. */
+internal fun describeNetworkFailure(e: Throwable): FeedProblem = when {
+    e.isCleartextRefused -> FeedProblem.INSECURE_ONLY
+    e.isSecureConnectionFailure -> FeedProblem.SECURE_FAILED
+    e.isTimeout -> FeedProblem.TIMED_OUT
+    else -> FeedProblem.NO_CONNECTION
 }

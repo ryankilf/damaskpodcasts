@@ -1,10 +1,13 @@
-package uk.co.kilfeder.damask.podcasts.core.feed
+package uk.co.kilfeder.damask.podcasts.core.net
 
 import io.ktor.http.HttpStatusCode
 
 /**
  * What a failed request means, decided once for feeds, the directory, downloads and streaming:
- * which statuses are redirects or worth retrying, and which [FeedProblem] a failure is.
+ * which statuses are redirects or worth retrying, and which kind of network failure an exception
+ * is. Exception types differ by platform (JVM, Android, Darwin), so they're matched by name,
+ * through the causes too. Feeds put these into a `FeedProblem` (`describeStatus`,
+ * `describeNetworkFailure`).
  */
 
 /** Redirects the app follows itself; [isPermanent] ones mean the feed has moved for good. */
@@ -24,29 +27,17 @@ internal val HttpStatusCode.isTransient: Boolean get() = this == HttpStatusCode.
 internal val HttpStatusCode.needsLogin: Boolean
     get() = this == HttpStatusCode.Unauthorized || this == HttpStatusCode.Forbidden
 
-/** What an HTTP error status means for a feed. */
-internal fun describeStatus(status: Int): FeedProblem = when {
-    status == HttpStatusCode.NotFound.value || status == HttpStatusCode.Gone.value -> FeedProblem.GONE
-    status == HttpStatusCode.TooManyRequests.value -> FeedProblem.BUSY
-    HttpStatusCode.fromValue(status).isServerError -> FeedProblem.SERVER_TROUBLE
-    else -> FeedProblem.OTHER
-}
+/** Android refusing plain HTTP ("CLEARTEXT communication not permitted"). */
+internal val Throwable.isCleartextRefused: Boolean get() = causedBy(CLEARTEXT_REFUSED)
 
-/**
- * What a failed request means. Exception types differ by platform (JVM, Android, Darwin), so
- * they're matched by name, through the causes too.
- */
-internal fun describeNetworkFailure(e: Throwable): FeedProblem = when {
-    // Android refusing plain HTTP ("CLEARTEXT communication not permitted").
-    e.causedBy(CLEARTEXT_REFUSED) -> FeedProblem.INSECURE_ONLY
-    e.causedBy(SECURE_CONNECTION_FAILED) -> FeedProblem.SECURE_FAILED
-    e.causedBy(TIMED_OUT) -> FeedProblem.TIMED_OUT
-    else -> FeedProblem.NO_CONNECTION
-}
+/** The secure connection (TLS, certificates) failed. */
+internal val Throwable.isSecureConnectionFailure: Boolean get() = causedBy(SECURE_CONNECTION_FAILED)
+
+internal val Throwable.isTimeout: Boolean get() = causedBy(TIMED_OUT)
 
 /** Worth another try? Not a certificate or TLS failure, or HTTP refused: those fail the same way every time. */
 internal fun isTransientNetworkFailure(cause: Throwable): Boolean =
-    !cause.causedBy(SECURE_CONNECTION_FAILED) && !cause.causedBy(CLEARTEXT_REFUSED)
+    !cause.isSecureConnectionFailure && !cause.isCleartextRefused
 
 private fun Throwable.causedBy(names: List<String>): Boolean =
     generateSequence(this) { it.cause }.take(MAX_CAUSE_DEPTH)

@@ -2,7 +2,7 @@ package uk.co.kilfeder.damask.podcasts.presentation.app
 
 import uk.co.kilfeder.damask.podcasts.core.data.desktopDataDirectory
 import uk.co.kilfeder.damask.podcasts.core.data.desktopDriverFactory
-import uk.co.kilfeder.damask.podcasts.core.feed.HttpClients
+import uk.co.kilfeder.damask.podcasts.core.net.HttpClients
 import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioEngine
 import java.io.File
 

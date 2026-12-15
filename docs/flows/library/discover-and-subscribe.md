@@ -11,7 +11,7 @@ its page with the genre sheet. The behaviour is in [spec › Search](../../spec.
   The search waits for a pause in typing (`TYPING_PAUSE_MS`) and re-runs when "Hide explicit"
   changes or on [`DiscoverViewModel.onRetry`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/DiscoverViewModel.kt).
 - [`AppleDirectory.search`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/directory/AppleDirectory.kt)
-  asks Apple on [`HttpClients.directory`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/HttpClients.kt),
+  asks Apple on [`HttpClients.directory`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpClients.kt),
   with the country from
   [`deviceRegion`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/directory/DeviceRegion.kt),
   and returns a

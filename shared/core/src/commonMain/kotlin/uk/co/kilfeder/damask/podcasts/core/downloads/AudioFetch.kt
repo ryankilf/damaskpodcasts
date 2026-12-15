@@ -19,7 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import uk.co.kilfeder.damask.podcasts.core.feed.HttpClients
+import uk.co.kilfeder.damask.podcasts.core.net.HttpClients
 
 /** A request for audio that the server refused or broke off; [status] is its HTTP status, if it answered. */
 class TransferFailed(val status: Int?, message: String) : Exception(message)

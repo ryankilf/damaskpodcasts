@@ -3,7 +3,7 @@ package uk.co.kilfeder.damask.podcasts.presentation.app
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadPlatform
 import android.content.Context
 import uk.co.kilfeder.damask.podcasts.core.data.androidDriverFactory
-import uk.co.kilfeder.damask.podcasts.core.feed.HttpClients
+import uk.co.kilfeder.damask.podcasts.core.net.HttpClients
 import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioEngine
 
 /** Platform bootstrap: the only Android API presentation touches (see LayerBoundaryTest). */

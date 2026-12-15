@@ -3,8 +3,8 @@ package uk.co.kilfeder.damask.podcasts.presentation.playback
 import uk.co.kilfeder.damask.podcasts.core.downloads.AudioBody
 import uk.co.kilfeder.damask.podcasts.core.downloads.AudioFetch
 import uk.co.kilfeder.damask.podcasts.core.downloads.TransferFailed
-import uk.co.kilfeder.damask.podcasts.core.feed.DAMASK_USER_AGENT
-import uk.co.kilfeder.damask.podcasts.core.feed.secureUrl
+import uk.co.kilfeder.damask.podcasts.core.net.DAMASK_USER_AGENT
+import uk.co.kilfeder.damask.podcasts.core.net.secureUrl
 
 /**
  * Episode audio and video over the network for a platform's player (docs/playback.md ›
