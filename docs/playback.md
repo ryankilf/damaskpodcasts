@@ -8,7 +8,7 @@ How an episode gets from a tap to your ears, and how listening is recorded. The 
 |---|---|---|
 | `AudioEngine` | `presentation/playback` | The interface each platform implements: load, play, pause, seek, speed, clear, and events. It only plays. |
 | `PlaybackController` | `presentation/playback` | What the UI calls (`play`, `togglePlayPause`, `seekTo`, `skipBy`, `setSpeed`, `markPlayed`, `skipToNext`, `stop`) and the `NowPlaying` state it shows. One per process, on `AppGraph.playback`. |
-| `PlaybackCore` | `presentation/playback` | The rules: resume, save, finish, autoplay. Handles engine events whoever caused them (the app, the notification, headphones, the car). |
+| `PlaybackCore` | `presentation/playback` | The rules: resume, save, finish, autoplay. Handles engine events whoever caused them (the app, the notification, headphones, the car). Marking played or unplayed and stopping for good, which depend on what's loaded, are its too (`PlaybackMarks.kt`). |
 | `ListeningSession` | `presentation/playback` | The episode being played: saves its position and adds listening time on the write triggers. |
 | `PlaybackPlan` | `presentation/playback` | Works out what to load: the audio's address (a download wins over the feed URL), the start position, the context, the category. |
 | `Media3Engine` + `PlaybackService` | `androidApp/playback` | Android: ExoPlayer in a `MediaLibraryService`, driven through a `MediaController`. |

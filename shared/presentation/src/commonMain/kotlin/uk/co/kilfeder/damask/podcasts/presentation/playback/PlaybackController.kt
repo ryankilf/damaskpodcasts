@@ -1,6 +1,5 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
-import uk.co.kilfeder.damask.podcasts.core.model.PlayedBy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +37,7 @@ data class MovedOn(val from: EpisodeId, val to: EpisodeId)
  * [PlaybackCore]; this only hands intents to it on the main thread.
  */
 class PlaybackController internal constructor(
-    private val graph: AppGraph,
+    graph: AppGraph,
     private val engine: AudioEngine,
     private val scope: CoroutineScope,
 ) {
@@ -109,15 +108,8 @@ class PlaybackController internal constructor(
 
     /** "Stop after this episode" on Now Playing (also a sleep timer of sorts), for the loaded episode. */
 
-    /**
-     * Stops for good (the app closing, on desktop), saving where it got to as a stop, so it stays
-     * In Progress there, or counts as finished if it was in its last stretch. Paused, its place
-     * was saved when it paused.
-     */
-    suspend fun stop() = core.locked {
-        if (state.value?.isPlaying == true) session?.save(engine.positionMs, stopped = true)
-        stopWithoutSaving()
-    }
+    /** Stops for good (the app closing, on desktop), saving where it got to ([stopForGood]). */
+    suspend fun stop() = core.locked { stopForGood() }
 
     /**
      * The car's Next: the next episode in this context, as autoplay would choose it. The current
@@ -127,33 +119,11 @@ class PlaybackController internal constructor(
         scope.launch { core.locked { moveOn() } }
     }
 
-    /**
-     * Mark played by hand. If [id] is the one loaded it carries on playing, its place no longer
-     * saved ([ListeningSession.markedPlayed]); with [playNext] (holding the tick, or the car's
-     * button) it moves on to what's next in its context instead. All inside the playback lock, so
-     * no position saved meanwhile can land after the mark and make it In Progress again.
-     */
-    suspend fun markPlayed(id: EpisodeId, playNext: Boolean = false) = core.locked {
-        suspend fun mark() = graph.onDb { graph.listening.markPlayed(id.toKey(), PlayedBy.MARKED) }
-        val loaded = session?.takeIf { it.key == id.toKey() }
-        when {
-            loaded == null -> mark()
-            playNext -> moveOn { mark() }
-            else -> {
-                mark()
-                loaded.markedPlayed = true
-            }
-        }
-    }
+    /** Mark played by hand, under the playback lock ([PlaybackCore.markPlayed]). */
+    suspend fun markPlayed(id: EpisodeId, playNext: Boolean = false) = core.locked { markPlayed(id.toKey(), playNext) }
 
-    /**
-     * Mark unplayed: back to the start (spec). If it's the one loaded and still playing, it's being
-     * listened to after all, so its place is saved again from the next save on.
-     */
-    suspend fun markUnplayed(id: EpisodeId) = core.locked {
-        graph.onDb { graph.listening.markUnplayed(id.toKey()) }
-        session?.takeIf { it.key == id.toKey() }?.markedPlayed = false
-    }
+    /** Mark unplayed: back to the start, under the playback lock ([PlaybackCore.markUnplayed]). */
+    suspend fun markUnplayed(id: EpisodeId) = core.locked { markUnplayed(id.toKey()) }
 
     companion object {
         /** The skip buttons everywhere: in the app, the notification, media keys, the car. */

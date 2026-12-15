@@ -154,6 +154,9 @@ internal class Downloads(
         remove(auto.map { it.key })
     }
 
+    /** An episode played through: a copy left whole by streaming it is now a temporary copy. */
+    fun onPlayedThrough() = platform.cache.refresh()
+
     /** Clears every temporary copy that isn't also a download. */
     suspend fun clearTemporary(urls: Collection<String>) {
         platform.cache.remove(urls)

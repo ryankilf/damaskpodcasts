@@ -34,7 +34,7 @@ private const val TICK_MS = 500L
  * Everything runs under one lock on the main thread, where the engine must be called.
  */
 internal class PlaybackCore(
-    private val graph: AppGraph,
+    val graph: AppGraph,
     private val engine: AudioEngine,
     private val scope: CoroutineScope,
 ) {
@@ -79,7 +79,7 @@ internal class PlaybackCore(
             engine.play()
             return
         }
-        session?.let { if (_state.value?.isPlaying == true) it.save(engine.positionMs, stopped = true) }
+        saveAsStop()
         val library = graph.library.first()
         val speed = graph.preferences.values.first().speed
         val plan = PlaybackPlan.of(graph, library, key, requested, speed)
@@ -113,6 +113,14 @@ internal class PlaybackCore(
         _state.value = now.copy(watching = video)
     }
 
+    /**
+     * Saves where the loaded episode got to as a stop, if it's playing: it stays In Progress there,
+     * or counts as finished in its last stretch. Paused, its place was saved when it paused.
+     */
+    suspend fun saveAsStop() {
+        if (_state.value?.isPlaying == true) session?.save(engine.positionMs, stopped = true)
+    }
+
     fun stopWithoutSaving() {
         stopTicker()
         session = null
@@ -139,8 +147,7 @@ internal class PlaybackCore(
             // the car's Next are asked for, and move on regardless.
             EngineEvent.Ended -> moveOn(autoplay = graph.preferences.values.first().autoplay) { ended ->
                 ended.finish(ended.durationMs ?: engine.positionMs)
-                // A copy left whole by streaming this episode is now a temporary copy.
-                graph.downloads.platform.cache.refresh()
+                graph.downloads.onPlayedThrough()
             }
             is EngineEvent.Failed -> {
                 stopTicker()
