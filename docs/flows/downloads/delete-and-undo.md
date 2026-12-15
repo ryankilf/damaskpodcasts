@@ -27,7 +27,7 @@ button's menu) and [› The Downloads list](../../spec.md#the-downloads-list).
   turns the event into
   [`AppMessage.DownloadsDeleted`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt),
   and the shell's
-  [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/App.kt)
+  [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/AppMessages.kt)
   shows the snackbar with Undo.
 - The snackbar's outcome decides, with no timer of its own, so Undo works for exactly as long as
   it's on screen, however long that is and however late it appears behind other messages.

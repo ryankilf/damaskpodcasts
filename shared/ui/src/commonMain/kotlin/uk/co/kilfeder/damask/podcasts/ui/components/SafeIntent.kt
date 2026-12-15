@@ -2,14 +2,10 @@ package uk.co.kilfeder.damask.podcasts.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalUriHandler
 import org.jetbrains.compose.resources.stringResource
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.no_app_for_action
-
-/** Shows a short message in the app's snackbar. The shell provides it; previews and tests get a no-op. */
-internal val LocalShowMessage = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 /**
  * Hands a link or address (https:, mailto:, ...) to another app. When the device has nothing

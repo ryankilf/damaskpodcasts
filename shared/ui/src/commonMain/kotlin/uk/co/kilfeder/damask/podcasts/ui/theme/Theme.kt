@@ -5,21 +5,27 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import uk.co.kilfeder.damask.podcasts.presentation.app.ThemeMode
 
 /**
  * App theme. UI code reads `MaterialTheme.colorScheme` roles only, never hex values, so the scheme
  * can be swapped at runtime (enforced by the NoHardcodedColors detekt rule).
  *
- * @param darkTheme from Settings › Theme and colours › Mode (Automatic follows the system).
+ * @param themeMode Settings › Theme and colours › Mode: light, dark, or (Automatic) the system's.
  * @param useWallpaperColours Settings › Theme and colours › "Your colours". Ignored where the
  * platform has no dynamic colour. Off by default: the Damask brand scheme is the default.
  */
 @Composable
 fun DamaskTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    themeMode: ThemeMode = ThemeMode.AUTOMATIC,
     useWallpaperColours: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val darkTheme = when (themeMode) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.AUTOMATIC -> isSystemInDarkTheme()
+    }
     val dynamic = if (useWallpaperColours) dynamicColorScheme(darkTheme) else null
     MaterialTheme(
         colorScheme = dynamic ?: brandColorScheme(darkTheme),

@@ -53,7 +53,7 @@ Behaviour: [spec › Downloading](../../spec.md#downloading) (Networks and Roami
   [`DownloadEvent.StoppedAsking`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadRequests.kt).
 - `AppViewModel` turns the event into
   [`AppMessage.StoppedAskingAboutMobileData`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt),
-  which [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/App.kt)
+  which [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/AppMessages.kt)
   shows as a snackbar with Undo.
 - Undo goes through
   [`AppViewModel.onMessageClosed`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt)

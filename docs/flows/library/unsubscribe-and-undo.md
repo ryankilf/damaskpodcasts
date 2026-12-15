@@ -29,7 +29,7 @@ behaviour is in [spec › Screens](../../spec.md#screens) (Show).
 - Its automatic downloads go at the next sweep:
   [`DownloadRules.toDelete`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadRules.kt)
   removes auto downloads of shows you've left.
-- The shell's [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/App.kt)
+- The shell's [`ShowMessages`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/AppMessages.kt)
   shows the snackbar with Undo, long enough to use it.
 - Undo calls
   [`AppViewModel.onMessageClosed`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppViewModel.kt),

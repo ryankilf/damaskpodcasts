@@ -63,6 +63,14 @@ data class NavState(
 ) {
     val top: Destination? get() = stack.lastOrNull()
 
+    /** The episode whose screen (or show notes) is open, for highlighting it in lists. */
+    val openedEpisode: EpisodeId?
+        get() = when (val shown = top) {
+            is Destination.Episode -> shown.id
+            is Destination.ShowNotes -> shown.id
+            else -> null
+        }
+
     fun push(destination: Destination) = copy(stack = stack + destination)
 
     /** null when there's nothing to go back to (the platform should handle back itself). */
