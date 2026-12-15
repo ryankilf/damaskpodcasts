@@ -99,7 +99,12 @@ internal fun GenrePane(
             GenreDetail(shown, actions, graph)
         }
         if (state.playing != null) {
-            MiniPlayer(graph, extendUnderGestureBar = false, onOpen = { actions.onNavigate(Destination.Episode(it)) })
+            MiniPlayer(
+                player = actions.miniPlayer.player(),
+                extendUnderGestureBar = false,
+                onOpen = { actions.onNavigate(Destination.Episode(it)) },
+                onPlayPause = actions.miniPlayer.onPlayPause,
+            )
         }
     }
 }

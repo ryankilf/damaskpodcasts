@@ -35,11 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppUiState
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Destination
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Tab
 import uk.co.kilfeder.damask.podcasts.ui.components.MiniPlayer
+import uk.co.kilfeder.damask.podcasts.ui.components.MiniPlayerSlot
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.back
 import uk.co.kilfeder.damask.podcasts.ui.resources.episode_title
@@ -88,7 +88,7 @@ internal fun TopBar(
  */
 @Composable
 internal fun BottomBars(
-    graph: AppGraph,
+    miniPlayer: MiniPlayerSlot,
     tab: Tab,
     showTabs: Boolean,
     playingShown: Boolean,
@@ -105,9 +105,10 @@ internal fun BottomBars(
             if (underGestureBar) Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         } else {
             MiniPlayer(
-                graph = graph,
+                player = miniPlayer.player(),
                 extendUnderGestureBar = underGestureBar,
                 onOpen = { onNavigate(Destination.Episode(it)) },
+                onPlayPause = miniPlayer.onPlayPause,
             )
         }
         if (showTabs) TabBar(tab, onSelectTab)

@@ -30,6 +30,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.ui.components.LocalShowMessage
 import uk.co.kilfeder.damask.podcasts.ui.components.RowPlayer
+import uk.co.kilfeder.damask.podcasts.ui.components.MiniPlayerSlot
+import uk.co.kilfeder.damask.podcasts.presentation.playback.MiniPlayerViewModel
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -77,6 +79,7 @@ fun App(
     onReady: () -> Unit = {},
     videoSurface: VideoSurface? = null,
     viewModel: AppViewModel = viewModel { graph.appViewModel() },
+    miniPlayerViewModel: MiniPlayerViewModel = viewModel { graph.miniPlayerViewModel() },
 ) {
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context)
@@ -93,6 +96,11 @@ fun App(
             .build()
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Not read here: only the mini-player redraws as the episode plays.
+    val miniPlayerState = miniPlayerViewModel.uiState.collectAsStateWithLifecycle()
+    val miniPlayer = remember(miniPlayerState, miniPlayerViewModel) {
+        MiniPlayerSlot({ miniPlayerState.value.player }, miniPlayerViewModel::onPlayPause)
+    }
     val dark = when (state.themeMode) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
@@ -110,6 +118,7 @@ fun App(
                     state = state,
                     graph = graph,
                     intents = appIntents(viewModel),
+                    miniPlayer = miniPlayer,
                 )
             }
         }
@@ -123,7 +132,13 @@ fun App(
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun Shell(state: AppUiState, graph: AppGraph, intents: AppIntents, modifier: Modifier = Modifier) {
+private fun Shell(
+    state: AppUiState,
+    graph: AppGraph,
+    intents: AppIntents,
+    miniPlayer: MiniPlayerSlot,
+    modifier: Modifier = Modifier,
+) {
     val top = state.nav.top
     val snackbars = remember { SnackbarHostState() }
     ShowMessages(state.message, snackbars, intents)
@@ -134,7 +149,7 @@ private fun Shell(state: AppUiState, graph: AppGraph, intents: AppIntents, modif
         { text -> scope.launch { snackbars.showSnackbar(text) } }
     }
     CompositionLocalProvider(LocalShowMessage provides showMessage) {
-        ShellLayout(state, graph, intents, snackbars, modifier)
+        ShellLayout(state, graph, intents, miniPlayer, snackbars, modifier)
     }
 }
 
@@ -144,6 +159,7 @@ private fun ShellLayout(
     state: AppUiState,
     graph: AppGraph,
     intents: AppIntents,
+    miniPlayer: MiniPlayerSlot,
     snackbars: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
@@ -154,6 +170,7 @@ private fun ShellLayout(
             navigation = intents,
             autoplay = intents,
             rowPlayer = RowPlayer(state.playing, state.playingNow, intents::onRowPlayPause, openedEpisode(state)),
+            miniPlayer = miniPlayer,
         )
         Row(Modifier.fillMaxSize()) {
             val compact = width == WidthClass.COMPACT
@@ -165,7 +182,7 @@ private fun ShellLayout(
                 bottomBar = {
                     if (!panes) {
                         BottomBars(
-                            graph = graph,
+                            miniPlayer = miniPlayer,
                             tab = state.nav.tab,
                             showTabs = compact,
                             playingShown = playingIsOnScreen(state, width),
@@ -232,6 +249,7 @@ internal class ShellActions(
     navigation: AppNavigation,
     autoplay: AutoplayIntents,
     val rowPlayer: RowPlayer,
+    val miniPlayer: MiniPlayerSlot,
 ) : AppNavigation by navigation, AutoplayIntents by autoplay {
     /** Replaces the screen on top with [destination] (a form with its result): Back skips the form. */
     fun onReplace(destination: Destination) {

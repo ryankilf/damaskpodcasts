@@ -21,18 +21,13 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.stringResource
-import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.playback.MiniPlayerUi
-import uk.co.kilfeder.damask.podcasts.presentation.playback.MiniPlayerViewModel
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.mini_player_casting
 import uk.co.kilfeder.damask.podcasts.ui.resources.open_named
@@ -45,22 +40,20 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 /**
  * The episode that's playing, above the tabs on every screen (design hand-off › MiniPlayer):
  * artwork, title, show, progress, and play/pause. Tapping it opens the episode. Nothing shows
- * when nothing is loaded.
+ * when nothing is loaded ([player] null).
  */
 @Composable
 internal fun MiniPlayer(
-    graph: AppGraph,
+    player: MiniPlayerUi?,
     extendUnderGestureBar: Boolean,
     onOpen: (EpisodeId) -> Unit,
+    onPlayPause: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: MiniPlayerViewModel = viewModel { graph.miniPlayerViewModel() },
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val gestureBar = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)
-    val player = state.player
     when {
         player != null -> Column(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-            MiniPlayerBar(player, onOpen = { onOpen(player.id) }, onPlayPause = viewModel::onPlayPause)
+            MiniPlayerBar(player, onOpen = { onOpen(player.id) }, onPlayPause = onPlayPause)
             if (extendUnderGestureBar) Spacer(gestureBar)
         }
         extendUnderGestureBar -> Spacer(modifier.then(gestureBar))
