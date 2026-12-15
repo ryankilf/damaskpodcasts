@@ -31,7 +31,7 @@ class ArtworkProvider : ContentProvider() {
         if (mode != "r") return null
         val context = context ?: return null
         val path = uri.getQueryParameter(PATH) ?: return null
-        val size = uri.getQueryParameter(SIZE)?.toIntOrNull()?.coerceIn(MIN_SIZE, MAX_SIZE) ?: MAX_SIZE
+        val size = bounded(uri.getQueryParameter(SIZE)?.toIntOrNull()) ?: MAX_SIZE
         val (file, temporary) = runBlocking { cached(context, path, size) } ?: return null
         val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
         // An open file stays readable once deleted: the car gets it, and nothing is left behind.
@@ -92,21 +92,25 @@ class ArtworkProvider : ContentProvider() {
         private const val MIN_SIZE = 64
 
         /** The car's art when it doesn't ask for a size (design: the 256 px copy). */
-        const val DEFAULT_SIZE = 256
+        private const val DEFAULT_SIZE = 256
 
         /** Never more than this, whatever the car asks (design: the 1024 px copy at most). */
-        const val MAX_SIZE = 1024
+        private const val MAX_SIZE = 1024
 
         /** The playing episode's cover: big enough for a car's or lock screen's player. */
         private const val NOW_PLAYING_SIZE = 512
         private const val QUALITY = 100
 
-        fun uriOf(context: Context, path: String, size: Int): Uri = Uri.Builder()
+        /** A size the provider will draw: [size] kept between [MIN_SIZE] and [MAX_SIZE]; null stays null. */
+        private fun bounded(size: Int?): Int? = size?.coerceIn(MIN_SIZE, MAX_SIZE)
+
+        /** [path]'s picture at [size] px, within bounds; [DEFAULT_SIZE] when the car didn't ask (null). */
+        fun uriOf(context: Context, path: String, size: Int?): Uri = Uri.Builder()
             .scheme("content")
             .authority("${context.packageName}.artwork")
             .appendPath("art")
             .appendQueryParameter(PATH, path)
-            .appendQueryParameter(SIZE, size.toString())
+            .appendQueryParameter(SIZE, (bounded(size) ?: DEFAULT_SIZE).toString())
             .build()
 
         /**

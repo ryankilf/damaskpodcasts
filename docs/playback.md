@@ -11,9 +11,9 @@ How an episode gets from a tap to your ears, and how listening is recorded. The 
 | `PlaybackCore` | `presentation/playback` | The rules: resume, save, finish, autoplay. Handles engine events whoever caused them (the app, the notification, headphones, the car). Marking played or unplayed and stopping for good, which depend on what's loaded, are its too (`PlaybackMarks.kt`). |
 | `ListeningSession` | `presentation/playback` | The episode being played: saves its position and adds listening time on the write triggers. |
 | `PlaybackPlan` | `presentation/playback` | Works out what to load: the audio's address (a download wins over the feed URL), the start position, the context, the category. |
-| `Media3Engine` + `PlaybackService` | `androidApp/playback` | Android: ExoPlayer in a `MediaLibraryService`, driven through a `MediaController`. |
+| `Media3Engine` + `PlaybackService` | `androidApp/playback` | Android: ExoPlayer in a `MediaLibraryService`, driven through a `MediaController`. An episode becomes a media item, and back, in `CastMediaItems.kt` alone. |
 | `CarLibrary`, `CarControls`, `CarArtworkSource` | `presentation/car` | Android Auto: what the car lists, what its buttons do, its pictures. |
-| `CarSessionCallback`, `ArtworkProvider` | `androidApp/car` | Android Auto: the session as the car sees it; covers scaled for the car. |
+| `CarSessionCallback`, `ArtworkProvider` | `androidApp/car` | Android Auto: the session as the car sees it, kept in step with the library and the speed; covers scaled for the car, at sizes the provider decides. |
 | `FfmpegEngine` + `FfmpegDecoder` + `PcmSink` | `desktopApp/playback` | Desktop: FFmpeg through JavaCV, PCM out through `javax.sound`. |
 
 iOS has no engine yet (`NoAudioEngine`), so its controls show disabled.

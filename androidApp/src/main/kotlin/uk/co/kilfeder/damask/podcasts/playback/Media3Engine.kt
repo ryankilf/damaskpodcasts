@@ -1,14 +1,10 @@
 package uk.co.kilfeder.damask.podcasts.playback
 
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackFailure
-import uk.co.kilfeder.damask.podcasts.car.ArtworkProvider
 import android.content.ComponentName
 import android.content.Context
-import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.media3.common.C
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -16,7 +12,6 @@ import androidx.media3.session.SessionToken
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import androidx.core.net.toUri
 import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioEngine
 import uk.co.kilfeder.damask.podcasts.presentation.playback.CastTarget
 import uk.co.kilfeder.damask.podcasts.presentation.playback.EngineEvent
@@ -79,7 +74,7 @@ class Media3Engine(private val context: Context) : AudioEngine {
     override fun load(request: MediaRequest, playWhenReady: Boolean) {
         prepared = false
         current = request
-        val item = itemOf(request, video = false)
+        val item = mediaItemOf(context, request, video = false)
         withController {
             it.setMediaItem(item, request.startMs)
             it.setPlaybackSpeed(request.speed)
@@ -97,27 +92,9 @@ class Media3Engine(private val context: Context) : AudioEngine {
         // Same episode, same place, playing or paused as it was; only the stream changes.
         val position = it.currentPosition
         val playing = it.playWhenReady
-        it.setMediaItem(itemOf(request, video), position)
+        it.setMediaItem(mediaItemOf(context, request, video), position)
         it.prepare()
         it.playWhenReady = playing
-    }
-
-    /** The episode as a media item: its audio, or ([video]) its video stream, never cached. */
-    private fun itemOf(request: MediaRequest, video: Boolean): MediaItem {
-        val metadata = MediaMetadata.Builder()
-            .setTitle(request.title)
-            .setArtist(request.showTitle)
-            .setArtworkUri(ArtworkProvider.nowPlaying(context, request.mediaId))
-            // A Chromecast fetches the cover itself, from the web (CastMediaItems).
-            .setExtras(Bundle().apply { putString(WEB_ARTWORK_KEY, request.artworkUrl) })
-            .build()
-        val videoUri = request.videoUri?.takeIf { video }
-        return MediaItem.Builder()
-            .setMediaId(request.mediaId)
-            .setUri(videoUri?.toUri() ?: AudioCache.uriOf(request.uri))
-            .setMimeType(videoUri?.let(::videoMimeType))
-            .setMediaMetadata(metadata)
-            .build()
     }
 
     override fun play() = withController { it.play() }

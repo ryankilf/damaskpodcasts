@@ -2,7 +2,6 @@ package uk.co.kilfeder.damask.podcasts.playback
 
 import uk.co.kilfeder.damask.podcasts.presentation.playback.MediaKey
 import uk.co.kilfeder.damask.podcasts.presentation.playback.onMediaKey
-import kotlinx.coroutines.FlowPreview
 import android.content.pm.PackageManager
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackController
 import android.app.PendingIntent
@@ -20,19 +19,10 @@ import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import uk.co.kilfeder.damask.podcasts.DamaskApplication
 import uk.co.kilfeder.damask.podcasts.car.CarCommands
 import uk.co.kilfeder.damask.podcasts.car.CarSessionCallback
 import uk.co.kilfeder.damask.podcasts.MainActivity
-
-
-/** How long the library must be quiet before the car's lists refresh. */
-private const val LIST_REFRESH_MS = 1_000L
 
 /**
  * Background playback: ExoPlayer in a media library session, so playback carries on with the app
@@ -42,7 +32,7 @@ private const val LIST_REFRESH_MS = 1_000L
  * headphones are unplugged. Speed changes keep the pitch. The app's [Media3Engine] drives it
  * through a MediaController; the car browses and plays through [CarSessionCallback].
  */
-@OptIn(UnstableApi::class, FlowPreview::class)
+@OptIn(UnstableApi::class)
 class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null
     private val scope = MainScope()
@@ -87,12 +77,7 @@ class PlaybackService : MediaLibraryService() {
             .setMediaButtonPreferences(CarCommands.buttons(this, speed = 1f))
             .build()
         session = built
-        // The car's lists follow the library (batched: positions save every 30 s while playing).
-        graph.carLibrary.changes.debounce(LIST_REFRESH_MS).onEach { callback.refreshShownLists(built) }.launchIn(scope)
-        // The Speed button shows the current speed, however it was changed (phone or car).
-        graph.playback.state.map { it?.speed ?: 1f }.distinctUntilChanged()
-            .onEach { built.setMediaButtonPreferences(CarCommands.buttons(this, it)) }
-            .launchIn(scope)
+        callback.attach(built)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session

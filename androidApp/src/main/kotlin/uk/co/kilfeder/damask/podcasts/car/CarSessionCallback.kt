@@ -20,11 +20,19 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.presentation.car.CarControls
 import uk.co.kilfeder.damask.podcasts.presentation.car.CarLibrary
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaybackController
 
+/** How long the library must be quiet before the car's lists refresh. */
+private const val LIST_REFRESH_MS = 1_000L
 
 /**
  * Damask's media session as the car sees it (design: Damask for Android Auto): [CarLibrary]'s
@@ -40,14 +48,26 @@ internal class CarSessionCallback(
     private val playback: PlaybackController,
     private val scope: CoroutineScope,
 ) : MediaLibrarySession.Callback {
-    private var artSize = ArtworkProvider.DEFAULT_SIZE
+    /** The artwork size the car asked for; null until it does ([ArtworkProvider.uriOf] then decides). */
+    private var artSize: Int? = null
 
     /** Every list the car has asked for, so a change to the library can refresh them all. */
     private val shown = mutableSetOf<String>()
 
-    /** The library changed: the car fetches every list it has shown again (Mark played, a new episode). */
-    fun refreshShownLists(session: MediaLibrarySession) {
-        shown.forEach { session.notifyChildrenChanged(it, Int.MAX_VALUE, null) }
+    /**
+     * Keeps [session] in step with the app for as long as the scope lives. When the library
+     * changes (Mark played, a new episode), the car fetches every list it has shown again, batched
+     * (positions save every so often while playing). The Speed button shows the current speed,
+     * however it was changed (phone or car).
+     */
+    @OptIn(FlowPreview::class)
+    fun attach(session: MediaLibrarySession) {
+        car.changes.debounce(LIST_REFRESH_MS)
+            .onEach { shown.forEach { session.notifyChildrenChanged(it, Int.MAX_VALUE, null) } }
+            .launchIn(scope)
+        playback.state.map { it?.speed ?: 1f }.distinctUntilChanged()
+            .onEach { session.setMediaButtonPreferences(CarCommands.buttons(context, it)) }
+            .launchIn(scope)
     }
 
     override fun onConnect(
@@ -68,9 +88,9 @@ internal class CarSessionCallback(
         browser: MediaSession.ControllerInfo,
         params: LibraryParams?,
     ): ListenableFuture<LibraryResult<MediaItem>> {
-        // The car may ask for an artwork size; serve that, within reason.
+        // The car may ask for an artwork size; the provider serves that, within reason.
         params?.extras?.getInt(MediaConstants.EXTRAS_KEY_MEDIA_ART_SIZE_PIXELS, 0)?.takeIf { it > 0 }
-            ?.let { artSize = it.coerceAtMost(ArtworkProvider.MAX_SIZE) }
+            ?.let { artSize = it }
         val rootParams = LibraryParams.Builder().setExtras(carRootExtras()).build()
         return Futures.immediateFuture(LibraryResult.ofItem(carRoot(), rootParams))
     }
@@ -150,7 +170,7 @@ internal class CarSessionCallback(
         args: Bundle,
     ): ListenableFuture<SessionResult> {
         when (customCommand.customAction) {
-            // The button follows the new speed through PlaybackService, as it does for the phone's.
+            // The button follows the new speed through attach, as it does for the phone's.
             CarCommands.SPEED -> controls.cycleSpeed()
             CarCommands.MARK_PLAYED -> scope.launch { controls.markPlayed() }
             else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))

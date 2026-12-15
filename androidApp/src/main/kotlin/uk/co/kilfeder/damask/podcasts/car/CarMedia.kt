@@ -39,11 +39,11 @@ internal fun carRoot(): MediaItem = MediaItem.Builder()
 
 /**
  * A [CarItem] as Media3 sends it to the car: its title and one subtitle line (worded here, from
- * string resources), artwork from [ArtworkProvider] at [artSize] (a tab gets its icon), the
+ * string resources), artwork from [ArtworkProvider] at [artSize] (null: its default; a tab gets its icon), the
  * progress extras on a started episode.
  */
 @OptIn(UnstableApi::class)
-internal fun CarItem.toMediaItem(context: Context, artSize: Int): MediaItem {
+internal fun CarItem.toMediaItem(context: Context, artSize: Int?): MediaItem {
     val metadata = MediaMetadata.Builder()
         .setTitle(tab?.label?.textNow() ?: title)
         .setSubtitle(subtitle.words())

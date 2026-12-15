@@ -2,19 +2,44 @@ package uk.co.kilfeder.damask.podcasts.playback
 
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import uk.co.kilfeder.damask.podcasts.car.ArtworkProvider
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
 import androidx.media3.cast.DefaultMediaItemConverter
 import androidx.media3.cast.MediaItemConverter
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import com.google.android.gms.cast.MediaQueueItem
 import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioStreams
+import uk.co.kilfeder.damask.podcasts.presentation.playback.MediaRequest
 
-/** Where [Media3Engine] keeps the cover's web address, for a Chromecast to fetch. */
+/** Where [mediaItemOf] keeps the cover's web address, for a Chromecast to fetch. */
 internal const val WEB_ARTWORK_KEY = "web_artwork"
+
+/**
+ * The episode [Media3Engine] loads, as a media item: its audio, or ([video]) its video stream,
+ * which is never cached (its MIME type tells [VideoStreams]). Its cover comes through
+ * [ArtworkProvider], and its web address rides along for a Chromecast ([CastMediaItems]).
+ */
+internal fun mediaItemOf(context: Context, request: MediaRequest, video: Boolean): MediaItem {
+    val metadata = MediaMetadata.Builder()
+        .setTitle(request.title)
+        .setArtist(request.showTitle)
+        .setArtworkUri(ArtworkProvider.nowPlaying(context, request.mediaId))
+        // A Chromecast fetches the cover itself, from the web.
+        .setExtras(Bundle().apply { putString(WEB_ARTWORK_KEY, request.artworkUrl) })
+        .build()
+    val videoUri = request.videoUri?.takeIf { video }
+    return MediaItem.Builder()
+        .setMediaId(request.mediaId)
+        .setUri(videoUri?.toUri() ?: AudioCache.uriOf(request.uri))
+        .setMimeType(videoUri?.let(::videoMimeType))
+        .setMediaMetadata(metadata)
+        .build()
+}
 
 /**
  * An episode as a Chromecast needs it, and back again when casting ends. The device fetches
