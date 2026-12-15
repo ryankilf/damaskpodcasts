@@ -41,6 +41,7 @@ kotlin {
         commonMain { kotlin.srcDir(generateAppIdentity) }
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutinesCore)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.sqldelight.coroutines)
             implementation(libs.ktor.client.core)
             implementation(libs.xmlutil.core)

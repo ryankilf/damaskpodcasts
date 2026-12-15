@@ -17,12 +17,14 @@ import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
 import uk.co.kilfeder.damask.podcasts.core.model.DAY_MS
 import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
 import uk.co.kilfeder.damask.podcasts.core.model.MINUTE_MS
+import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class DatabaseTest {
     private val driver = inMemoryDriver()
@@ -126,6 +128,25 @@ class DatabaseTest {
         val row = db.listenStatsQueries.selectByDevice(clock.deviceId).executeAsList().single()
         assertEquals(90_000, row.wall_ms)
         assertEquals(120_000, row.content_ms)
+    }
+
+    @Test
+    fun recordingListeningBucketsByLocalDayAndSkipsThePlaceOnceMarkedPlayed() {
+        show("s", "uncategorised")
+        feedEpisode("s", "e")
+        val listened = Listened(
+            key = key("s", "e"), context = PlayContext.UpNext, categoryId = CategoryId("news"),
+            positionMs = 10 * MINUTE_MS, durationMs = HOUR_MS, wallMs = MINUTE_MS, contentMs = MINUTE_MS,
+            finished = false, markedPlayed = true,
+        )
+        // 23:30 UTC on 27 November is already the 28th in Auckland.
+        val lateEvening = Instant.parse("2026-11-27T23:30:00Z").toEpochMilliseconds()
+        store.recordListening(listened, lateEvening, TimeZone.of("Pacific/Auckland"))
+        assertEquals("2026-11-28", db.listenStatsQueries.selectByDevice(clock.deviceId).executeAsList().single().day)
+        assertNull(db.episodeStateQueries.selectPosition("s", "e").executeAsOneOrNull())
+
+        store.recordListening(listened.copy(markedPlayed = false), lateEvening, TimeZone.UTC)
+        assertEquals(10 * MINUTE_MS, db.episodeStateQueries.selectPosition("s", "e").executeAsOne().position_ms)
     }
 
     @Test

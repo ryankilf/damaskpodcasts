@@ -1,7 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.presentation.playback
 
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import uk.co.kilfeder.damask.podcasts.core.data.Listened
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.core.model.PlayContext
@@ -9,7 +8,6 @@ import uk.co.kilfeder.damask.podcasts.core.model.PlayedBy
 import uk.co.kilfeder.damask.podcasts.core.model.PositionState
 import uk.co.kilfeder.damask.podcasts.core.playback.ResumePosition
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
-import kotlin.time.Instant
 
 /**
  * The episode being played and its bookkeeping (spec › Sync › Write triggers): the position is
@@ -78,36 +76,28 @@ internal class ListeningSession(
 
     private suspend fun record(savedMs: Long, listenedToMs: Long, stopped: Boolean, continueFromMs: Long?) {
         val now = graph.wallClockMs()
-        val wallMs = stretchWallMs?.let { now - it } ?: 0
-        val contentMs = if (stretchWallMs == null) 0 else (listenedToMs - stretchPositionMs).coerceAtLeast(0)
-        val finished = stopped && graph.rules.isFinishedOnStop(savedMs, durationMs, reachedEnd = false)
-        write(savedMs, finished, today(now), wallMs, contentMs)
+        val listened = Listened(
+            key = key,
+            context = context,
+            categoryId = categoryId,
+            positionMs = savedMs,
+            durationMs = durationMs,
+            wallMs = stretchWallMs?.let { now - it } ?: 0,
+            contentMs = if (stretchWallMs == null) 0 else (listenedToMs - stretchPositionMs).coerceAtLeast(0),
+            finished = stopped && graph.rules.isFinishedOnStop(savedMs, durationMs, reachedEnd = false),
+            markedPlayed = markedPlayed,
+        )
+        graph.onDb { graph.listening.recordListening(listened, now) }
         lastSaveWallMs = now
         stretchWallMs = continueFromMs?.let { now }
         stretchPositionMs = continueFromMs ?: stretchPositionMs
     }
-
-    /**
-     * One transaction, so the position, the listening time and the finish land together. Once
-     * [markedPlayed], only the listening time is written.
-     */
-    private suspend fun write(savedMs: Long, finished: Boolean, day: String, wallMs: Long, contentMs: Long) =
-        graph.onDb {
-            graph.db.transaction {
-                if (!markedPlayed) graph.listening.savePosition(key, savedMs, durationMs, context)
-                categoryId?.let { graph.listening.addListenTime(it, day, wallMs, contentMs) }
-                if (finished && !markedPlayed) graph.listening.markPlayed(key, PlayedBy.FINISHED)
-            }
-        }
 
     /** Played to the true end: the position goes to the end, and the episode is finished. */
     suspend fun finish(positionMs: Long) {
         save(positionMs, stopped = false)
         graph.onDb { graph.listening.markPlayed(key, PlayedBy.FINISHED) }
     }
-
-    private fun today(nowMs: Long): String =
-        Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
 
     companion object {
         const val SAVE_INTERVAL_MS = 30_000L

@@ -1,11 +1,32 @@
 package uk.co.kilfeder.damask.podcasts.core.data
 
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey
 import uk.co.kilfeder.damask.podcasts.core.model.Hlc
 import uk.co.kilfeder.damask.podcasts.core.model.PlayContext
 import uk.co.kilfeder.damask.podcasts.core.model.PlayedBy
+import kotlin.time.Instant
+
+/**
+ * One write trigger's worth of listening to [key] (spec › Sync › Write triggers): its place
+ * ([positionMs] of [durationMs], played in [context]), the time listened since the last save
+ * ([wallMs] of real time, [contentMs] of audio) for [categoryId], and whether the finish rule
+ * says it's [finished]. [markedPlayed]: marked played while playing, so its place isn't saved.
+ */
+data class Listened(
+    val key: EpisodeKey,
+    val context: PlayContext,
+    val categoryId: CategoryId?,
+    val positionMs: Long,
+    val durationMs: Long?,
+    val wallMs: Long,
+    val contentMs: Long,
+    val finished: Boolean,
+    val markedPlayed: Boolean,
+)
 
 /**
  * Writes this device's user state: playback position, played state, the player's duration.
@@ -22,6 +43,21 @@ class ListeningRepository(
     private val db: DamaskDatabase,
     private val clock: DeviceClock,
 ) {
+    /**
+     * A write trigger: the position, the listening time and any finish, in one transaction so they
+     * land together. Once [Listened.markedPlayed], only the listening time is written: a position
+     * saved after the mark would make it In Progress again. The time goes to the day [nowMs] falls
+     * on in [zone].
+     */
+    fun recordListening(listened: Listened, nowMs: Long, zone: TimeZone = TimeZone.currentSystemDefault()) =
+        db.transaction {
+            with(listened) {
+                if (!markedPlayed) savePosition(key, positionMs, durationMs, context)
+                categoryId?.let { addListenTime(it, dayOf(nowMs, zone), wallMs, contentMs) }
+                if (finished && !markedPlayed) markPlayed(key, PlayedBy.FINISHED)
+            }
+        }
+
     /** Called on the spec's write triggers: every 30 s of playback, pause, stop, seek. */
     fun savePosition(key: EpisodeKey, positionMs: Long, durationAtSaveMs: Long?, context: PlayContext) =
         db.transaction {
@@ -107,4 +143,8 @@ class ListeningRepository(
     }
 
     private fun issue(): Hlc = clock.issue()
+
+    /** The `listen_stats` day (ISO date) that [nowMs] falls on in [zone]. */
+    private fun dayOf(nowMs: Long, zone: TimeZone): String =
+        Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(zone).date.toString()
 }

@@ -54,7 +54,7 @@ Seeded rows use HLC 0, so any user rename, merge or delete wins over them.
 
 ## Writing user state: `ListeningRepository`
 
-`savePosition`, `markPlayed`, `markUnplayed` (also resets the position to 0) and `reportPlayerDuration`. Each runs in a transaction, takes a fresh HLC, and first makes sure the episode has its `episode_meta` record.
+`savePosition`, `markPlayed`, `markUnplayed` (also resets the position to 0) and `reportPlayerDuration`. `recordListening` is a playback write trigger: the position, today's listening time (the day in the device's time zone) and any finish in one transaction, skipping the position once the episode was marked played while playing. Each runs in a transaction, takes a fresh HLC, and first makes sure the episode has its `episode_meta` record.
 
 ## Schema 3: preferences
 
