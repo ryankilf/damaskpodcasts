@@ -28,7 +28,7 @@ class FeedFetcherTest {
             else respond("<rss/>", HttpStatusCode.OK)
         }
         assertEquals(FetchResult.NotModified, web.fetcher.fetch("https://example.com/feed", etag = "\"v1\""))
-        assertEquals(FeedFetcher.USER_AGENT, web.requests.single().headers[HttpHeaders.UserAgent])
+        assertEquals(DAMASK_USER_AGENT, web.requests.single().headers[HttpHeaders.UserAgent])
     }
 
     @Test

@@ -42,6 +42,7 @@ class MockFeeds(upgrade: Boolean = false) {
     ) {
         followRedirects = false
         expectSuccess = false
+        identifyAsDamask()
     }.let { if (upgrade) it.upgradeHttpToHttps() else it }
 
     val fetcher = FeedFetcher(client)

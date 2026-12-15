@@ -64,7 +64,6 @@ class FeedFetcher(private val client: HttpClient) {
 
     private suspend fun request(url: String, etag: String?, lastModified: String?): HttpResponse =
         client.get(url) {
-            header(HttpHeaders.UserAgent, USER_AGENT)
             header(HttpHeaders.Accept, ACCEPT)
             etag?.let { header(HttpHeaders.IfNoneMatch, it) }
             lastModified?.let { header(HttpHeaders.IfModifiedSince, it) }
@@ -86,7 +85,6 @@ class FeedFetcher(private val client: HttpClient) {
     }
 
     companion object {
-        const val USER_AGENT = DAMASK_USER_AGENT
         private const val ACCEPT = "application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5"
         private const val MAX_REDIRECTS = 5
 

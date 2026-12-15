@@ -44,7 +44,7 @@ object HttpClients {
     private val base: HttpClient by lazy {
         HttpClient {
             expectSuccess = false
-            install(UserAgent) { agent = DAMASK_USER_AGENT }
+            identifyAsDamask()
             install(HttpTimeout) {
                 requestTimeoutMillis = TIMEOUT_MS
                 connectTimeoutMillis = TIMEOUT_MS
@@ -74,6 +74,11 @@ object HttpClients {
             }
         }.upgradeHttpToHttps()
     }
+}
+
+/** Every request says it's from Damask, and which version ([DAMASK_USER_AGENT]). */
+internal fun HttpClientConfig<*>.identifyAsDamask() {
+    install(UserAgent) { agent = DAMASK_USER_AGENT }
 }
 
 /**
