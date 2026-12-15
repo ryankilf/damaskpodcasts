@@ -1,10 +1,10 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.SectionTitle
 import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material3.Button
-import androidx.compose.ui.graphics.Color
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_title
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_no_shows_body
 import uk.co.kilfeder.damask.podcasts.ui.resources.home_search
@@ -201,14 +201,4 @@ internal fun NoShowsYet(onSearch: () -> Unit, onImport: () -> Unit, modifier: Mo
         Button(onClick = onSearch) { Text(stringResource(Res.string.home_search)) }
         TextButton(onClick = onImport) { Text(stringResource(Res.string.import_subscriptions)) }
     }
-}
-
-/** A section's or panel's title: the title style, read out as a heading. */
-@Composable
-internal fun SectionTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface,
-) {
-    Text(text, style = DamaskTextStyles.Title, color = color, modifier = modifier.semantics { heading() })
 }

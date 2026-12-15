@@ -1,7 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
 import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
-import uk.co.kilfeder.damask.podcasts.ui.screens.SectionTitle
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
@@ -62,13 +61,22 @@ internal fun PaneHeader(
 /**
  * The In progress panel's colour: a light wash of primary-container over the page, so it marks
  * the section without shouting, and a highlighted row inside it can stand out ([PrimaryPanel]).
- * Rows inside pass it as their background.
+ * Rows inside sit on it ([panelRowColours]).
  */
 @Composable
 internal fun panelColor(): Color {
     val colors = MaterialTheme.colorScheme
     return colors.primaryContainer.copy(alpha = Alphas.PanelWash).compositeOver(colors.surface)
 }
+
+/**
+ * A row on the In progress panel: on [panelColor], which is primary-container with most of it
+ * see-through, and highlighted in the same colour at full strength. One colour, so the highlighted
+ * row is always the stronger one in every scheme (two different container tones can swap places
+ * with wallpaper colours).
+ */
+@Composable
+internal fun panelRowColours(): RowColours = RowColours(panelColor(), MaterialTheme.colorScheme.primaryContainer)
 
 /**
  * The tinted card that holds In progress (design hand-off › Main, GenreQueuePane): a
@@ -100,4 +108,14 @@ internal fun PrimaryPanel(
         }
         content()
     }
+}
+
+/** A section's or panel's title: the title style, read out as a heading. */
+@Composable
+internal fun SectionTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    Text(text, style = DamaskTextStyles.Title, color = color, modifier = modifier.semantics { heading() })
 }

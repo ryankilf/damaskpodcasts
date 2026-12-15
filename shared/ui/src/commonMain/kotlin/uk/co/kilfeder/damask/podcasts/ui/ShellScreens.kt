@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import uk.co.kilfeder.damask.podcasts.ui.screens.GenreQueueScreen
@@ -39,7 +40,7 @@ internal fun ShellShowScreen(
         ),
         rowPlayer = actions.rowPlayer,
         modifier = modifier,
-        background = if (inPane) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface,
+        background = paneBackground(inPane),
     )
 }
 
@@ -62,5 +63,11 @@ internal fun ShellGenreScreen(
         onLeave = actions::onBack,
         onFindShows = actions::onSearch,
         onManageDownloads = actions::onManageDownloads,
+        background = paneBackground(inPane),
     )
 }
+
+/** A page on the tinted detail card ([inPane], wide layouts) or on its own. */
+@Composable
+private fun paneBackground(inPane: Boolean): Color =
+    if (inPane) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface

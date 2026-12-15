@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.pageRowColours
 import uk.co.kilfeder.damask.podcasts.ui.components.feedProblemText
 import uk.co.kilfeder.damask.podcasts.ui.components.AnchoredMenu
 import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
@@ -215,7 +216,7 @@ private fun ShowList(
                 player = rowPlayer,
                 source = source,
                 onClick = selection.tapOr(selecting, row.id) { actions.onOpenEpisode(row.id, source) },
-                background = background,
+                colours = pageRowColours(background),
                 dimPlayed = true,
                 playsNext = next,
                 modifier = Modifier.animateItem(),

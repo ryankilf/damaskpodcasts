@@ -1,5 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.components.RowColours
+import uk.co.kilfeder.damask.podcasts.ui.components.pageRowColours
 import uk.co.kilfeder.damask.podcasts.ui.components.downloadSelecting
 import uk.co.kilfeder.damask.podcasts.ui.components.headingButton
 import uk.co.kilfeder.damask.podcasts.ui.components.tapOr
@@ -87,6 +89,8 @@ internal fun GenreQueueScreen(
     onLeave: () -> Unit = {},
     onFindShows: (query: String) -> Unit = {},
     onManageDownloads: () -> Unit = {},
+    /** What the page sits on: the tinted detail card on wide layouts, where rows and bar match it. */
+    background: Color = MaterialTheme.colorScheme.surface,
     viewModel: GenreQueueViewModel = viewModel(key = "genre-$categoryId") { graph.genreQueueViewModel(categoryId) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -112,6 +116,7 @@ internal fun GenreQueueScreen(
         onFindMore = { onFindShows(state.genre.name) },
         selection = downloadSelecting(viewModel),
         onManageDownloads = onManageDownloads,
+        listBackground = background,
         modifier = modifier,
     )
 }
@@ -135,12 +140,10 @@ private fun GenreQueueContent(
     onFindMore: () -> Unit,
     selection: DownloadSelecting,
     onManageDownloads: () -> Unit,
+    listBackground: Color,
     modifier: Modifier = Modifier,
 ) {
     Loadable(state.loading, modifier) {
-        // On wide layouts the queue sits on the tinted detail card (no back); rows and bar match it.
-        val colors = MaterialTheme.colorScheme
-        val listBackground = if (showHeader && onBack == null) colors.surfaceContainerLow else colors.surface
         val titleState = rememberCollapsingTitleState()
         Column(Modifier.fillMaxSize()) {
             if (showHeader) {
@@ -206,7 +209,8 @@ private fun GenreQueueList(
     val source = PlaySource.Genre(categoryId)
     // Marks what the Resume / Play button will play, so you can see it before pressing.
     val nextId = state.nextUp?.id
-    val row: @Composable (EpisodeRowUi, Color) -> Unit = { episode, background ->
+    val listColours = pageRowColours(listBackground)
+    val row: @Composable (EpisodeRowUi, RowColours) -> Unit = { episode, colours ->
         EpisodeRow(
             row = episode,
             player = rowPlayer,
@@ -214,7 +218,7 @@ private fun GenreQueueList(
             onClick = selection.tapOr(selecting, episode.id) { onOpenEpisode(episode.id) },
             swipeLabel = markPlayed.takeIf { !selecting },
             onSwipe = { onDismissEpisode(episode.id) },
-            background = background,
+            colours = colours,
             playsNext = episode.id == nextId,
             stripe = true,
         )
@@ -241,7 +245,7 @@ private fun GenreQueueList(
                 )
             }
         }
-        items(state.upNext, key = { it.id.key }) { row(it, listBackground) }
+        items(state.upNext, key = { it.id.key }) { row(it, listColours) }
         loadMore(state.canLoadMore, state.upNext.size, onLoadMore)
     }
 }

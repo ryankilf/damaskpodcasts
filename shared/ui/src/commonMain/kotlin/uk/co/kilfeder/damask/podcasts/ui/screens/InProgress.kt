@@ -2,7 +2,9 @@ package uk.co.kilfeder.damask.podcasts.ui.screens
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.Color
-import uk.co.kilfeder.damask.podcasts.ui.components.panelColor
+import uk.co.kilfeder.damask.podcasts.ui.components.panelRowColours
+import uk.co.kilfeder.damask.podcasts.ui.components.pageRowColours
+import uk.co.kilfeder.damask.podcasts.ui.components.RowColours
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -52,7 +54,7 @@ internal fun InProgressPanel(
     rows: List<EpisodeRowUi>,
     modifier: Modifier = Modifier,
     onSeeAll: (() -> Unit)? = null,
-    row: @Composable (EpisodeRowUi, Color) -> Unit,
+    row: @Composable (EpisodeRowUi, RowColours) -> Unit,
 ) {
     val onPanel = MaterialTheme.colorScheme.onPrimaryContainer
     PrimaryPanel(
@@ -60,7 +62,7 @@ internal fun InProgressPanel(
         count = stringResource(Res.string.in_progress_count, rows.size),
         modifier = modifier,
     ) {
-        val panel = panelColor()
+        val panel = panelRowColours()
         val shown = if (onSeeAll == null) rows else rows.take(IN_PROGRESS_PREVIEW)
         shown.forEach { row(it, panel) }
         if (onSeeAll != null && rows.size > IN_PROGRESS_PREVIEW) {
@@ -99,7 +101,7 @@ internal fun ResumeRow(
     onOpenEpisode: (EpisodeId, PlaySource) -> Unit,
     rowPlayer: RowPlayer,
     modifier: Modifier = Modifier,
-    background: Color = MaterialTheme.colorScheme.surface,
+    colours: RowColours = pageRowColours(),
 ) {
     EpisodeRow(
         row = row,
@@ -107,6 +109,6 @@ internal fun ResumeRow(
         source = PlaySource.Resume,
         onClick = { onOpenEpisode(row.id, PlaySource.Resume) },
         modifier = modifier,
-        background = background,
+        colours = colours,
     )
 }

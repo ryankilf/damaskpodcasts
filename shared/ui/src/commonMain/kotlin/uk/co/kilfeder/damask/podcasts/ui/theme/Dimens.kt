@@ -176,6 +176,9 @@ object Sizes {
      * difference from the list pane instead.
      */
     val DetailPaneMinWidth = 368.dp
+
+    /** The detail card's gaps beside it: to the list, and to the window's edge. */
+    val DetailCardInset = Spacing.Space2 + Spacing.Space4
     val PaneHeaderHeight = 64.dp
 
     /** A show row in Shows (ShowListPane artboard), and its artwork. */

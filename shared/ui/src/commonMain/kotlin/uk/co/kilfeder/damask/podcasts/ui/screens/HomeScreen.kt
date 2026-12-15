@@ -122,8 +122,8 @@ private fun LazyListScope.inProgressPanel(
 ) {
     if (rows.isEmpty()) return
     item(key = "in-progress") {
-        InProgressPanel(rows, Modifier.padding(top = Spacing.Space4), onSeeAll) { row, background ->
-            ResumeRow(row, onOpenEpisode, rowPlayer, background = background)
+        InProgressPanel(rows, Modifier.padding(top = Spacing.Space4), onSeeAll) { row, colours ->
+            ResumeRow(row, onOpenEpisode, rowPlayer, colours = colours)
         }
     }
 }

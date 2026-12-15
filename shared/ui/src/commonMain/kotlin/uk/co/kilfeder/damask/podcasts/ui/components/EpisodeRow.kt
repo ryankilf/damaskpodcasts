@@ -57,23 +57,6 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 import uk.co.kilfeder.damask.podcasts.ui.theme.Spacing
 
 /**
- * A highlighted row's colour. On the page, secondary-container (design hand-off). On the In
- * progress panel, which is primary-container with most of it see-through ([panelColor]), the same
- * colour at full strength: one colour, so the highlighted row is always the stronger one in every
- * scheme (two different container tones can swap places with wallpaper colours).
- */
-@Composable
-private fun highlightOn(background: Color): Color {
-    val colors = MaterialTheme.colorScheme
-    val onPage = background == colors.surface || background == colors.surfaceContainerLow
-    return if (onPage) {
-        colors.secondaryContainer
-    } else {
-        colors.primaryContainer
-    }
-}
-
-/**
  * One episode (design hand-off › EpisodeRow): artwork, two-line title, "show · time" with the
  * exact value on long press, and a progress ring once started.
  *
@@ -135,14 +118,14 @@ internal fun EpisodeRow(
     modifier: Modifier = Modifier,
     swipeLabel: String? = null,
     onSwipe: () -> Unit = {},
-    background: Color = MaterialTheme.colorScheme.surface,
+    colours: RowColours = pageRowColours(),
     dimPlayed: Boolean = false,
     playsNext: Boolean = false,
     stripe: Boolean = false,
 ) {
     val opened = player.isOpened(row.id)
     // Highlights run full width, so the row lines up with the rows around it.
-    val tint = if (opened || playsNext) highlightOn(background) else background
+    val tint = if (opened || playsNext) colours.highlight else colours.background
     val playsNextLabel = stringResource(Res.string.show_plays_next)
     EpisodeRow(
         row = row,
