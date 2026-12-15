@@ -61,7 +61,12 @@ internal fun PlayNextButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.MinTouchTarget)
-            .damaskButton(colors.primary, colors.onPrimary, Sizes.DamaskPitchMedium, strength = DAMASK_TONE_UNDER_TEXT)
+            .damaskButton(
+                fill = colors.primary,
+                onFill = colors.onPrimary,
+                pitch = Sizes.DamaskPitchMedium,
+                strength = Alphas.DamaskToneUnderText,
+            )
             .clickable(role = Role.Button, onClickLabel = label) { onPlayPause(next.id) },
     ) {
         PlayPauseIcon(playing, tint = colors.onPrimary, description = "")

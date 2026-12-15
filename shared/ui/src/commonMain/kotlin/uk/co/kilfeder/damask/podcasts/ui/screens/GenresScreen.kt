@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.screens
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.foundation.layout.fillMaxSize
 import uk.co.kilfeder.damask.podcasts.ui.theme.genreTones
 import androidx.compose.ui.graphics.compositeOver
@@ -77,9 +78,6 @@ private fun GenresContent(
     }
 }
 
-/** How much of its genre colour a Genres row is tinted with (design hand-off › GenreListPane). */
-private const val GENRE_ROW_TINT = 0.45f
-
 @Composable
 private fun GenreRow(row: GenreRowUi, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val tones = genreTones(row.genre.hue)
@@ -91,7 +89,7 @@ private fun GenreRow(row: GenreRowUi, selected: Boolean, onClick: () -> Unit, mo
         shape = MaterialTheme.shapes.medium,
         contentPadding = PaddingValues(horizontal = Spacing.Space3, vertical = Spacing.Space2),
         // Tinted with the genre's colour; the open one (tablets) full strength with a ring.
-        background = tones.container.copy(alpha = GENRE_ROW_TINT).compositeOver(MaterialTheme.colorScheme.surface),
+        background = tones.container.copy(alpha = Alphas.GenreRowTint).compositeOver(MaterialTheme.colorScheme.surface),
         selectedBackground = tones.container,
         selectedRing = tones.stripe,
     ) {

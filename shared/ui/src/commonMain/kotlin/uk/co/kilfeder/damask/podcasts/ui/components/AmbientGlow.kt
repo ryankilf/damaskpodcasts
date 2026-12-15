@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
@@ -16,8 +17,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
-
-private const val GLOW_OPACITY = 0.9f
 
 /**
  * The design's ambient light (NowPlayingPane artboard): the artwork's own colours glowing out
@@ -45,7 +44,7 @@ internal fun AmbientGlow(
             Modifier
                 .matchParentSize()
                 .overflow(Sizes.AmbientGlowBlur)
-                .graphicsLayer { alpha = GLOW_OPACITY }
+                .graphicsLayer { alpha = Alphas.AmbientGlow }
                 .blur(Sizes.AmbientGlowBlur, BlurredEdgeTreatment.Unbounded),
         ) {
             AsyncImage(

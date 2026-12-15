@@ -60,18 +60,12 @@ internal fun Modifier.damaskFill(
 /** How many grid steps a full drift slides the pattern (two pitches: it then repeats exactly). */
 private const val DRIFT_STEPS = 2
 
-/** How far a play button's pattern moves from its fill towards its content colour. */
-internal const val DAMASK_TONE = 0.09f
-
-/** Gentler under words (Resume / Play), so the text stays easy to read. */
-internal const val DAMASK_TONE_UNDER_TEXT = 0.04f
-
 /**
  * A play button's pattern colour, worked out from its own colours rather than a palette, so it
  * suits any theme (wallpaper colours, the user's own): the fill nudged a little towards
  * [onFill]. The two tones stay close, so text and icons on top read cleanly.
  */
-internal fun damaskTone(fill: Color, onFill: Color, strength: Float = DAMASK_TONE): Color =
+internal fun damaskTone(fill: Color, onFill: Color, strength: Float = Alphas.DamaskTone): Color =
     lerp(fill, onFill, strength)
 
 /**
@@ -83,7 +77,7 @@ internal fun Modifier.damaskButton(
     onFill: Color,
     pitch: Dp,
     shape: Shape = CircleShape,
-    strength: Float = DAMASK_TONE,
+    strength: Float = Alphas.DamaskTone,
 ): Modifier = clip(shape).background(fill).damaskOver(fill, onFill, pitch, shape, strength)
 
 /** The button's damask alone, for a button that paints its own [fill] (Now Playing's play). */
@@ -92,5 +86,5 @@ internal fun Modifier.damaskOver(
     onFill: Color,
     pitch: Dp,
     shape: Shape = CircleShape,
-    strength: Float = DAMASK_TONE,
+    strength: Float = Alphas.DamaskTone,
 ): Modifier = clip(shape).damaskFill(damaskTone(fill, onFill, strength), pitch, alpha = 1f)

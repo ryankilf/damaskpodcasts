@@ -36,4 +36,25 @@ object Alphas {
 
     /** The cast icon's faintest while it pulses, connecting. */
     const val CastPulseMin = 0.3f
+
+    /** How much of its genre colour a Genres row is tinted with (design hand-off › GenreListPane). */
+    const val GenreRowTint = 0.45f
+
+    /** How much of primary-container the In progress panel's wash takes; the rest is the page. */
+    const val PanelWash = 0.4f
+
+    /** How far a play button's pattern moves from its fill towards its content colour. */
+    const val DamaskTone = 0.09f
+
+    /** Gentler under words (Resume / Play), so the text stays easy to read. */
+    const val DamaskToneUnderText = 0.04f
+
+    /** How strongly artwork's ambient glow shows behind it (Now Playing, the latest show on import). */
+    const val AmbientGlow = 0.9f
+
+    /**
+     * Each cover further back in a stack is this much more shaded, so it recedes (and a white
+     * cover behind still shows).
+     */
+    const val CoverStackShade = 0.18f
 }

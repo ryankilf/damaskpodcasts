@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import uk.co.kilfeder.damask.podcasts.presentation.genres.GenreHue
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -23,9 +24,6 @@ import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 
 /** Each cover further back is this much smaller than the one in front of it. */
 private const val SHRINK_PER_STEP = 0.12f
-
-/** And this much more shaded, so it recedes (and a white cover behind still shows). */
-private const val SHADE_PER_STEP = 0.18f
 
 /**
  * Up to [maxCovers] show covers stacked front to back, each one behind peeking out towards the
@@ -69,7 +67,7 @@ internal fun CoverStack(
                         drawContent()
                         if (depth > 0) {
                             val outline = shape.createOutline(this.size, layoutDirection, this)
-                            drawOutline(outline, scrim, SHADE_PER_STEP * depth)
+                            drawOutline(outline, scrim, Alphas.CoverStackShade * depth)
                         }
                     },
             )

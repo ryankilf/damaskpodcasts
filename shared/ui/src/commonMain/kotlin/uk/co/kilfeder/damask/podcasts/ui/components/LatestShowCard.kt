@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Motion
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
@@ -42,14 +43,11 @@ import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.import_latest
 import uk.co.kilfeder.damask.podcasts.ui.theme.Sizes
 
-/** From one cover starting to slide in to the next (the slide always gets to finish first). */
-private const val CYCLE_MS = 2_500L
-
 /**
  * The newest show's cover (no caption) on an elevated card with an ambient glow, a companion
  * to the import progress bar. A newer show slides in from the end edge and pushes the current
- * one out towards the start, at most once per [CYCLE_MS]; covers in between are skipped. Both
- * travel the window's full width, so a cover always enters and leaves beyond the edge (on a
+ * one out towards the start, at most once per [Motion.LATEST_SHOW_CYCLE_MS]; covers in between
+ * are skipped. Both travel the window's full width, so a cover always enters and leaves beyond the edge (on a
  * tablet, sliding only its own width left it vanishing mid-screen); the shell clips at the
  * content area's edges. Each image is downloaded before
  * it slides in. The slide uses the OS's standard duration ([platformMediumAnimationMillis]).
@@ -95,7 +93,7 @@ private fun rememberPacedLatest(latest: LatestShowUi?, slideMs: Int): LatestShow
             val next = snapshotFlow { newest }.filterNotNull().filter { it != shown }.first()
             loader.execute(ImageRequest.Builder(context).data(next.artworkUrl).build())
             shown = next
-            delay(CYCLE_MS.coerceAtLeast(slideMs.toLong()))
+            delay(Motion.LATEST_SHOW_CYCLE_MS.coerceAtLeast(slideMs.toLong()))
         }
     }
     return shown

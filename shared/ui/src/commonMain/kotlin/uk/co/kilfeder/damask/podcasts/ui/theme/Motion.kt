@@ -39,4 +39,10 @@ object Motion {
 
     /** How long a video's controls stay after a tap (or after watching starts) before fading. */
     const val VIDEO_CONTROLS_SHOWN_MS = 3_000L
+
+    /**
+     * Import's latest show: from one cover starting to slide in to the next (the slide always
+     * gets to finish first).
+     */
+    const val LATEST_SHOW_CYCLE_MS = 2_500L
 }

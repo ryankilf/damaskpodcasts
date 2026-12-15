@@ -1,5 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.ui.components
 
+import uk.co.kilfeder.damask.podcasts.ui.theme.Alphas
 import uk.co.kilfeder.damask.podcasts.ui.screens.SectionTitle
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.graphics.compositeOver
@@ -58,9 +59,6 @@ internal fun PaneHeader(
     }
 }
 
-/** How much of primary-container the panel's wash takes; the rest is the page. */
-private const val PANEL_WASH = 0.4f
-
 /**
  * The In progress panel's colour: a light wash of primary-container over the page, so it marks
  * the section without shouting, and a highlighted row inside it can stand out ([PrimaryPanel]).
@@ -69,7 +67,7 @@ private const val PANEL_WASH = 0.4f
 @Composable
 internal fun panelColor(): Color {
     val colors = MaterialTheme.colorScheme
-    return colors.primaryContainer.copy(alpha = PANEL_WASH).compositeOver(colors.surface)
+    return colors.primaryContainer.copy(alpha = Alphas.PanelWash).compositeOver(colors.surface)
 }
 
 /**
