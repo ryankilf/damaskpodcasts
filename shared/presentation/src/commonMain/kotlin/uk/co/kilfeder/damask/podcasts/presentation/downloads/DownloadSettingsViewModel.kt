@@ -1,37 +1,25 @@
 package uk.co.kilfeder.damask.podcasts.presentation.downloads
 
-import uk.co.kilfeder.damask.podcasts.core.model.WEEK_DAYS
-import uk.co.kilfeder.damask.podcasts.core.model.MONTH_DAYS
-import uk.co.kilfeder.damask.podcasts.core.model.YEAR_DAYS
+import uk.co.kilfeder.damask.podcasts.core.model.MEBIBYTE
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadPolicy
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
+import uk.co.kilfeder.damask.podcasts.presentation.format.Period
 import uk.co.kilfeder.damask.podcasts.presentation.format.Sizes
+
+/** The pickers' choices (null = Never), in the order they're listed. */
+private val AUTO_COUNT_CHOICES = listOf(1, 3, 5, 10, 20)
+private val AUTO_LIMIT_CHOICES = listOf(250, 500, 1024, 2048, 5120).map { it * MEBIBYTE }
+private val AFTER_PLAYED_CHOICES = listOf(null, 1, 3, 7)
+private val UNPLAYED_CHOICES = listOf(null, 7, 30, 91, DownloadPolicy.DEFAULT_DELETE_UNPLAYED_DAYS, 365)
 
 /** A picker's choice: the value to send back, and its size label where it has one ("1 GB"). */
 data class SizeChoice(val bytes: Long, val label: String)
-
-enum class PeriodUnit { DAYS, WEEKS, MONTHS, YEARS }
-
-/** A whole number of days, read the way people say it: 7 → 1 week, 183 → 6 months. */
-data class Period(val count: Int, val unit: PeriodUnit) {
-    companion object {
-        private const val SHORTEST_MONTH = 28
-
-        fun of(days: Int): Period = when {
-            days >= YEAR_DAYS && days % YEAR_DAYS == 0 -> Period(days / YEAR_DAYS, PeriodUnit.YEARS)
-            days >= SHORTEST_MONTH -> Period((days / MONTH_DAYS).roundToInt(), PeriodUnit.MONTHS)
-            days >= WEEK_DAYS && days % WEEK_DAYS == 0 -> Period(days / WEEK_DAYS, PeriodUnit.WEEKS)
-            else -> Period(days, PeriodUnit.DAYS)
-        }
-    }
-}
 
 /** An auto delete choice: [days] to send back (null = Never), and how to say it. */
 data class DaysChoice(val days: Int?) {
@@ -42,14 +30,14 @@ data class DaysChoice(val days: Int?) {
 data class DownloadSettingsUiState(
     val autoDownload: Boolean = false,
     val autoCount: Int = DownloadPolicy.DEFAULT_AUTO_COUNT,
-    val autoCountChoices: List<Int> = DownloadPolicy.AUTO_COUNT_CHOICES,
+    val autoCountChoices: List<Int> = AUTO_COUNT_CHOICES,
     val autoLimit: SizeChoice = SizeChoice(DownloadPolicy.DEFAULT_AUTO_LIMIT_BYTES, ""),
     val autoLimitChoices: List<SizeChoice> = emptyList(),
     val autoOnMobile: Boolean = false,
     val afterPlayed: DaysChoice = DaysChoice(DownloadPolicy.DEFAULT_DELETE_AFTER_PLAYED_DAYS),
-    val afterPlayedChoices: List<DaysChoice> = DownloadPolicy.AFTER_PLAYED_CHOICES.map(::DaysChoice),
+    val afterPlayedChoices: List<DaysChoice> = AFTER_PLAYED_CHOICES.map(::DaysChoice),
     val unplayed: DaysChoice = DaysChoice(DownloadPolicy.DEFAULT_DELETE_UNPLAYED_DAYS),
-    val unplayedChoices: List<DaysChoice> = DownloadPolicy.UNPLAYED_CHOICES.map(::DaysChoice),
+    val unplayedChoices: List<DaysChoice> = UNPLAYED_CHOICES.map(::DaysChoice),
     val askBeforeMobile: Boolean = true,
     val allowRoaming: Boolean = false,
     val hideUnplayable: Boolean = false,
@@ -78,7 +66,7 @@ class DownloadSettingsViewModel internal constructor(private val graph: AppGraph
             autoDownload = p.autoDownload,
             autoCount = p.autoCount,
             autoLimit = SizeChoice(p.autoLimitBytes, Sizes.bytes(p.autoLimitBytes)),
-            autoLimitChoices = DownloadPolicy.AUTO_LIMIT_CHOICES.map { SizeChoice(it, Sizes.bytes(it)) },
+            autoLimitChoices = AUTO_LIMIT_CHOICES.map { SizeChoice(it, Sizes.bytes(it)) },
             autoOnMobile = p.autoOnMobile,
             afterPlayed = DaysChoice(p.deleteAfterPlayedDays),
             unplayed = DaysChoice(p.deleteUnplayedAfterDays),

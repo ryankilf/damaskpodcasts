@@ -6,7 +6,6 @@ import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSettingsVie
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadRequests
 import uk.co.kilfeder.damask.podcasts.presentation.settings.LicencesViewModel
 
-import kotlinx.coroutines.flow.MutableStateFlow
 import uk.co.kilfeder.damask.podcasts.presentation.genres.ManageGenresViewModel
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
@@ -146,9 +145,6 @@ class AppGraph internal constructor(
 
     /** Feed refresh, by hand and by itself. */
     val feedRefreshes = FeedRefreshes(this)
-
-    /** Search text for Discover to open with ("Find more comedy" on an empty genre); taken once. */
-    internal val discoverSeed = MutableStateFlow<String?>(null)
 
     /** The one playback controller; the engine is created on first use, on the main thread. */
     val playback: PlaybackController by lazy {

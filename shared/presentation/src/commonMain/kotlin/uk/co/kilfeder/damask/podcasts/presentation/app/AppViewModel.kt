@@ -122,7 +122,7 @@ class AppViewModel internal constructor(private val graph: AppGraph) :
         }
     }
 
-    override fun onSelectTab(tab: Tab) = nav.update { it.select(tab) }
+    override fun onSelectTab(tab: Tab, discoverQuery: String?) = nav.update { it.select(tab, discoverQuery) }
 
     /** An import finished: go to Home, where the new shows are, and say how many were added. */
     override fun onImportFinished(count: Int) {

@@ -85,7 +85,7 @@ internal fun GenreQueueScreen(
     showHeader: Boolean = false,
     onBack: (() -> Unit)? = null,
     onLeave: () -> Unit = {},
-    onFindShows: () -> Unit = {},
+    onFindShows: (query: String) -> Unit = {},
     onManageDownloads: () -> Unit = {},
     viewModel: GenreQueueViewModel = viewModel(key = "genre-$categoryId") { graph.genreQueueViewModel(categoryId) },
 ) {
@@ -109,10 +109,7 @@ internal fun GenreQueueScreen(
         onBack = onBack,
         editing = editing,
         // "Find more comedy": Discover, searching for this genre's name.
-        onFindMore = {
-            viewModel.onFindMore()
-            onFindShows()
-        },
+        onFindMore = { onFindShows(state.genre.name) },
         selection = downloadSelecting(viewModel),
         onManageDownloads = onManageDownloads,
         modifier = modifier,

@@ -46,12 +46,20 @@ sealed interface Destination {
 }
 
 /**
+ * Search text Discover opens with ("Find more comedy" on an empty genre). Not a data class on
+ * purpose: each request is its own, so Discover takes it once however often it's shown again.
+ */
+class DiscoverQuery(val text: String)
+
+/**
  * Navigation state is shared (spec › Architecture › Thin UI rule): which tab, and what's pushed
  * on top of it. Each UI renders it its own way. Switching tab clears the pushed screens.
  */
 data class NavState(
     val tab: Tab = Tab.HOME,
     val stack: List<Destination> = emptyList(),
+    /** What Discover should search for when it opens, if something asked. */
+    val discoverQuery: DiscoverQuery? = null,
 ) {
     val top: Destination? get() = stack.lastOrNull()
 
@@ -60,7 +68,8 @@ data class NavState(
     /** null when there's nothing to go back to (the platform should handle back itself). */
     fun pop(): NavState? = if (stack.isEmpty()) null else copy(stack = stack.dropLast(1))
 
-    fun select(tab: Tab) = NavState(tab = tab)
+    fun select(tab: Tab, discoverQuery: String? = null) =
+        NavState(tab, discoverQuery = discoverQuery?.let(::DiscoverQuery))
 
     /**
      * Opens [destination] in the section it belongs to (a show in Shows, a genre in Genres), so

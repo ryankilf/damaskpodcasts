@@ -1,7 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.downloads
 
 import uk.co.kilfeder.damask.podcasts.core.model.GIBIBYTE
-import uk.co.kilfeder.damask.podcasts.core.model.MEBIBYTE
 import uk.co.kilfeder.damask.podcasts.core.model.HALF_YEAR_DAYS
 import uk.co.kilfeder.damask.podcasts.core.model.DAY_MS
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
@@ -31,12 +30,6 @@ data class DownloadPolicy(
         const val DEFAULT_AUTO_LIMIT_BYTES = GIBIBYTE
         const val DEFAULT_DELETE_AFTER_PLAYED_DAYS = 1
         const val DEFAULT_DELETE_UNPLAYED_DAYS = HALF_YEAR_DAYS
-
-        /** The pickers' choices (null = Never), in the order they're listed. */
-        val AUTO_COUNT_CHOICES = listOf(1, 3, 5, 10, 20)
-        val AUTO_LIMIT_CHOICES = listOf(250, 500, 1024, 2048, 5120).map { it * MEBIBYTE }
-        val AFTER_PLAYED_CHOICES = listOf(null, 1, 3, 7)
-        val UNPLAYED_CHOICES = listOf(null, 7, 30, 91, DEFAULT_DELETE_UNPLAYED_DAYS, 365)
     }
 }
 

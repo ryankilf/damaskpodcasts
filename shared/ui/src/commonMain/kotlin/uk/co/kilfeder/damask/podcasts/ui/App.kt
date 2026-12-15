@@ -240,8 +240,8 @@ internal class ShellActions(
         onNavigate(destination)
     }
 
-    /** Search: Discover's tab. */
-    fun onSearch() = onSelectTab(Tab.SEARCH)
+    /** Search: Discover's tab, searching for [query] if given ("Find more comedy"). */
+    fun onSearch(query: String? = null) = onSelectTab(Tab.SEARCH, query)
 
     fun onImport() = onNavigate(Destination.Import)
 

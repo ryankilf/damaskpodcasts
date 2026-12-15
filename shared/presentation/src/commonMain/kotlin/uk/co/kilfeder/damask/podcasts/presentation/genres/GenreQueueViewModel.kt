@@ -94,9 +94,5 @@ class GenreQueueViewModel internal constructor(
         viewModelScope.launch { graph.setGenreOrder(id, order.toGenreOrder(), currentShows()) }
     }
 
-    /** "Find more comedy" on an empty genre: Discover opens searching for the genre's name. */
-    fun onFindMore() {
-        graph.discoverSeed.value = uiState.value.genre.name
-    }
     private suspend fun currentShows() = graph.rotation.first().library.showsIn(id).map { it.id }
 }

@@ -27,6 +27,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppUiState
 import uk.co.kilfeder.damask.podcasts.presentation.episodes.EpisodeId
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Destination
+import uk.co.kilfeder.damask.podcasts.presentation.navigation.NavState
 import uk.co.kilfeder.damask.podcasts.presentation.navigation.Tab
 import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 import uk.co.kilfeder.damask.podcasts.ui.components.FadeThrough
@@ -154,7 +155,7 @@ private fun PanesFor(state: AppUiState, graph: AppGraph, actions: ShellActions, 
         // Notes and the player swap in the right pane; both are keyed on the episode, so changing
         // episode fades too.
         else -> TwoPanes(
-            left = { ListPane(title, it) { m -> TabContent(tab, graph, actions, m) } },
+            left = { ListPane(title, it) { m -> TabContent(state.nav, graph, actions, m) } },
             right = { m ->
                 // An opened episode, its notes, or else whatever's playing.
                 val shownTop = top as? Destination.ShowNotes ?: top as? Destination.Episode
@@ -216,14 +217,14 @@ private fun SinglePane(state: AppUiState, graph: AppGraph, actions: ShellActions
                 onPreviewShow = { actions.onReplace(Destination.Show(it)) },
                 modifier = readable,
             )
-            null -> TabContent(state.nav.tab, graph, actions, readable)
+            null -> TabContent(state.nav, graph, actions, readable)
         }
     }
 }
 
 @Composable
-private fun TabContent(tab: Tab, graph: AppGraph, actions: ShellActions, modifier: Modifier = Modifier) {
-    when (tab) {
+private fun TabContent(nav: NavState, graph: AppGraph, actions: ShellActions, modifier: Modifier = Modifier) {
+    when (nav.tab) {
         Tab.HOME -> HomeScreen(
             graph = graph,
             onSearch = actions::onSearch,
@@ -244,6 +245,7 @@ private fun TabContent(tab: Tab, graph: AppGraph, actions: ShellActions, modifie
         )
         Tab.SEARCH -> DiscoverScreen(
             graph = graph,
+            openedWith = nav.discoverQuery,
             onOpenShow = actions::onOpenShow,
             // A show you haven't subscribed to isn't in Shows: its preview opens here, in Discover.
             onPreviewShow = { actions.onNavigate(Destination.Show(it)) },

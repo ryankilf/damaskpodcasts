@@ -2,6 +2,7 @@ package uk.co.kilfeder.damask.podcasts.presentation.downloads
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import uk.co.kilfeder.damask.podcasts.core.downloads.AudioTransfer
 
 /** The kinds of network downloads tell apart (spec › Storage › Networks). */
 enum class NetworkType { NONE, WIFI, MOBILE, ROAMING }
@@ -51,7 +52,7 @@ interface StreamingCache {
 
     companion object {
         /** [copyTo] copies a chunk at a time, the size downloads use. */
-        const val COPY_CHUNK_BYTES: Int = uk.co.kilfeder.damask.podcasts.core.model.COPY_CHUNK_BYTES
+        const val COPY_CHUNK_BYTES: Int = AudioTransfer.COPY_CHUNK_BYTES
     }
 }
 

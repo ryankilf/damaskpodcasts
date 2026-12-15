@@ -1,6 +1,5 @@
 package uk.co.kilfeder.damask.podcasts.presentation.app
 
-import uk.co.kilfeder.damask.podcasts.core.data.desktopDataDirectory
 import uk.co.kilfeder.damask.podcasts.core.data.desktopDriverFactory
 import uk.co.kilfeder.damask.podcasts.core.net.HttpClients
 import uk.co.kilfeder.damask.podcasts.presentation.playback.AudioEngine
@@ -11,7 +10,7 @@ fun AppGraph.Companion.create(engineFactory: () -> AudioEngine): AppGraph {
     // `./gradlew :desktopApp:run` sets this, so development runs log every HTTP request to stderr.
     HttpClients.logRequests = System.getProperty("damask.httpLog") == "true"
     return AppGraph(
-        desktopDriverFactory(desktopDataDirectory().resolve("damask.db")),
+        desktopDriverFactory(),
         engineFactory = engineFactory,
         downloadPlatform = DesktopDownloads,
         licencesJson = { AppGraph::class.java.getResource(LICENCES_RESOURCE)?.readText() },

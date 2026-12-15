@@ -40,7 +40,9 @@ its page with the genre sheet. The behaviour is in [spec › Search](../../spec.
   [`SingleShow.prepare`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/SingleShow.kt), the same
   [`CandidateReader.read`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/ImportCandidate.kt) [import](import-opml.md) uses. The genre comes first from Apple's
   genres through
-  [`CategoryPrefill.categoryForAppleGenres`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/CategoryPrefill.kt),
+  [`CategoryPrefill.categoryForAppleGenres`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/CategoryPrefill.kt)
+  (which of them is the main one is Apple's taxonomy,
+  [`AppleCategories.mainOf`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/AppleCategories.kt)),
   else from the feed's own category.
 - [`SingleShow.store`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/SingleShow.kt)
   stores it unsubscribed through

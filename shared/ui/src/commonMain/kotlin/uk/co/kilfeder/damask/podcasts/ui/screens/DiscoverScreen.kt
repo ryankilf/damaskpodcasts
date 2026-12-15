@@ -59,6 +59,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.discover.DiscoverRowState
 import uk.co.kilfeder.damask.podcasts.presentation.discover.DiscoverRowUi
 import uk.co.kilfeder.damask.podcasts.presentation.discover.DiscoverUiState
 import uk.co.kilfeder.damask.podcasts.presentation.discover.DiscoverViewModel
+import uk.co.kilfeder.damask.podcasts.presentation.navigation.DiscoverQuery
 import uk.co.kilfeder.damask.podcasts.ui.components.SearchField
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.discover_busy
@@ -97,6 +98,7 @@ private class DiscoverActions(
 @Composable
 internal fun DiscoverScreen(
     graph: AppGraph,
+    openedWith: DiscoverQuery?,
     onOpenShow: (String) -> Unit,
     onPreviewShow: (String) -> Unit,
     onAddFeed: () -> Unit,
@@ -104,6 +106,8 @@ internal fun DiscoverScreen(
     viewModel: DiscoverViewModel = viewModel { graph.discoverViewModel() },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Opened to search for something ("Find more comedy"): the ViewModel takes each request once.
+    LaunchedEffect(openedWith) { viewModel.onOpenedWith(openedWith) }
     val preview by rememberUpdatedState(onPreviewShow)
     // A show you don't have opens once its feed has been read.
     LaunchedEffect(state.openShowId) {

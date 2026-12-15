@@ -9,7 +9,8 @@ import uk.co.kilfeder.damask.podcasts.presentation.playback.PlaySource
 
 /** Moving around the app: what any screen in the shell may ask for. [AppViewModel] answers. */
 interface AppNavigation {
-    fun onSelectTab(tab: Tab)
+    /** Switches tab; [discoverQuery] is the search Discover opens with ("Find more comedy"). */
+    fun onSelectTab(tab: Tab, discoverQuery: String? = null)
 
     fun onNavigate(destination: Destination)
 

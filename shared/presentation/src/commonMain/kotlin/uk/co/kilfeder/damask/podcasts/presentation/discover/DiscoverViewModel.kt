@@ -22,6 +22,8 @@ import uk.co.kilfeder.damask.podcasts.core.rotation.Library
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.app.stateInUi
+import uk.co.kilfeder.damask.podcasts.presentation.navigation.DiscoverQuery
+import uk.co.kilfeder.damask.podcasts.presentation.navigation.NavState
 
 /** Wait this long after the last keystroke before searching (spec › Search: never per keystroke). */
 private const val TYPING_PAUSE_MS = 500L
@@ -92,16 +94,13 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
             )
         }.stateInUi(viewModelScope, DiscoverUiState())
 
-    init {
-        // Opened with search text from elsewhere ("Find more comedy"): take it once.
-        viewModelScope.launch {
-            graph.discoverSeed.collect { seed ->
-                if (seed != null) {
-                    query.value = seed
-                    graph.discoverSeed.value = null
-                }
-            }
-        }
+    private var taken: DiscoverQuery? = null
+
+    /** Opened with search text from elsewhere ("Find more comedy", in [NavState]): taken once. */
+    fun onOpenedWith(seed: DiscoverQuery?) {
+        if (seed == null || seed === taken) return
+        taken = seed
+        query.value = seed.text
     }
 
     fun onQueryChange(text: String) {

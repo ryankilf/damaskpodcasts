@@ -82,11 +82,12 @@ Behaviour: [spec › The Downloads list](../../spec.md#the-downloads-list) and
   [`Downloads.settings`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/Downloads.kt)
   into
   [`DownloadSettingsUiState`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadSettingsViewModel.kt),
-  with the pickers' choices from
-  [`DownloadPolicy`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadModel.kt)
-  (`AUTO_COUNT_CHOICES`, `AUTO_LIMIT_CHOICES`, `AFTER_PLAYED_CHOICES`, `UNPLAYED_CHOICES`).
+  with the pickers' choices beside it
+  (`AUTO_COUNT_CHOICES`, `AUTO_LIMIT_CHOICES`, `AFTER_PLAYED_CHOICES`, `UNPLAYED_CHOICES`) and the
+  defaults from
+  [`DownloadPolicy`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/downloads/DownloadModel.kt).
   A number of days is worded the way people say it by
-  [`Period.of`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/downloads/DownloadSettingsViewModel.kt).
+  [`Period.of`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/format/Period.kt).
 - The screen uses Settings' own rows,
   [`SwitchRow`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/SettingRows.kt)
   and [`LinkRow`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/SettingRows.kt),

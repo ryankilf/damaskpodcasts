@@ -1,6 +1,6 @@
 package uk.co.kilfeder.damask.podcasts.core.downloads
 
-import uk.co.kilfeder.damask.podcasts.core.model.COPY_CHUNK_BYTES
+import uk.co.kilfeder.damask.podcasts.core.model.KIBIBYTE
 import io.ktor.http.HttpStatusCode
 import io.ktor.client.HttpClient
 import okio.FileSystem
@@ -70,5 +70,10 @@ class AudioTransfer(
         if (total != null && done < total) throw TransferFailed(null, "The connection closed early")
         if (done == 0L) throw TransferFailed(null, "The server sent nothing")
         return done
+    }
+
+    companion object {
+        /** How much audio is copied to a file at a time: a download, or Android's copy of what it streamed. */
+        const val COPY_CHUNK_BYTES: Int = (64 * KIBIBYTE).toInt()
     }
 }

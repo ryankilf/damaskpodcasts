@@ -41,8 +41,11 @@ genre and what autoplay plays next in it. The behaviour is in
   ([`PlaySource.Genre`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/playback/PlaySource.kt)),
   so [`Autoplay.next`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/playback/Autoplay.kt)
   carries on down this queue.
-- An empty genre offers Find more, which seeds Discover with the genre's name
-  ([`GenreQueueViewModel.onFindMore`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/genres/GenreQueueViewModel.kt)).
+- An empty genre offers Find more, which opens Discover searching for the genre's name: the
+  query travels with the navigation
+  ([`NavState.select`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/navigation/Navigation.kt),
+  as a [`DiscoverQuery`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/navigation/Navigation.kt)),
+  and [`DiscoverViewModel.onOpenedWith`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/DiscoverViewModel.kt) takes it once.
 
 ## Changing the order
 

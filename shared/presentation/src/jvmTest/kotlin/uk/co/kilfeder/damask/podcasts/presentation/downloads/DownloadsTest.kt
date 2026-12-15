@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import uk.co.kilfeder.damask.podcasts.core.data.desktopDriverFactory
 import uk.co.kilfeder.damask.podcasts.core.downloads.AudioTransfer
+import uk.co.kilfeder.damask.podcasts.presentation.format.Period
+import uk.co.kilfeder.damask.podcasts.presentation.format.PeriodUnit
 import uk.co.kilfeder.damask.podcasts.core.downloads.DownloadState
 import uk.co.kilfeder.damask.podcasts.core.model.DownloadOrigin
 import uk.co.kilfeder.damask.podcasts.core.model.EpisodeKey

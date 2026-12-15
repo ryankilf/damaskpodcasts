@@ -42,6 +42,17 @@ object AppleCategories {
     /** The canonical top-level name for whatever the feed wrote, or null if unrecognised. */
     fun normalise(raw: String): String? = BY_KEY[key(raw)]
 
+    /**
+     * The top-level category and subcategory ("" for none) that Apple's [genres] for a show mean,
+     * main one first: a category such as "History", or a subcategory such as "Daily News" followed
+     * by its parent "News". null when none of them is one of Apple's.
+     */
+    fun mainOf(genres: List<String>): Pair<String, String>? {
+        val main = genres.firstOrNull() ?: return null
+        return normalise(main)?.let { it to "" }
+            ?: genres.drop(1).firstNotNullOfOrNull(::normalise)?.let { parent -> parent to main }
+    }
+
     /** Case-, punctuation- and `&`/`and`-insensitive: "Health &amp; Fitness" == "health and fitness". */
     private fun key(name: String): String =
         name.lowercase().replace("&", "and").filter { it.isLetterOrDigit() }

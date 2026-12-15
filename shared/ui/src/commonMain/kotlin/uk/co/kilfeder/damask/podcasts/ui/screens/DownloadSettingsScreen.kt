@@ -26,7 +26,7 @@ import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DaysChoice
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSettingsUiState
 import uk.co.kilfeder.damask.podcasts.presentation.downloads.DownloadSettingsViewModel
-import uk.co.kilfeder.damask.podcasts.presentation.downloads.PeriodUnit
+import uk.co.kilfeder.damask.podcasts.presentation.format.PeriodUnit
 import uk.co.kilfeder.damask.podcasts.ui.components.ChoiceDialog
 import uk.co.kilfeder.damask.podcasts.ui.resources.Res
 import uk.co.kilfeder.damask.podcasts.ui.resources.dl_after_played
