@@ -8,6 +8,8 @@ import uk.co.kilfeder.damask.podcasts.core.data.LibraryRepository
 import uk.co.kilfeder.damask.podcasts.core.data.inMemoryDriver
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedFetcher
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedReader
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedWriter
 import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
 import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
 import java.io.File
@@ -29,7 +31,8 @@ class RealOpmlSmokeTest {
         val db = DamaskDatabase(inMemoryDriver())
         val clock = DeviceClock(db) { System.currentTimeMillis() }
         val store = FeedRepository(db, clock)
-        val importer = OpmlImporter(FeedFetcher.create(), store, CategoryPrefill(db))
+        val reader = CandidateReader(FeedReader(FeedFetcher.create()), CategoryPrefill(db))
+        val importer = OpmlImporter(reader, FeedWriter(store, nowMs = clock::nowMs), CategoryPrefill(db))
 
         val started = System.currentTimeMillis()
         val candidates = importer.prepare(opml.readText())

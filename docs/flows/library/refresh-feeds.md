@@ -38,8 +38,10 @@ on the device; nothing of ours sits in between. The behaviour is in
   [`FEED_CONCURRENCY`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFanOut.kt)
   at a time.
 - For each show, [`FeedRefresher.refresh`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedRefresher.kt)
-  skips unsubscribed ones and reads the cache headers saved last time with
-  [`FeedRepository.fetchState`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).
+  skips unsubscribed ones: it reads where the feed is and the cache headers saved last time with
+  [`FeedRepository.feedSource`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt),
+  then reads the feed with [`FeedReader.read`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedReader.kt),
+  the one reader import and Discover use too.
 - [`FeedFetcher.fetch`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFetcher.kt)
   sends a conditional request on
   [`HttpClients.feeds`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpClients.kt),
@@ -54,7 +56,8 @@ on the device; nothing of ours sits in between. The behaviour is in
   and [`isPermanent`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpFailures.kt);
   an upgrade to HTTPS alone isn't a move ([`FeedUrl.same`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/sync/FeedUrl.kt)).
 - The response becomes a
-  [`FetchResult`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFetcher.kt).
+  [`FetchResult`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFetcher.kt),
+  which the reader turns into a [`FeedRead`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedReader.kt): read, not modified, or unreadable.
   Errors are named once, as a [`FeedProblem`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt), in
   [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt)
   and [`describeNetworkFailure`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt),
@@ -66,23 +69,30 @@ on the device; nothing of ours sits in between. The behaviour is in
 - Unavailable or failed: [`FeedRepository.recordProblem`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
   stores a [`FeedStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
   and the short reason. Nothing is deleted.
-- Fetched: [`FeedParser.parse`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedParser.kt)
-  reads it (a parse error is recorded as failed). A permanent redirect, or a different
+- Fetched: the reader parses it with [`FeedParser.parse`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedParser.kt)
+  (a parse error is recorded as failed). A permanent redirect, or a different
   [`FeedDocument.newFeedUrl`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedDocument.kt),
   moves the show with
   [`FeedRepository.moveFeed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt),
   keeping its ID; an announced move also drops the old cache headers.
-- [`FeedRepository.applyFeed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
-  writes the channel, its categories and every episode in one transaction, through queries such as
-  [`upsertEpisode`](../../../shared/core/src/commonMain/sqldelight/uk/co/kilfeder/damask/podcasts/core/db/Feed.sq),
-  then prunes, notes whether the feed offered more than it kept, and saves the new cache headers.
-- Pruning asks [`Retention.episodesToPrune`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt),
+- [`FeedWriter.apply`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedWriter.kt)
+  stores it in one transaction:
+  [`FeedRepository.writeFeed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
+  writes the channel, its categories, every episode and the new cache headers, through queries such as
+  [`upsertEpisode`](../../../shared/core/src/commonMain/sqldelight/uk/co/kilfeder/damask/podcasts/core/db/Feed.sq);
+  then it prunes and notes whether the feed offered more than it kept
+  ([`FeedRepository.setReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)).
+- Pruning is the writer's call: it asks [`Retention.episodesToPrune`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt),
   which keeps everything for a whole show ([`Show.wholeFeed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt)),
   else as far back as [`Show.queueReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt),
-  plus anything pinned. Only the feed cache is pruned.
+  plus anything pinned, about the show as stored
+  ([`FeedRepository.cachedShow`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)),
+  and [`FeedRepository.deleteEpisodes`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
+  drops the rest. Only the feed cache is pruned.
 - Loading a show whole is
   [`FeedRefresher.loadWhole`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedRefresher.kt):
-  the feed with no cache headers, then each next page in turn. Only when every page came is the
+  [`FeedReader.read`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedReader.kt) with all pages, the feed with no cache headers, then each next
+  page in turn, up to its `MAX_FEED_PAGES`. Only when every page came is the
   show marked whole; otherwise it still has more, and its page offers it again.
 - The writes change what
   [`AppGraph.library`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/app/AppGraph.kt)
@@ -95,5 +105,6 @@ on the device; nothing of ours sits in between. The behaviour is in
 - What a status or failure means: [`describeStatus`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt). Its wording: [`feedProblemText`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/FeedProblemText.kt).
 - Timeouts, retries and the user agent: [`HttpClients`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpClients.kt).
 - Asking for an address securely: [`secureUrl`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/net/HttpsUpgrade.kt).
-- Moves and what a fetch writes: [`FeedRefresher`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedRefresher.kt) and [`FeedRepository`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).
+- Reading a feed and its later pages: [`FeedReader`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedReader.kt).
+- Moves: [`FeedRefresher`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedRefresher.kt). What a fetch writes and keeps: [`FeedWriter`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedWriter.kt), on [`FeedRepository`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).
 - What is kept: [`Retention`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/retention/Retention.kt) and [`Show.queueReach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/model/Show.kt).

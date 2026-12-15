@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.directory.DirectoryResult
 import uk.co.kilfeder.damask.podcasts.core.directory.DirectoryShow
 import uk.co.kilfeder.damask.podcasts.core.directory.deviceRegion
-import uk.co.kilfeder.damask.podcasts.core.importer.ImportCandidate
 import uk.co.kilfeder.damask.podcasts.core.rotation.Library
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
@@ -112,11 +111,16 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
     /** Try again, after the directory couldn't be reached or was busy. */
     fun onRetry() = attempt.update { it + 1 }
 
-    /** Subscribe: in Apple's genre for it (else its feed's), straight away. */
-    fun onSubscribe(key: String) = withFeed(key, DiscoverRowState.SUBSCRIBING) { candidate ->
-        // The app's scope: the subscription finishes even if you leave Discover straight away.
-        graph.scope.launch {
-            graph.onDb { graph.importer.confirm(listOf(candidate to candidate.suggestedCategory)) }
+    /** Subscribe: in Apple's genre for it (else its feed's), straight away; a failure shows on the row. */
+    fun onSubscribe(key: String) {
+        val show = shown(key) ?: return
+        if (key in fetching.value) return
+        fetching.update { it + (key to DiscoverRowState.SUBSCRIBING) }
+        problems.update { it - key }
+        viewModelScope.launch {
+            val added = graph.previews.add(show.title, show.feedUrl, show.genres, subscribe = true)
+            if (added is ShowAdded.Unreadable) problems.update { it + (key to added.reason) }
+            fetching.update { it - key }
         }
     }
 
@@ -132,23 +136,6 @@ class DiscoverViewModel internal constructor(private val graph: AppGraph) : View
     /** The screen has opened [DiscoverUiState.openShowId]. */
     fun onShowOpened() {
         openShowId.value = null
-    }
-
-    /** Reads the feed for the result [key] (its row shows [why]), then [then]; a failure shows on the row. */
-    private fun withFeed(key: String, why: DiscoverRowState, then: suspend (ImportCandidate) -> Unit) {
-        val show = shown(key) ?: return
-        if (key in fetching.value) return
-        fetching.update { it + (key to why) }
-        problems.update { it - key }
-        viewModelScope.launch {
-            val candidate = graph.onDbSuspend { graph.importer.prepareFeed(show.title, show.feedUrl, show.genres) }
-            if (candidate.feed == null) {
-                problems.update { it + (key to candidate.problem.toUi()) }
-            } else {
-                then(candidate)
-            }
-            fetching.update { it - key }
-        }
     }
 
     private fun results(

@@ -42,8 +42,12 @@ import uk.co.kilfeder.damask.podcasts.core.data.createDatabase
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedFetcher
 import uk.co.kilfeder.damask.podcasts.core.net.HttpClients
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedReader
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedRefresher
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedWriter
+import uk.co.kilfeder.damask.podcasts.core.importer.CandidateReader
 import uk.co.kilfeder.damask.podcasts.core.importer.OpmlImporter
+import uk.co.kilfeder.damask.podcasts.core.importer.SingleShow
 import uk.co.kilfeder.damask.podcasts.core.rotation.Library
 import uk.co.kilfeder.damask.podcasts.core.rotation.Rotation
 import uk.co.kilfeder.damask.podcasts.core.rules.ListeningRules
@@ -103,15 +107,20 @@ class AppGraph internal constructor(
     internal val db: DamaskDatabase = driverFactory.createDatabase()
     private val clock = DeviceClock(db, wallClockMs)
     internal val listening = ListeningRepository(db, clock)
-    internal val feeds = FeedRepository(db, clock, rules)
+    internal val feeds = FeedRepository(db, clock)
     internal val shows = ShowRepository(db, clock)
     internal val genres = GenreRepository(db, clock)
     internal val preferences = UserPreferencesRepository(db)
     internal val episodes = EpisodeRepository(db)
     internal val downloadRepository = DownloadRepository(db)
     internal val libraryRepository = LibraryRepository(db)
-    internal val importer = OpmlImporter(fetcher, feeds, CategoryPrefill(db))
-    internal val refresher = FeedRefresher(fetcher, feeds)
+    private val prefill = CategoryPrefill(db)
+    private val feedReader = FeedReader(fetcher)
+    private val feedWriter = FeedWriter(feeds, rules, clock::nowMs)
+    private val candidates = CandidateReader(feedReader, prefill)
+    internal val importer = OpmlImporter(candidates, feedWriter, prefill)
+    internal val singleShow = SingleShow(candidates, feedWriter, prefill)
+    internal val refresher = FeedRefresher(feedReader, feeds, feedWriter)
     internal val previews by lazy { ShowPreviews(this) }
 
     /** Artwork client: the shared HTTP client (retries, timeouts, http -> https), following redirects. */

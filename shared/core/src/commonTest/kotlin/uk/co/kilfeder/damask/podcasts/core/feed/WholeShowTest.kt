@@ -21,10 +21,11 @@ class WholeShowTest {
     private val driver = inMemoryDriver()
     private val db = DamaskDatabase(driver)
     private val store = FeedRepository(db, DeviceClock(db) { NOW_MS })
+    private val writer = FeedWriter(store) { NOW_MS }
     private val web = MockFeeds()
-    private val refresher = FeedRefresher(web.fetcher, store)
+    private val refresher = FeedRefresher(FeedReader(web.fetcher), store, writer)
     private val url = "https://zeta.example.com/feed"
-    private val id = store.subscribe(url, Category.UNCATEGORISED_ID, feed = null)
+    private val id = writer.subscribe(url, Category.UNCATEGORISED_ID, feed = null)
 
     @AfterTest
     fun close() = driver.close()

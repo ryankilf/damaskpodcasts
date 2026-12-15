@@ -16,6 +16,13 @@ import uk.co.kilfeder.damask.podcasts.core.net.isRedirect
 import uk.co.kilfeder.damask.podcasts.core.net.needsLogin
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 
+/** A successfully fetched and parsed feed, with the cache headers to send next time. */
+data class FetchedFeed(
+    val document: FeedDocument,
+    val etag: String? = null,
+    val lastModified: String? = null,
+)
+
 sealed interface FetchResult {
     data class Fetched(
         val body: String,

@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedAddress
-import uk.co.kilfeder.damask.podcasts.core.feed.FeedProblem
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
 import uk.co.kilfeder.damask.podcasts.presentation.app.AppGraph
 
@@ -59,19 +58,13 @@ class AddFeedViewModel internal constructor(private val graph: AppGraph) : ViewM
                 state.value = AddFeedUiState(added = AddedFeed(mine.id.value, subscribed = true))
                 return@launch
             }
-            val candidate = graph.onDbSuspend { graph.importer.prepareFeed("", url) }
-            state.value = if (candidate.feed == null) {
-                val problem = if (candidate.problem == FeedProblem.NEEDS_LOGIN) {
-                    AddFeedProblem.NeedsLogin
-                } else {
-                    AddFeedProblem.Unreadable(candidate.problem.toUi())
+            state.value = when (val result = graph.previews.add("", url, subscribe = false)) {
+                is ShowAdded.Unreadable -> AddFeedUiState(problem = result.reason.asAddFeedProblem())
+                is ShowAdded.Stored -> {
+                    // Open it once the library has it, so its page never flashes "not found".
+                    val stored = graph.library.first { result.id in it.showsById }.showsById.getValue(result.id)
+                    AddFeedUiState(added = AddedFeed(result.id.value, subscribed = stored.subscribed))
                 }
-                AddFeedUiState(problem = problem)
-            } else {
-                val id = graph.onDb { graph.importer.preview(candidate) }
-                // Open it once the library has it, so its page never flashes "not found".
-                val stored = graph.library.first { id in it.showsById }.showsById.getValue(id)
-                AddFeedUiState(added = AddedFeed(id.value, subscribed = stored.subscribed))
             }
         }
     }
@@ -85,4 +78,9 @@ class AddFeedViewModel internal constructor(private val graph: AppGraph) : ViewM
     fun onEdit() {
         if (state.value.problem != null) state.value = AddFeedUiState()
     }
+}
+
+private fun FeedProblemUi.asAddFeedProblem(): AddFeedProblem = when (this) {
+    FeedProblemUi.NEEDS_LOGIN -> AddFeedProblem.NeedsLogin
+    else -> AddFeedProblem.Unreadable(this)
 }

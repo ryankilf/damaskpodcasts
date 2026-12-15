@@ -36,14 +36,15 @@ its page with the genre sheet. The behaviour is in [spec › Search](../../spec.
   so the page opens at once with Apple's details
   ([`PreviewState.Loading`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/ShowPreviews.kt)).
 - On the app's scope it reads the feed with
-  [`OpmlImporter.prepareFeed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/OpmlImporter.kt),
-  the same fetch and prefill [import](import-opml.md) uses. The genre comes first from Apple's
+  [`ShowPreviews.add`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/ShowPreviews.kt) and
+  [`SingleShow.prepare`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/SingleShow.kt), the same
+  [`CandidateReader.read`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/ImportCandidate.kt) [import](import-opml.md) uses. The genre comes first from Apple's
   genres through
   [`CategoryPrefill.categoryForAppleGenres`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/CategoryPrefill.kt),
   else from the feed's own category.
-- [`OpmlImporter.preview`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/OpmlImporter.kt)
+- [`SingleShow.store`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/SingleShow.kt)
   stores it unsubscribed through
-  [`FeedRepository.subscribe`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
+  [`FeedWriter.subscribe`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedWriter.kt)
   with `subscribe = false`. A show already stored keeps its genre and subscription. A feed that
   can't be read becomes
   [`PreviewState.Failed`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/ShowPreviews.kt),
@@ -58,12 +59,11 @@ its page with the genre sheet. The behaviour is in [spec › Search](../../spec.
 
 - From a result: Subscribe calls
   [`DiscoverViewModel.onSubscribe`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/DiscoverViewModel.kt),
-  which reads the feed with
-  [`OpmlImporter.prepareFeed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/OpmlImporter.kt)
-  (the row shows a spinner), then subscribes on the app's scope with
-  [`OpmlImporter.confirm`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/OpmlImporter.kt)
-  in the suggested genre. A feed that can't be read shows its reason on the row and nothing is
-  written.
+  which reads the feed and subscribes with
+  [`ShowPreviews.add`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/discover/ShowPreviews.kt)
+  (the row shows a spinner): the same steps as opening one, but subscribed, in the suggested
+  genre. Once read, it's stored even if you leave Discover. A feed that can't be read shows its
+  reason on the row and nothing is written.
 - From the show's page: Subscribe, in
   [`ShowActions`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/ShowParts.kt),
   calls [`ShowViewModel.onSubscribe`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/shows/ShowViewModel.kt),
@@ -80,5 +80,5 @@ its page with the genre sheet. The behaviour is in [spec › Search](../../spec.
 
 - The request and what's kept from a result: [`AppleDirectory`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/directory/AppleDirectory.kt).
 - Apple's genre to ours: [`CategoryPrefill.categoryForAppleGenres`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/CategoryPrefill.kt).
-- Previewing versus subscribing: [`FeedRepository.subscribe`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).
+- Previewing versus subscribing: [`FeedRepository.saveShow`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).
 - Matching a result to a show you have: [`FeedUrl.normalise`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/sync/FeedUrl.kt).

@@ -1,31 +1,13 @@
 package uk.co.kilfeder.damask.podcasts.core.importer
 
-import uk.co.kilfeder.damask.podcasts.core.feed.FeedProblem
-import uk.co.kilfeder.damask.podcasts.core.feed.FEED_CONCURRENCY
-import uk.co.kilfeder.damask.podcasts.core.feed.fetchEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import uk.co.kilfeder.damask.podcasts.core.data.CategoryPrefill
-import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
-import uk.co.kilfeder.damask.podcasts.core.data.FetchedFeed
-import uk.co.kilfeder.damask.podcasts.core.feed.FeedFetcher
-import uk.co.kilfeder.damask.podcasts.core.feed.FeedParseException
-import uk.co.kilfeder.damask.podcasts.core.feed.FeedParser
-import uk.co.kilfeder.damask.podcasts.core.feed.FetchResult
+import uk.co.kilfeder.damask.podcasts.core.feed.FEED_CONCURRENCY
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedWriter
+import uk.co.kilfeder.damask.podcasts.core.feed.fetchEach
 import uk.co.kilfeder.damask.podcasts.core.model.CategoryId
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
-
-/** One row of the confirm-or-change category list. */
-data class ImportCandidate(
-    val entry: OpmlEntry,
-    /** The feed's own title when it could be fetched, else the OPML's. */
-    val title: String,
-    val imageUrl: String?,
-    val suggestedCategory: CategoryId,
-    /** null when the feed couldn't be fetched or read; it can still be subscribed and retried later. */
-    val feed: FetchedFeed?,
-    val problem: FeedProblem?,
-)
 
 /** Progress from [OpmlImporter.prepare]. */
 interface ImportListener {
@@ -45,8 +27,8 @@ interface ImportListener {
  * subscribe. Nothing is written until [confirm]; the user must confirm or change every category.
  */
 class OpmlImporter(
-    private val fetcher: FeedFetcher,
-    private val feeds: FeedRepository,
+    private val candidates: CandidateReader,
+    private val writer: FeedWriter,
     private val categories: CategoryPrefill,
 ) {
     /**
@@ -62,10 +44,10 @@ class OpmlImporter(
         categories.seedAppleCategories()
         val reporting = Mutex()
         listener.onStarted(entries)
-        val candidates = entries.withIndex().toList().fetchEach(concurrency) { (index, entry) ->
-            candidate(entry).also { reporting.withLock { listener.onFeedRead(index, it) } }
+        val read = entries.withIndex().toList().fetchEach(concurrency) { (index, entry) ->
+            candidates.read(entry).also { reporting.withLock { listener.onFeedRead(index, it) } }
         }
-        return candidates.sortedWith(compareBy<ImportCandidate> { it.title.lowercase() }.thenBy { it.entry.feedUrl })
+        return read.sortedWith(compareBy<ImportCandidate> { it.title.lowercase() }.thenBy { it.entry.feedUrl })
     }
 
     /**
@@ -76,51 +58,7 @@ class OpmlImporter(
         choices: List<Pair<ImportCandidate, CategoryId>>,
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
     ): List<ShowId> = choices.mapIndexed { index, (candidate, category) ->
-        feeds.subscribe(candidate.entry.feedUrl, category, candidate.feed)
+        writer.subscribe(candidate.entry.feedUrl, category, candidate.feed)
             .also { onProgress(index + 1, choices.size) }
     }
-
-    /**
-     * One show, as [prepare] does for each feed in a file: fetches [feedUrl] and prefills its
-     * category, from Apple's [appleGenres] when they map to one, else from the feed's own. Discover
-     * uses it, then [confirm] (Subscribe) or [preview] (opening a show you don't have).
-     */
-    suspend fun prepareFeed(
-        title: String,
-        feedUrl: String,
-        appleGenres: List<String> = emptyList(),
-    ): ImportCandidate {
-        categories.seedAppleCategories()
-        return candidate(OpmlEntry(title, feedUrl), categories.categoryForAppleGenres(appleGenres))
-    }
-
-    /** Stores [candidate]'s show and episodes without subscribing, so its page can open and play. */
-    fun preview(candidate: ImportCandidate): ShowId =
-        feeds.subscribe(candidate.entry.feedUrl, candidate.suggestedCategory, candidate.feed, subscribe = false)
-
-    private suspend fun candidate(entry: OpmlEntry, category: CategoryId? = null): ImportCandidate {
-        val (feed, problem) = fetch(entry.feedUrl)
-        val document = feed?.document
-        return ImportCandidate(
-            entry = entry,
-            title = document?.title?.takeIf { it.isNotBlank() } ?: entry.title,
-            imageUrl = document?.imageUrl,
-            suggestedCategory = category ?: categories.prefillCategory(document),
-            feed = feed,
-            problem = problem,
-        )
-    }
-
-    private suspend fun fetch(url: String): Pair<FetchedFeed?, FeedProblem?> =
-        when (val result = fetcher.fetch(url)) {
-            is FetchResult.Fetched -> try {
-                FetchedFeed(FeedParser.parse(result.body), result.etag, result.lastModified) to null
-            } catch (_: FeedParseException) {
-                null to FeedProblem.NOT_A_FEED
-            }
-            // Never asked for: a first read sends no validators.
-            FetchResult.NotModified -> null to FeedProblem.OTHER
-            is FetchResult.Unavailable -> null to FeedProblem.NEEDS_LOGIN
-            is FetchResult.Failed -> null to result.reason
-        }
 }

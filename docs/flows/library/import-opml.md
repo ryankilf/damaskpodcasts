@@ -27,9 +27,9 @@ and [spec › Screens](../../spec.md#screens) (Import); the pipeline is in [feed
 - Every feed is fetched through
   [`fetchEach`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFanOut.kt),
   [`FEED_CONCURRENCY`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFanOut.kt)
-  at a time, the same fan-out [refresh](refresh-feeds.md) uses. Each fetch is a plain
-  [`FeedFetcher.fetch`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFetcher.kt)
-  and [`FeedParser.parse`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedParser.kt);
+  at a time, the same fan-out [refresh](refresh-feeds.md) uses. Each feed is read by
+  [`CandidateReader.read`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/ImportCandidate.kt)
+  through [`FeedReader.read`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedReader.kt), the one reader refresh uses too;
   a failure keeps the row, with its [`FeedProblem`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedProblem.kt), put into words on the row by
   [`feedProblemText`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/components/FeedProblemText.kt).
 - As each feed comes back, the importer tells its
@@ -45,7 +45,7 @@ and [spec › Screens](../../spec.md#screens) (Import); the pipeline is in [feed
   [`selectPrefill`](../../../shared/core/src/commonMain/sqldelight/uk/co/kilfeder/damask/podcasts/core/db/AppleCategoryMap.sq),
   else Uncategorised.
 - The candidates come back sorted by title as
-  [`ImportCandidate`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/OpmlImporter.kt)s,
+  [`ImportCandidate`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/ImportCandidate.kt)s,
   and the ViewModel builds
   [`ImportUiState.Review`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/importer/ImportViewModel.kt):
   one [`ImportRowUi`](../../../shared/presentation/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/presentation/importer/ImportViewModel.kt)
@@ -64,10 +64,12 @@ and [spec › Screens](../../spec.md#screens) (Import); the pipeline is in [feed
   [`OpmlImporter.confirm`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/OpmlImporter.kt),
   reporting progress as it goes.
 - Each show is written by
-  [`FeedRepository.subscribe`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt):
+  [`FeedWriter.subscribe`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedWriter.kt)
+  in one transaction:
   its ID from [`ShowIds.fromFeedUrl`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/sync/ShowIds.kt),
-  the show row, then the feed already read through
-  [`FeedRepository.applyFeed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)
+  the show row ([`FeedRepository.saveShow`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt)),
+  then the feed already read through
+  [`FeedWriter.apply`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedWriter.kt)
   (see [refresh](refresh-feeds.md) for what that writes), and the genre's colour if it has none
   ([`assignMissingColours`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/GenreColours.kt)).
   A show whose feed failed is subscribed without episodes; the next refresh retries it.
@@ -86,5 +88,5 @@ and [spec › Screens](../../spec.md#screens) (Import); the pipeline is in [feed
 - Which outlines count, and de-duplication: [`Opml.parse`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/importer/Opml.kt).
 - How many feeds at once: [`FEED_CONCURRENCY`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedFanOut.kt).
 - The genre prefill: [`CategoryPrefill.prefillCategory`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/CategoryPrefill.kt) and [`AppleCategories`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/AppleCategories.kt).
-- What subscribing writes: [`FeedRepository.subscribe`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt).
+- What subscribing writes: [`FeedWriter.subscribe`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/feed/FeedWriter.kt).
 - The genre sheet: [`CategoryPicker`](../../../shared/ui/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/ui/screens/CategorySheet.kt).

@@ -8,21 +8,22 @@ Feeds are fetched on the device; nothing of ours sits in between. Search (Apple'
 sequenceDiagram
     participant UI
     participant OpmlImporter
-    participant FeedFetcher
+    participant FeedReader
     participant CategoryPrefill
-    participant FeedRepository
+    participant FeedWriter
     UI->>OpmlImporter: prepare(opml)
     OpmlImporter->>CategoryPrefill: seedAppleCategories()
     loop each feed, 8 at a time
-        OpmlImporter->>FeedFetcher: fetch(url)
+        OpmlImporter->>FeedReader: read(url)
         OpmlImporter->>CategoryPrefill: prefillCategory(feed)
     end
     OpmlImporter-->>UI: candidates, alphabetical
     UI->>OpmlImporter: confirm(candidate to category)
-    OpmlImporter->>FeedRepository: subscribe(url, category, feed)
+    OpmlImporter->>FeedWriter: subscribe(url, category, feed)
 ```
 
 - `Opml.parse` reads every `<outline xmlUrl=…>` at any depth and drops duplicates by normalised URL. A missing title becomes `""`, never the URL.
+- Each feed becomes an `ImportCandidate` through `CandidateReader`; Discover and a pasted link read one show the same way (`SingleShow`).
 - Nothing is written before `confirm`. Feeds that failed to fetch can still be confirmed; the next refresh retries them.
 - **Prefill:** the feed's first `itunes:category` is normalised (case, `&` vs `and`, and pre-2019 names like *Games & Hobbies* become *Leisure*; see `AppleCategories`). It's then looked up in `apple_category_map`, where an exact subcategory row beats the category's `''` row. Uncategorised if nothing maps.
 
@@ -61,6 +62,10 @@ The number pairs a response with its request; every attempt gets its own (retrie
 - Results: `Fetched`, `NotModified`, `Unavailable` (401/403), `Failed`. Failure reasons never contain the URL.
 - `FeedFetcher.createClient()` is the app's Ktor client: OkHttp on Android and desktop, Darwin on iOS. Tests use Ktor's `MockEngine` (`MockFeeds` in commonTest).
 
+## Reading: `FeedReader`
+
+Fetches a feed (with cache headers when it has them), parses it and, for a whole show, follows its RFC 5005 next-page links (up to `MAX_FEED_PAGES`). The result is a `FeedRead`: read (with any permanent move), not modified, or unreadable with its `FeedProblem`. Refresh, import and adding one show all read feeds through it.
+
 ## Parsing: `FeedParser`
 
 RSS 2.0 plus iTunes tags, on xmlutil's `KtXmlReader` in relaxed mode (`feed/Xml.kt` builds a small tree):
@@ -81,6 +86,8 @@ RSS 2.0 plus iTunes tags, on xmlutil's `KtXmlReader` in relaxed mode (`feed/Xml.
 | Not modified | Record the time |
 | Unavailable | Mark the feed `UNAVAILABLE`. Nothing is deleted; the UI will prompt to replace the URL |
 | Failed / unparseable | Mark `FAILED` with a short reason |
+
+Storing a fetched feed is `FeedWriter`'s job, for refresh, import and Discover alike: in one transaction it writes the feed through `FeedRepository`, asks `Retention` what to drop and notes whether the feed offered more. `FeedRepository` only reads and writes.
 
 ## Testing against real feeds
 

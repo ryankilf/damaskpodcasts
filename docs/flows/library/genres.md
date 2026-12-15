@@ -82,7 +82,7 @@ The behaviour is in [spec › Core concepts](../../spec.md#core-concepts) and
 - A genre with no colour gets one when it first has a show:
   [`assignMissingColours`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/GenreColours.kt)
   runs inside every write that can put a show in a genre
-  ([`FeedRepository.subscribe`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt),
+  ([`FeedRepository.saveShow`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/FeedRepository.kt),
   [`ShowRepository.setCategory`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/ShowRepository.kt),
   [`ShowRepository.setSubscribed`](../../../shared/core/src/commonMain/kotlin/uk/co/kilfeder/damask/podcasts/core/data/ShowRepository.kt)),
   and once at start-up from

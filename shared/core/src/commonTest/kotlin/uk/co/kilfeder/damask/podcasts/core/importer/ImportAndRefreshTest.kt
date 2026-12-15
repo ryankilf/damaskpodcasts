@@ -11,13 +11,17 @@ import uk.co.kilfeder.damask.podcasts.core.data.FeedStatus
 import uk.co.kilfeder.damask.podcasts.core.data.FeedRepository
 import uk.co.kilfeder.damask.podcasts.core.data.LibraryRepository
 import uk.co.kilfeder.damask.podcasts.core.data.inMemoryDriver
+import uk.co.kilfeder.damask.podcasts.core.data.showRow
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
 import uk.co.kilfeder.damask.podcasts.core.feed.AppleCategories
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedReader
 import uk.co.kilfeder.damask.podcasts.core.feed.FeedRefresher
+import uk.co.kilfeder.damask.podcasts.core.feed.FeedWriter
 import uk.co.kilfeder.damask.podcasts.core.feed.MockFeeds
 import uk.co.kilfeder.damask.podcasts.core.feed.RefreshOutcome
 import uk.co.kilfeder.damask.podcasts.core.feed.SampleFeeds
 import uk.co.kilfeder.damask.podcasts.core.model.Category
+import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.core.sync.ShowIds
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -29,12 +33,16 @@ class ImportAndRefreshTest {
     private val driver = inMemoryDriver()
     private val db = DamaskDatabase(driver)
     private val store = FeedRepository(db, DeviceClock(db) { NOW_MS })
+    private val writer = FeedWriter(store) { NOW_MS }
     private val web = MockFeeds()
-    private val importer = OpmlImporter(web.fetcher, store, CategoryPrefill(db))
-    private val refresher = FeedRefresher(web.fetcher, store)
+    private val reader = FeedReader(web.fetcher)
+    private val importer = OpmlImporter(CandidateReader(reader, CategoryPrefill(db)), writer, CategoryPrefill(db))
+    private val refresher = FeedRefresher(reader, store, writer)
 
     @AfterTest
     fun close() = driver.close()
+
+    private fun fetchState(id: ShowId) = db.feedFetchStateQueries.selectByShow(id.value).executeAsOneOrNull()
 
     private val opml = """
         <opml version="1.0"><body><outline text="feeds">
@@ -127,13 +135,13 @@ class ImportAndRefreshTest {
 
         web.status("https://zeta.example.com/feed", HttpStatusCode.Forbidden)
         assertEquals(RefreshOutcome.UNAVAILABLE, refresher.refresh(zeta))
-        assertEquals(FeedStatus.UNAVAILABLE.name, store.fetchState(zeta)?.status)
+        assertEquals(FeedStatus.UNAVAILABLE.name, fetchState(zeta)?.status)
         assertEquals(10, LibraryRepository(db).load().episodesOf(zeta).size, "nothing deleted when a feed lapses")
 
         // The messy feed announces itunes:new-feed-url: the show moves but keeps its ID.
         assertEquals(RefreshOutcome.UPDATED, refresher.refresh(alpha))
-        val moved = assertNotNull(store.show(alpha))
+        val moved = assertNotNull(db.showRow(alpha))
         assertEquals("https://new.example.com/feed", moved.feed_url)
-        assertNull(store.fetchState(alpha)?.etag, "old URL's cache headers dropped")
+        assertNull(fetchState(alpha)?.etag, "old URL's cache headers dropped")
     }
 }

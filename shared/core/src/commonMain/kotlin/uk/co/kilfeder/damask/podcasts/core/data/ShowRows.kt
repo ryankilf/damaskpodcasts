@@ -1,6 +1,7 @@
 package uk.co.kilfeder.damask.podcasts.core.data
 
 import uk.co.kilfeder.damask.podcasts.core.db.DamaskDatabase
+import uk.co.kilfeder.damask.podcasts.core.model.Category
 import uk.co.kilfeder.damask.podcasts.core.model.Hlc
 import uk.co.kilfeder.damask.podcasts.core.model.ShowId
 import uk.co.kilfeder.damask.podcasts.core.sync.FeedUrl
@@ -23,3 +24,14 @@ internal fun DamaskDatabase.writeShow(row: ShowRow, hlc: Hlc) = showQueries.upse
     subscribed = row.subscribed,
     hlc = hlc.value,
 )
+
+/** A new, subscribed, uncategorised show's row for [feedUrl]. */
+internal fun newShowRow(id: ShowId, feedUrl: String) = ShowRow(
+    id = id.value,
+    feed_url = "",
+    feed_url_norm = "",
+    category_id = Category.UNCATEGORISED_ID.value,
+    episode_order = null,
+    subscribed = 1,
+    hlc = 0,
+).withFeedUrl(feedUrl)
